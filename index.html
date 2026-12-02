@@ -19,7 +19,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 #jump{right:calc(40px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:66px;height:66px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center}/* 점프: 보이는 크기 46px, 누르는 영역 62px (v225) */ #jump span{width:56px;height:56px;transition:transform .08s,filter .08s;background:url(b/ui/btn_jump.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(90,60,150,.25))} #jump span svg{display:none} #jump:active span{transform:scale(1.08);filter:drop-shadow(0 0 8px rgba(255,236,150,.95)) brightness(1.08)}/* 누름: 살짝 커지며 빛남 */
 #stick{left:calc(22px + env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.7);opacity:.6;transition:opacity .15s} #stick.on{opacity:1;transition:none} #szone{position:fixed;left:0;bottom:0;width:42vw;height:62vh;z-index:1;touch-action:none}/* 떠다니는 조이스틱: 왼쪽 아래 아무 데나 엄지를 대면 그 자리에 나타남 (v227) */
 #knob{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9)}
-#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#6ec3f4;color:#335;font-size:18px;z-index:9}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#6ec3f4;color:#335;font-size:18px;z-index:100000}
 
 /* ---- 공용 창 (v236): 공항 창틀 그림(b/ui/frame2.webp) 왼쪽 칸 = 아이템, 오른쪽 칸 = 설명. 모든 창을 이 모양으로 통일해 나감 ---- */
 .fwin{--W:min(94vw,calc((100dvh - 16px)*2.167),820px);position:fixed!important;left:50%!important;top:50%!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-50%)!important;width:var(--W)!important;height:calc(var(--W)*.4615)!important;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:url(b/ui/frame2.webp) center/100% 100% no-repeat!important;filter:drop-shadow(0 10px 22px rgba(30,30,90,.35));overflow:visible!important;z-index:40;font:calc(var(--W)*.017) var(--uf),system-ui;color:#33407a}
@@ -59,7 +59,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 
 <!-- ===== 지형 생성 (그림 없이 순수 계산: 단 높이 L, 물 W) ===== -->
 <script id="gen">
-var BUILD='newmap-v258';
+var BUILD='newmap-v259';
 function genMap(){
  const D=2,X0=-200,Z0=-260,NX=201,NZ=266,N=NX*NZ,TS=2.6,STEP=8;
  const hash2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
@@ -996,6 +996,7 @@ window.HBQ=buf=>{const h=new Uint32Array(buf,0,4);if(h[0]!==0x31514248)throw Err
  return {v,i,e:(fl&2)?1:0,P,N,U,I}};
 const LOWTEX=(()=>{try{return !!(window.MOBILE||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||(typeof QUAL!=='undefined'&&QUAL.lv!=='high'))}catch(e){return true}})();/* v257: 폰·낮은 화질에선 건물 텍스처를 1024로 줄여 GPU에 올림 (2048 한 장 약 21MB → 약 5MB) */
 const ldTex=src=>{const t=new THREE.TextureLoader().load(src,tt=>{try{const im=tt.image;if(LOWTEX&&im&&im.width>1024){const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,1024,1024);tt.image=c;tt.needsUpdate=true}R.initTexture&&R.initTexture(tt)}catch(e){}});t.encoding=THREE.sRGBEncoding;t.flipY=false;return t};
+const HG=new THREE.Group();HG.visible=false;S.add(HG);window.__HG=HG;window.__HEXP=M.BLD.filter(b=>HOUSES[b[0]]).length;/* v259: 건물은 다 받을 때까지 숨겨 두었다가 한 프레임에 같이 보임 */
 M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot(x-20,z-12)).then(buf=>{const H=HBQ(buf),P=H.P,N=H.N,U=H.U,I=H.I;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingBox();
   const em=(H.e||HE[f])?ldTex('b/'+f+'_e.jpg'):null;
@@ -1003,9 +1004,9 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const bb=g.boundingBox,sz=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),scA=Math.max(w,dd)*1.15/sz*(HSC[f]||1),hh=bb.max.y-bb.min.y,ex0=bb.max.x-bb.min.x,ez0=bb.max.z-bb.min.z,rr0=Math.abs(Math.sin(HROT[f]||0))>.9,fx=rr0?ez0:ex0,fz=rr0?ex0:ez0,diag=Math.abs(Math.abs(HROT[f]||0)-Math.PI/4)<.1,scF=(diag?Math.min(w,dd)*.9/Math.hypot(ex0,ez0)*1.25:Math.min(w*1.06/fx,dd*1.2/fz))*(HSC[f]||1)/* 가로 폭은 데크 폭에 맞추고(처마가 살짝 넘어도 됨), 깊이는 뒤로 20%까지 넘쳐도 됨 */,sc=TH[nm]?Math.min(Math.max(TH[nm]/hh,scF)/* 데크를 채우게: 돌린 방향 기준 가로·세로 모두 데크의 92%까지 키움 (v225) */,Math.max(w,dd)*1.6/sz):scA;/* 크기를 건물 자리에 맞춤 (트리포 모델은 1m 크기로 나와서 제한 없앰) */
   (window.__hsz=window.__hsz||{})[nm]=[+fx.toFixed(2),+fz.toFixed(2),+hh.toFixed(2),+sc.toFixed(2),w,dd];const m=new THREE.Mesh(g,mat);m.scale.setScalar(sc);if(f==='TripoCafe'){/* 커피잔 속 채우기: 비어 있던 잔에 라떼 (거품 하트) */const cv=document.createElement('canvas');cv.width=cv.height=128;const c2=cv.getContext('2d');const gr=c2.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'#8a5634');gr.addColorStop(.7,'#63391f');gr.addColorStop(1,'#4a2a16');c2.fillStyle=gr;c2.fillRect(0,0,128,128);
    c2.fillStyle='#e9d2b0';c2.beginPath();c2.moveTo(64,92);c2.bezierCurveTo(30,66,40,36,64,52);c2.bezierCurveTo(88,36,98,66,64,92);c2.fill();const cg=new THREE.CircleGeometry(.124,40);cg.rotateX(-Math.PI/2);
-   const cm=new THREE.Mesh(cg,new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv)}));const nrm=new THREE.Vector3(.08,1,.223).normalize();cm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),nrm);cm.position.set(-.161,.447,.137).addScaledVector(nrm,-.03);m.add(cm)}m.rotation.y=Math.PI+(HROT[f]||0);m.position.set(x,groundLv(x,z)*TS+.22-bb.min.y*sc,z);S.add(m);if(f==='TripoHosp')try{window.__hospSplit&&window.__hospSplit(m,mat,sc)}catch(e){window.__hpErr=e.message}window.__houses++;{m.updateMatrixWorld(true);const wb=new THREE.Box3().setFromObject(m),sx=(wb.max.x-wb.min.x)*.06,sz=(wb.max.z-wb.min.z)*.06;(window.SOLID=window.SOLID||[]).push({nm,x0:wb.min.x+sx,x1:wb.max.x-sx,z0:wb.min.z+sz,z1:wb.max.z-sz,door:[x,wb.min.z-1.6]})}if(em){const gy=groundLv(x,z)*TS,Hh=(bb.max.y-bb.min.y)*sc,fz=z-dd/2;
+   const cm=new THREE.Mesh(cg,new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv)}));const nrm=new THREE.Vector3(.08,1,.223).normalize();cm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),nrm);cm.position.set(-.161,.447,.137).addScaledVector(nrm,-.03);m.add(cm)}m.rotation.y=Math.PI+(HROT[f]||0);m.position.set(x,groundLv(x,z)*TS+.22-bb.min.y*sc,z);(window.__HG||S).add(m);if(window.__worldShown){m.visible=false;(window.__HLATE=window.__HLATE||[]).push(m)}/* 시작 화면이 시간 초과로 먼저 걷혔으면, 늦게 온 건물은 남은 게 다 올 때 한꺼번에 */if(f==='TripoHosp')try{window.__hospSplit&&window.__hospSplit(m,mat,sc)}catch(e){window.__hpErr=e.message}window.__houses++;window.__hDone=(window.__hDone||0)+1;{m.updateMatrixWorld(true);const wb=new THREE.Box3().setFromObject(m),sx=(wb.max.x-wb.min.x)*.06,sz=(wb.max.z-wb.min.z)*.06;(window.SOLID=window.SOLID||[]).push({nm,x0:wb.min.x+sx,x1:wb.max.x-sx,z0:wb.min.z+sz,z1:wb.max.z-sz,door:[x,wb.min.z-1.6]})}if(em){const gy=groundLv(x,z)*TS,Hh=(bb.max.y-bb.min.y)*sc,fz=z-dd/2;
    if(f==='TripoTwr'){/* 관제탑: 꼭대기 관제실 등 + 땅을 향한 조명 + 출입구 등 */LAMPS.point(x,gy+Hh*.82,z,1.4,24);LAMPS.spot(x,gy+Hh*.75,z-1,x,gy,z-9,1.2,Hh*2.6);LAMPS.point(x,gy+2.6,fz-1.2,1.15,16,'#ffd77a')}
-   else{LAMPS.point(x,gy+Math.min(3.2,Hh*.4),fz-1.4,.9,15,'#ffe3b8')}}}).catch(e=>{window.__hbErr=(window.__hbErr||'')+f+':'+e.message+' '})});
+   else{LAMPS.point(x,gy+Math.min(3.2,Hh*.4),fz-1.4,.9,15,'#ffe3b8')}}}).catch(e=>{window.__hbErr=(window.__hbErr||'')+f+':'+e.message+' ';window.__hDone=(window.__hDone||0)+1})});
 
 
 /* ---- 건물 밑 부드러운 그림자: 건물이 땅에 붙어 보이게 ---- */
@@ -3952,7 +3953,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   if(B.length<900)return;const mk=(ix,ox,oy,oz)=>{const mp=new Map(),P2=[],N2=[],U2=[],I2=[];for(const v of ix){let k=mp.get(v);if(k===undefined){k=mp.size;mp.set(v,k);P2.push(Pa[v*3]-ox,Pa[v*3+1]-oy,Pa[v*3+2]-oz);N2.push(Na[v*3],Na[v*3+1],Na[v*3+2]);U2.push(Ua[v*2],Ua[v*2+1])}I2.push(k)}
    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(N2,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2));G.setIndex(I2);G.computeBoundingBox();G.computeBoundingSphere();return G};
   m.geometry=mk(A,0,0,0);const pg=mk(B,.1025,-.386,-.2817),pm=new THREE.Mesh(pg,mat);pm.scale.setScalar(sc);pm.rotation.y=m.rotation.y;
-  const gy=(typeof standH==='function'?standH(HPX,HPZ):null)??2.6;pm.position.set(HPX,gy+.04,HPZ);pm.castShadow=pm.receiveShadow=true;S.add(pm);
+  const gy=(typeof standH==='function'?standH(HPX,HPZ):null)??2.6;pm.position.set(HPX,gy+.04,HPZ);pm.castShadow=pm.receiveShadow=true;(window.__HG||S).add(pm);if(window.__worldShown){pm.visible=false;(window.__HLATE=window.__HLATE||[]).push(pm)}
   window.__HPAD={top:gy+.04+(.386-.222)*sc,gy};pm.updateMatrixWorld(true);const wb=new THREE.Box3().setFromObject(pm);(window.SOLID=window.SOLID||[]).push({nm:'헬기장',x0:wb.min.x+.4,x1:wb.max.x-.4,z0:wb.min.z+.4,z1:wb.max.z-.4})};
  const HELI={st:'park',t:0,rs:0,ra:0,next:200+Math.random()*120,built:false};window.__HELI=HELI;
  const HPX=20,HPZ=111,HPR=8.4,HSC2=1.35,HYAW=.5,HFY=-1.2;/* HFY: 날아갈 때 머리 방향(북쪽, 화면 안쪽) */
@@ -4070,6 +4071,16 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const LK={x:P.x,z:P.z,y:P.y};window.__lastOK=LK;const inMapP=()=>P.x>MX0+3&&P.x<MX1-3&&P.z>MZ0+3&&P.z<MZ1-3;
   setInterval(()=>{if(window.__cvIn||window.__flying||PL.ride)return;if(inMapP()&&P.y>-15){if(P.ground){LK.x=P.x;LK.z=P.z;LK.y=P.y}}else{P.x=LK.x;P.z=LK.z;P.y=LK.y;P.vy=0;try{WALK.vx=WALK.vz=0}catch(e){}}},250)}
 
+ /* ==== 🎚 자동 성능 조절 (v259) ====
+    · 2초마다 실제 프레임 속도를 재서, 48fps 아래면 한 단계씩 가볍게: ① 그리는 해상도 1.25배 → ② 1.0배 → ③ 빛줄기(장면을 한 번 더 그리는 효과) 끄기 → ④ 해상도 0.85배
+    · 여유가 생기면(58fps 넘게 6초) 한 단계씩 되돌림. 오르내림이 반복되면 1분간 올리지 않음. 사용자가 화질을 바꾸면 처음부터 다시 */
+ {const PF={lv:0,ts:[],good:0,hold:0,lastUp:0};window.__PERF=PF;let sh0=QUAL.shafts,lvQ=QUAL.lv;
+  const base=()=>{const d=devicePixelRatio||1;return QUAL.lv==='high'?Math.min(2,Math.max(d,1.5)):Math.min(QUAL.pr,d)};
+  const apply=()=>{const b=base(),pr=PF.lv>=4?Math.min(b,.85):PF.lv>=2?Math.min(b,1):PF.lv>=1?Math.min(b,1.25):b;if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);try{resize()}catch(e){}}QUAL.shafts=PF.lv>=3?false:sh0};
+  const loop=t=>{PF.ts.push(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+  setInterval(()=>{if(QUAL.lv!==lvQ){lvQ=QUAL.lv;sh0=QUAL.shafts;PF.lv=0;PF.good=0;apply()}const a=PF.ts;PF.ts=[];if(document.hidden||a.length<4)return;const d=[];for(let i=1;i<a.length;i++)d.push(a[i]-a[i-1]);d.sort((x,y)=>x-y);const fps=1000/d[d.length>>1];PF.fps=Math.round(fps);const now=performance.now();
+   if(fps<48&&PF.lv<4){PF.lv++;PF.good=0;if(now-PF.lastUp<8000)PF.hold=now+60000;apply()}
+   else if(fps>58&&PF.lv>0&&now>PF.hold){if(++PF.good>=3){PF.lv--;PF.good=0;PF.lastUp=now;apply()}}else PF.good=0},2000)}
  /* ==== 🐝 벌통: 하루에 1/3씩 꿀이 차서 3일째 가득 → 가까이 가서 '꿀 모으기'. 벌들이 통 주위를 붕붕 날고 가까이 가면 웅웅 소리 ==== */
  const HV={d0:{},bees:[],au:null,t:0};
  {const _sx=window.__SAVEX,_lx=window.__LOADX;window.__SAVEX=()=>Object.assign(_sx?_sx():{},{hive:HV.d0});window.__LOADX=d=>{if(_lx)_lx(d);if(d&&d.hive)HV.d0=d.hive}}
@@ -4409,7 +4420,10 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const H=R.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));ADD.m.uniforms.uH.value=NRM.m.uniforms.uH.value=H;ADD.step(dt,1);NRM.step(dt,amb)}}})();
 
 window.CRAFT=CRAFT;{/* 글씨체 바꿔 보기: 왼쪽 위 좌표 상자를 누르면 차례로 바뀜 */const FS=['Gowun Dodum','Gaegu','Poor Story','Single Day','Jua'];let fi=0;try{const v=localStorage.getItem('uf');if(v&&FS.includes(v)){fi=FS.indexOf(v)}}catch(e){}const ap=()=>document.documentElement.style.setProperty('--uf','"'+FS[fi]+'"');ap();
- const ib=document.getElementById('info');ib.style.pointerEvents='auto';ib.addEventListener('click',()=>{fi=(fi+1)%FS.length;ap();try{localStorage.setItem('uf',FS[fi])}catch(e){}const t=document.getElementById('ctoast');if(t){t.textContent='글씨체: '+FS[fi];t.style.display='block';clearTimeout(window.__uft);window.__uft=setTimeout(()=>t.style.display='none',1800)}})}LIGHT.apply();LIGHT.register(S);$('load').remove();requestAnimationFrame(tick);
+ const ib=document.getElementById('info');ib.style.pointerEvents='auto';ib.addEventListener('click',()=>{fi=(fi+1)%FS.length;ap();try{localStorage.setItem('uf',FS[fi])}catch(e){}const t=document.getElementById('ctoast');if(t){t.textContent='글씨체: '+FS[fi];t.style.display='block';clearTimeout(window.__uft);window.__uft=setTimeout(()=>t.style.display='none',1800)}})}LIGHT.apply();LIGHT.register(S);/* v259: 시작 화면은 건물 전부 + 주인공이 준비되고 셰이더까지 컴파일된 뒤에 걷힘 (하나씩 뜨는 게 안 보이게). 40초 넘으면 먼저 열고, 늦은 건물은 남은 게 다 오면 한 번에 */
+ {const Ld=$('load'),t0=performance.now();const iv=setInterval(()=>{const exp=window.__HEXP||0,done=window.__hDone||0,me=!!window.__meModel||/Me:/.test(window.__hbErr||'');try{Ld.textContent='마을을 불러오는 중… '+Math.min(done,exp)+' / '+exp}catch(e){}
+  if((done>=exp&&me)||performance.now()-t0>40000){clearInterval(iv);if(window.__HG)window.__HG.visible=true;window.__worldShown=1;if(done<exp){const iv2=setInterval(()=>{if((window.__hDone||0)>=exp){clearInterval(iv2);try{R.compile(S,cam)}catch(e){}(window.__HLATE||[]).forEach(o=>o.visible=true)}},200)}try{R.compile(S,cam)}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{Ld.style.transition='opacity .35s';Ld.style.opacity='0';setTimeout(()=>Ld.remove(),400);window.__worldShownMs=performance.now()-t0}))}},100)}
+ requestAnimationFrame(tick);
 })();
 
 
