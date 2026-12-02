@@ -1163,7 +1163,12 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
 /* ---- 겹침 방지 자리표: 생산 구역(데크+간판)·따로 놓인 시설·게시판·낚시터 간판. 가로등·덤불·울타리·바위·버섯이 모두 피함 ---- */
 {const KO=window.KO=[];const R=(cx,cz,hw,hd)=>KO.push([cx-hw,cx+hw,cz-hd,cz+hd]);
  for(const [cx,cz,W,H,f] of [[34,38,28,12,'S'],[-50,42,22,12,'N'],[-32,104,20,12,'S'],[-38,6,28,12,'S'],[-11,6,25,12,'S']]){R(cx,cz,W/2+.4,H/2+.4);if(f==='N')R(cx-W/2-1.8,cz,1.8,1);else R(cx,cz-H/2-1.6,1.8,1)}
- R(-120,-8,7.4,8.4);R(-151,97,10.5,9.5);/* 푸른 동굴 입구 둔덕 */R(-120,-19.2,1.8,1);R(-100,-14,1,1);/* 소화전 */R(.85,47.5,17.9,.5);R(18.7,38.75,.8,9);/* 카페 크림 울타리 */
+ R(-120,-8,7.4,8.4);R(-151,97,10.5,9.5);/* 푸른 동굴 입구 둔덕 */
+  /* ✈ 퇴역 전투기 받침대 5곳 (12/2, 가안 — 숫자만 고치면 옮겨짐): [기종, x, z, 기수 방향(+1 오른쪽 앞 / -1 왼쪽 앞), 짝 정적 맵].
+     둘레가 평평하지 않으면 12m 안에서 평평한 빈 땅으로 비켜 놓음. 나무·풀·꽃은 둘레에 안 남 */
+  {const FTS=[['f86',156,175,1,'하늘섬'],['f51',-110,180,-1,'시간이 멈춘 숲'],['a37',136,-32,1,'신호 공간'],['f4d',-88,0,-1,'수중 정원'],['f5a',-64,72,1,'역비 정원']];
+   const okF=(x,z)=>{const g0=groundLv(x,z);for(let dz=-8;dz<=8;dz+=2)for(let dx=-8;dx<=8;dx+=2){if(dx*dx+dz*dz>64)continue;const xx=x+dx,zz=z+dz,i=Math.round((xx-X0)/D),j=Math.round((zz-Z0)/D);if(i<1||j<1||i>=NX-1||j>=NZ-1)return false;const k=j*NX+i;if(M.WM[k]||(M.LK&&M.LK[k])||(window.__PC&&window.__PC[k])||groundLv(xx,zz)!==g0)return false}return true};
+   window.__FTSPOTS=FTS.map(([k,x,z,dir,nm])=>{let bx=x,bz=z;if(!okF(x,z)){let best=null;for(let r=2;r<=12&&!best;r+=2)for(let a=0;a<16;a++){const xx=x+Math.cos(a/16*6.283)*r,zz=z+Math.sin(a/16*6.283)*r;if(okF(xx,zz)){best=[xx,zz];break}}if(best){bx=best[0];bz=best[1]}}R(bx,bz,9,9);return {k,x:bx,z:bz,dir,nm}})}R(-120,-19.2,1.8,1);R(-100,-14,1,1);/* 소화전 */R(.85,47.5,17.9,.5);R(18.7,38.75,.8,9);/* 카페 크림 울타리 */
  const B=n=>(M.BLD||[]).find(b=>b[0]===n);const J=B('주스가게'),T=B('터미널'),W2=B('공방');
  if(J)R(J[1]+J[3]/2+6,J[2]-J[4]/2+4,4.8,2.8);if(T){R(T[1]+T[3]/2+6.2,T[2]-T[4]/2+4,4.8,2.8);R(T[1]-T[3]/2-4.2,T[2]-T[4]/2+3,3.2,1.8)}if(W2)R(W2[1]+W2[3]/2+4.8,W2[2]-W2[4]/2+3.5,5.4,3.2);
  window.koHit=(x,z,m)=>KO.some(r=>x>r[0]-m&&x<r[1]+m&&z>r[2]-m&&z<r[3]+m);window.__lampPts=[]}
@@ -3328,6 +3333,27 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  /* ==== 🪑 3D 소품 31종 (챗GPT와 만든 GLB → b/props3d.js, 색은 소품마다 포인트 색을 달리해 알록달록하게) ====
     · 자리표 P3D_SPOTS: [소품, x, z, 방향(도), 크기배율] — 숫자만 고치면 옮겨짐. 자리가 막혀 있으면 근처 빈 땅으로 조금 비켜 놓음
     · 움직이는 것: 분수(물 흐름·물줄기·물소리), 가로등(밤에 켜짐), PAPI(다가오는 비행기 높이에 따라 빨강·흰색), 출입 차단기(가까이 가면 올라감) */
+  /* ==== ✈ 퇴역 전투기 받침대 (12/2): 자리는 위 KO 블록의 __FTSPOTS. 모델 = b/acmodel.js FT (실제 m → 공항 비행기와 같은 0.6배). 움직임 없음 ====
+     받침대 = 두 단 돌 받침(크림 위판·연보라 옆면) + 기체 배 아래 받침 기둥(기수 살짝 들림) + 앞쪽 작은 안내판(짝 정적 맵 이름) */
+  {const FTN={f86:'F-86F 세이버',f51:'F-51D 머스탱',a37:'A-37B 드래곤플라이',f4d:'F-4D 팬텀',f5a:'F-5A 프리덤 파이터'};
+   const LM=c=>new THREE.MeshLambertMaterial({color:new THREE.Color(c).convertSRGBToLinear()});const CRM=LM('#eadcc4'),LAV=LM('#a996d6'),POST=LM('#9d93b8'),WOOD=LM('#b98f62');
+   const ftPlace=()=>{if(!window.ACM||!window.ACM.fighter||!window.__FTSPOTS)return false;window.__FTOBJ=[];
+    for(const f of window.__FTSPOTS){try{const g=new THREE.Group();const y=groundLv(f.x,f.z)*TS;g.position.set(f.x,y,f.z);
+     const pl=window.ACM.fighter(f.k);const SC=1.1;/* 전시용: 공항 비행기(0.6배)보다 크게 — 주인공 옆에서 기체가 읽히게 */pl.scale.setScalar(SC);
+     pl.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshPhongMaterial&&!o.material.transparent){if(!o.material.__ftc){const m=o.material.clone();m.color.multiplyScalar(.8);m.specular.multiplyScalar(.35);m.shininess=24;m.__ftc=1;o.material.__ftm=m}o.material=o.material.__ftm||o.material}});/* 바깥 햇빛에서 하얗게 날아가지 않게 은색을 차분히 */const bb=new THREE.Box3().setFromObject(pl);const Lx=bb.max.x-bb.min.x,Wz=bb.max.z-bb.min.z;
+     const pw=Lx*.78,pd=Math.min(Wz*.62,Lx*.55);const h1=.45,h2=.35;
+     const b1=new THREE.Mesh(new THREE.BoxGeometry(pw+1.2,h1,pd+1.2),LAV);b1.position.y=h1/2-.05;const b2=new THREE.Mesh(new THREE.BoxGeometry(pw,h2,pd),CRM);b2.position.y=h1+h2/2-.05;
+     const rim=new THREE.Mesh(new THREE.BoxGeometry(pw+.12,.08,pd+.12),POST);rim.position.y=h1+h2-.02;
+     const top=h1+h2;const po=new THREE.Mesh(new THREE.CylinderGeometry(.22,.32,1.2,10),POST);po.position.y=top+.6;
+     const tilt=new THREE.Group();tilt.position.y=top+1.05;tilt.rotation.z=.12;/* 기수 살짝 들림 */const cx=(bb.max.x+bb.min.x)/2,cz=(bb.max.z+bb.min.z)/2;pl.position.set(-cx,-bb.min.y-(bb.max.y-bb.min.y)*.08,-cz);tilt.add(pl);
+     const turn=new THREE.Group();turn.rotation.y=Math.atan2(.83,.55*f.dir);/* 기수가 화면 쪽 비스듬히 */turn.add(b1,b2,rim,po,tilt);g.add(turn);
+     /* 안내판: 받침 앞(화면 쪽) */const sg=new THREE.Group();sg.position.set(0,0,-(Math.max(pw,pd)/2+2.4));const leg=new THREE.Mesh(new THREE.BoxGeometry(.14,1.1,.14),WOOD);leg.position.y=.55;
+      const cv=document.createElement('canvas');cv.width=256;cv.height=128;const c2=cv.getContext('2d');c2.fillStyle='#fffaf2';c2.fillRect(0,0,256,128);c2.strokeStyle='#b9a2ec';c2.lineWidth=10;c2.strokeRect(5,5,246,118);
+      c2.fillStyle='#5a4a86';c2.textAlign='center';c2.font='bold 28px Jua, sans-serif';c2.fillText(FTN[f.k],128,56);c2.font='22px Jua, sans-serif';c2.fillStyle='#8a7ab8';c2.fillText('🌙 '+f.nm,128,96);
+      const tx=new THREE.CanvasTexture(cv);tx.encoding=THREE.sRGBEncoding;const bd=new THREE.Mesh(new THREE.BoxGeometry(1.8,.9,.1),[WOOD,WOOD,WOOD,WOOD,WOOD,new THREE.MeshLambertMaterial({map:tx})]);bd.position.y=1.35;bd.rotation.x=.25;sg.add(leg,bd);g.add(sg);
+     g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});S.add(g);
+     const r=Math.max(pw,pd)/2+.6;(window.SOLID||[]).push({nm:'fighter',x0:f.x-r,x1:f.x+r,z0:f.z-r,z1:f.z+r,door:[1e9,1e9]});window.__FTOBJ.push(Object.assign({},f,{g}))}catch(e){window.__ftErr=e.message}}return true};
+   const ftLoad=()=>{if(window.ACM&&window.ACM.fighter){ftPlace();return}if(!window.__acmReq){window.__acmReq=1;if(!document.querySelector('script[src="b/acmodel.js"]')){const sc=document.createElement('script');sc.src='b/acmodel.js';document.head.appendChild(sc)}}setTimeout(ftLoad,400)};setTimeout(ftLoad,1500)}
  const P3K=3.1;/* GLB 1m → 게임 3.1 (주인공 키 5.4 ≈ 1.75m) */
  const P3D_SPOTS=[
   /* 마을 광장 (병원 앞) */['10_fountain',11,68,0,1.15],['02_street_lamp',-12,80,0],['02_street_lamp',16,80,0],['17_trash_bin',21,63,200],['01_picnic_table',-14,70,15],['01_picnic_table',23,69,-15],
