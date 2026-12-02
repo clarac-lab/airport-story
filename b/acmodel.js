@@ -22,7 +22,7 @@ const ACT={
 function hwing(g,pts,col,y,th,dh){for(const mir of[0,1]){const m=pform(pts,col,th,mir);m.rotation.x=-Math.PI/2;m.position.y=y;if(dh)m.rotation.x+=mir?-dh:dh;g.add(m)}}
 function vtail(g,pts,col,z){const m=pform(pts,col,.1,0);m.position.z=(z||0)-.05;g.add(m);return m}
 function pform(pts,col,th,mir){const sh=new T.Shape();sh.moveTo(pts[0][0],pts[0][1]*(mir?-1:1));for(let i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]*(mir?-1:1));const geo=new T.ExtrudeGeometry(sh,{depth:th||.1,bevelEnabled:false});const m=new T.Mesh(geo,new T.MeshToonMaterial({color:new T.Color(col).convertSRGBToLinear(),gradientMap:gm,side:T.DoubleSide}));m.castShadow=true;return outline(m,1.02)}
-function acModel(type,col,body,gl){const o=ACT[type]||ACT.a320,g=new T.Group(),B=body||'#ffffff',W='#e6eef8',r=o.r,L=o.L,ry=o.deck?1.32:1;
+function acModel(type,col,body,gl){if(type!=='atr'&&JT[type])return jetModel(type,col,body);const o=ACT[type]||ACT.a320,g=new T.Group(),B=body||'#ffffff',W='#e6eef8',r=o.r,L=o.L,ry=o.deck?1.32:1;
  const bd=outline(mesh(cyl(r,r,L,18),B),1.035);bd.rotation.z=Math.PI/2;bd.scale.set(ry,1,1);g.add(bd);
  {const nl=r*(o.pointy?1.55:o.mask?1.35:o.r<.9?1.0:1.15),nr=r*(o.pointy?.32:.45);const nc=outline(mesh(cyl(nr,r,nl,18),B,L/2+nl/2,-r*.06,0),1.035);nc.rotation.z=-Math.PI/2;nc.scale.set(ry,1,1);g.add(nc);
   const tip=outline(mesh(sph(nr,14),B,L/2+nl,-r*.12,0),1.035);tip.scale.set(1.25,ry,1);g.add(tip);
@@ -71,4 +71,198 @@ function gaModel(col,body){const g=new T.Group(),B=body||'#fffaf5',W='#f4f1ff',D
  for(const sd of[-1,1]){const lg=mesh(box(.1,.75,.12),'#6a6f90',.5,-.72,sd*.75);lg.rotation.x=sd*.5;g.add(lg);const wp=outline(mesh(sph(.24,10),B,.5,-1.05,sd*.95),1.06);wp.scale.set(1.6,1,.7);g.add(wp)}
  g.add(mesh(box(.08,.6,.08),'#6a6f90',2.1,-.62,0));const nw=outline(mesh(sph(.2,10),B,2.1,-.98,0),1.06);nw.scale.set(1.5,1,.7);g.add(nw);
  g.traverse(o2=>{if(o2.isMesh&&o2.material!==OUT)o2.castShadow=true});return g}
-window.ACM={ac:acModel,ga:gaModel,ACT};})();
+/* ==== ✈ 제트 여객기 7종 (v261) — 5-2_항공기_사진 그림 + 실제 기종 특징 보고 기종마다 동체부터 따로 만듦. 단위 m(실제 크기), 기수 +x ====
+   · A320neo: 둥근 돌고래 코, 길고 굵은 꼬리 원뿔, 동그란 엔진, 위로 꺾인 샤클렛
+   · 737-800: 뾰족한 코, 짧고 뭉툭한 꼬리, 아래가 납작한 엔진(햄스터 볼), 위아래로 갈라진 윙렛, 꼬리 앞 등지느러미, 낮은 다리
+   · 787: 매끈한 총알 코(아래가 평평), 창 4장, 크게 휘어 올라간 날개 + 뒤로 젖힌 날개끝, 톱니 엔진 꼬리
+   · A350: 너구리 가면(검은 조종석 테), 끝이 말려 올라간 날개끝, 바퀴 4개 대차
+   · 777: 제일 큰 엔진, 칼날처럼 납작한 꼬리 끝, 바퀴 6개 대차, 젖힌 날개끝
+   · 747: 앞쪽 2층 혹, 엔진 4개, 비스듬한 윙렛, 주 바퀴 대차 4개
+   · A380: 처음부터 끝까지 2층(키 큰 동체·창 2줄), 엔진 4개, 날개끝 울타리, 바퀴 22개
+   도색: 기종마다 다른 파스텔(민트·보라·노랑·핑크·자홍) + 꼬리 초승달 */
+const JV=(x,y,z)=>new T.Vector3(x||0,y||0,z||0);
+const MCX={};function MX(col,o){o=o||{};const k=col+'|'+(o.em||'')+'|'+(o.dec?1:0);if(!MCX[k]){const m=new T.MeshToonMaterial({color:new T.Color(col).convertSRGBToLinear(),gradientMap:gm});if(o.em){m.emissive=new T.Color(o.em).convertSRGBToLinear();m.emissiveIntensity=.45}if(o.dec){m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-4}MCX[k]=m}return MCX[k]}
+function gNew(P,I,N){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));if(N)g.setAttribute('normal',new T.Float32BufferAttribute(N,3));if(I)g.setIndex(I);if(!N)g.computeVertexNormals();return g}
+function outN(m,t){const g=m.geometry.clone();const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*t,p.getY(i)+n.getY(i)*t,p.getZ(i)+n.getZ(i)*t);m.add(new T.Mesh(g,OUT));return m}
+/* 삼각형 방향 맞추기: 각 면이 기준점(ref)에서 멀어지는 쪽을 보게 */
+function orient(P,I,refOf){for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const cx=(P[a]+P[b]+P[c])/3,cy=(P[a+1]+P[b+1]+P[c+1])/3,cz=(P[a+2]+P[b+2]+P[c+2])/3;const r=refOf(i/3,cx,cy,cz);if(nx*(cx-r[0])+ny*(cy-r[1])+nz*(cz-r[2])<0){const t=I[i+1];I[i+1]=I[i+2];I[i+2]=t}}}
+/* 날개·꼬리판: 단면(앞전·윗면·뒷전·아랫면 6점)을 이어 붙인 판. st=[{le,te,n,t}] */
+function loft(st){const F=[0,.06,.32,1,.32,.06],H=[0,.42,.5,0,-.34,-.28],K=6,P=[],I=[],C=[];
+ for(const s of st){let cx=0,cy=0,cz=0;for(let k=0;k<K;k++){const x=s.le.x+(s.te.x-s.le.x)*F[k]+s.n.x*s.t*H[k],y=s.le.y+(s.te.y-s.le.y)*F[k]+s.n.y*s.t*H[k],z=s.le.z+(s.te.z-s.le.z)*F[k]+s.n.z*s.t*H[k];P.push(x,y,z);cx+=x;cy+=y;cz+=z}C.push([cx/K,cy/K,cz/K])}
+ const own=[];for(let i=0;i<st.length-1;i++)for(let k=0;k<K;k++){const a=i*K+k,b=i*K+(k+1)%K,c=a+K,d=b+K;I.push(a,b,c,b,d,c);own.push(i,i)}
+ const e=(st.length-1)*K;for(let k=1;k<K-1;k++){I.push(0,k,k+1);own.push(-1);I.push(e,e+k,e+k+1);own.push(-2)}
+ const n=st.length-1;orient(P,I,t=>{const o=own[t];if(o===-1)return C[0].map((v,j)=>(v+C[1][j])/2);if(o===-2)return C[n].map((v,j)=>(v+C[n-1][j])/2);return C[o].map((v,j)=>(v+C[o+1][j])/2)});
+ return gNew(P,I)}
+function mirZ(g){const h=g.clone();const p=h.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-p.getZ(i));const ix=h.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}h.computeVertexNormals();return h}
+function jm(g,geo,col,o){const m=new T.Mesh(geo,o&&o.mat||MX(col));m.castShadow=!(o&&o.noSh);m.receiveShadow=true;if(!(o&&o.noOut))outN(m,(o&&o.ot)||.06);g.add(m);return m}
+
+/* 기종 치수 (실제 길이·날개폭 기준, 동체는 1.1배 통통하게) */
+const JT={
+ a320:{L:37.6,D:3.95,hf:1.03,nose:'round',Ln:2.45,dr:.30,Lt:5.2,we:.13,tt:.22,tb:.62,ck:'ab',
+  wing:{b:17.9,c0:6.4,ct:1.5,sw:25,xr:4.4,dh:5.1,tip:'shark'},eng:[{s:.33,Re:1.18,len:4.3}],
+  fin:{h:6.0,c0:6.2,ct:2.0,sw:38,dx:1.3},hs:{b:6.4,c0:3.6,ct:1.3,sw:31},gear:{h:1.55,rw:.58,legs:[{dx:0,z:3.8,ax:1}]},
+  win:{w:.36,h:.46,r:.14,p:1.0,rows:[.30]},doors:[0,.42,1],liv:'swoosh'},
+ b737:{L:39.5,D:3.76,hf:1.05,nose:'pointy',Ln:3.25,dr:.36,Lt:4.0,we:.24,tt:.12,tb:.55,ck:'bo',
+  wing:{b:17.9,c0:6.8,ct:1.3,sw:25,xr:5.2,dh:6,tip:'split'},eng:[{s:.31,Re:1.05,len:4.0,flat:1}],
+  fin:{h:6.6,c0:5.8,ct:1.9,sw:36,dx:1.6,dorsal:3.8},hs:{b:6.6,c0:3.4,ct:1.1,sw:30},gear:{h:.95,rw:.55,legs:[{dx:0,z:2.9,ax:1}]},
+  win:{w:.30,h:.42,r:.12,p:.95,rows:[.34]},doors:[0,.45,1],liv:'belly'},
+ b787:{L:62.8,D:5.77,hf:1.0,nose:'smooth',Ln:3.5,dr:.14,flatNose:1,Lt:5.4,we:.12,tt:.25,tb:.6,ck:'b7',
+  wing:{b:30.0,c0:10.5,ct:1.6,sw:32.2,xr:7.5,dh:4,flex:1,tip:'rake'},eng:[{s:.31,Re:1.85,len:7.0,chev:1}],
+  fin:{h:9.6,c0:9.4,ct:3.0,sw:40,dx:2.4,curve:1},hs:{b:10.0,c0:5.4,ct:1.6,sw:33},gear:{h:1.9,rw:.68,legs:[{dx:0,z:4.9,ax:2}]},
+  win:{w:.44,h:.70,r:.2,p:1.05,rows:[.26]},doors:[0,.3,.66,1],liv:'sweep'},
+ a350:{L:66.8,D:5.96,hf:1.0,nose:'round',Ln:2.9,dr:.22,Lt:5.6,we:.12,tt:.24,tb:.62,ck:'mask',
+  wing:{b:32.4,c0:11.5,ct:1.6,sw:31.9,xr:8.2,dh:5,tip:'curl'},eng:[{s:.31,Re:1.95,len:7.4}],
+  fin:{h:9.8,c0:10.0,ct:3.2,sw:40,dx:2.4},hs:{b:10.6,c0:5.6,ct:1.7,sw:33},gear:{h:1.9,rw:.7,legs:[{dx:0,z:5.3,ax:2}]},
+  win:{w:.42,h:.62,r:.1,p:1.05,rows:[.27]},doors:[0,.3,.66,1],liv:'tailwave'},
+ b777:{L:73.9,D:6.2,hf:1.0,nose:'round',Ln:2.75,dr:.26,Lt:5.0,we:.035,tt:.42,tb:.5,blade:1,ck:'bo',
+  wing:{b:32.4,c0:13,ct:1.8,sw:31.6,xr:9,dh:6,tip:'rake'},eng:[{s:.3,Re:2.3,len:8.0}],
+  fin:{h:10.5,c0:10.5,ct:3.4,sw:40,dx:2.4},hs:{b:11.4,c0:6,ct:1.8,sw:33},gear:{h:2.1,rw:.72,legs:[{dx:0,z:5.5,ax:3}]},
+  win:{w:.40,h:.62,r:.2,p:1.05,rows:[.27]},doors:[0,.28,.62,1],liv:'cheat'},
+ b747:{L:70.7,D:6.5,hf:1.0,nose:'round',Ln:2.6,dr:.18,Lt:5.0,we:.12,tt:.24,tb:.6,hump:.34,ck:'bo',
+  wing:{b:32.2,c0:14,ct:2.0,sw:37.5,xr:6.5,dh:7,tip:'wl'},eng:[{s:.38,Re:1.45,len:5.6},{s:.66,Re:1.38,len:5.3}],
+  fin:{h:11.0,c0:11,ct:3.6,sw:44,dx:2.0},hs:{b:11,c0:6.4,ct:1.9,sw:36},gear:{h:1.7,rw:.66,legs:[{dx:1.4,z:5.6,ax:2},{dx:-2.2,z:1.9,ax:2}]},
+  win:{w:.34,h:.50,r:.15,p:1.0,rows:[.22]},up:{w:.32,h:.46,c:.6},doors:[0,.25,.5,.78,1],liv:'belly'},
+ a380:{L:72.7,D:7.14,hf:1.24,nose:'round',Ln:2.25,dr:.17,Lt:4.6,we:.12,tt:.2,tb:.6,ck:'ab',
+  wing:{b:39.9,c0:17,ct:2.4,sw:33.5,xr:7.5,dh:5.6,tip:'fence'},eng:[{s:.33,Re:1.6,len:6.0},{s:.6,Re:1.52,len:5.8}],
+  fin:{h:12.5,c0:12.5,ct:4,sw:42,dx:2.4},hs:{b:15,c0:8,ct:2.4,sw:34},gear:{h:1.7,rw:.68,legs:[{dx:1.2,z:6.2,ax:2},{dx:-2.8,z:2.3,ax:3}]},
+  win:{w:.38,h:.5,r:.16,p:1.0,rows:[.52,-.12]},doors:[0,.3,.6,1],liv:'twotone'}};
+/* 기종별 파스텔 도색: 꼬리·띠·가는 줄·엔진·엔진 입술·윙렛 */
+const JL={
+ a320:{tail:'#8fd8c6',st:'#b7a1ee',ln:'#7fcfbd',eng:'#a6e3d6',lip:'#e6f8f3',wl:'#8fd8c6'},
+ b737:{tail:'#f6d47a',st:'#f6a9c7',ln:'#f2c25c',eng:'#f9c3d6',lip:'#fff0d2',wl:'#f6d47a'},
+ b787:{tail:'#b9a2ec',st:'#c3acf3',ln:'#9fe0d0',eng:'#a8e6d8',lip:'#ece6fb',wl:'#b9a2ec'},
+ a350:{tail:'#f4a6c7',st:'#f5a3c6',ln:'#e47fb3',eng:'#f7bcd4',lip:'#fde9f1',wl:'#f4a6c7'},
+ b777:{tail:'#e88cc0',st:'#c4aaf0',ln:'#9fe0d0',eng:'#a6e3d6',lip:'#f1ecfb',wl:'#e88cc0'},
+ b747:{tail:'#a58fe0',st:'#cdbdf4',ln:'#f6d47a',eng:'#c9b8ee',lip:'#f6f1ff',wl:'#a58fe0'},
+ a380:{tail:'#86d0cf',st:'#f4a5c5',ln:'#c3b0ee',eng:'#f7bfd3',lip:'#fdeef4',wl:'#86d0cf'}};
+const mixC=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),t).getHexString();
+
+function jetModel(type,col,body){const o=JT[type],g=new T.Group(),B=body||'#fbf9ff',WG='#f2eff9';
+ const lv=Object.assign({},JL[type]);if(col){lv.tail=col;lv.wl=col;lv.ln=col;lv.st=mixC(col,'#ffffff',.55);lv.eng=mixC(col,'#ffffff',.35)}
+ const R=o.D/2*1.4,hf=o.hf,Lt=o.Lt*R,Ln=o.Ln*R,xt=-o.L/2,xn=o.L/2,xa=xt+Lt,xb=xn-Ln;
+ const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+ const nsh=u=>o.nose==='pointy'?Math.pow(Math.max(0,1-Math.pow(u,1.5)),.6):o.nose==='smooth'?Math.pow(Math.max(0,1-Math.pow(u,1.75)),.55):Math.pow(Math.max(0,1-Math.pow(u,2.4)),.5);
+ const hx0=o.hump?xn-o.hump*o.L:0;
+ const ring=x=>{let w,yc,ht,hb;
+  if(x>xb){const u=Math.min(1,(x-xb)/Ln),s=nsh(u);w=R*s;yc=-R*hf*o.dr*u*u;ht=R*hf*s;hb=ht*(o.flatNose?1-.45*u:1);if(o.flatNose)yc-=R*.12*u*u}
+  else if(x<xa){const v=Math.min(1,(xa-x)/Lt);w=R*(1-(1-o.we)*Math.pow(v,1.45));const top=R*hf*(1-o.tt*Math.pow(v,2)),bot=-R*hf+R*hf*(2-o.tt-o.tb)*Math.pow(v,1.25);yc=(top+bot)/2;ht=hb=Math.max(.05,(top-bot)/2)}
+  else{w=R;yc=0;ht=hb=R*hf}
+  if(o.hump){let k=ss(hx0,hx0+R*2.6,x);if(x>xb){const u=(x-xb)/Ln;k*=Math.pow(Math.max(0,1-Math.pow(u,1.25)),.7)}ht+=R*.5*k}
+  return {w,yc,ht,hb}};
+ const SP=(x,th,out)=>{const r=ring(x),c=Math.cos(th);out=out||JV();return out.set(x,r.yc+(c>=0?r.ht:r.hb)*c,r.w*Math.sin(th))};
+ const NRM=(x,th)=>{const e=.03;const a=SP(x+e,th,JV()),b=SP(x-e,th,JV()),c=SP(x,th+e,JV()),d=SP(x,th-e,JV());const n=JV().crossVectors(c.sub(d),a.sub(b));if(n.lengthSq()<1e-12){const r=ring(x);return JV(x>0?1:-1,0,0)}return n.normalize()};
+ /* 동체 */
+ {const xs=[],nT=20,nN=24;for(let i=0;i<=nT;i++)xs.push(xa-.985*(1-i/nT)*Lt);for(let x=xa+1;x<xb-.5;x+=1.1)xs.push(x);for(let i=0;i<=nN;i++)xs.push(xb+.993*(1-Math.pow(1-i/nN,1.7))*Ln);
+  const M=36,P=[],I=[],tv=JV();for(const x of xs)for(let k=0;k<M;k++){SP(x,k/M*Math.PI*2,tv);P.push(tv.x,tv.y,tv.z)}
+  const nr=xs.length;for(let r=0;r<nr-1;r++)for(let k=0;k<M;k++){const a=r*M+k,b=r*M+(k+1)%M,c=a+M,d=b+M;I.push(a,b,c,b,d,c)}
+  const t0=P.length/3;{const r=ring(xt+1e-3);P.push(xt,r.yc,0)}for(let k=0;k<M;k++)I.push(t0,(k+1)%M,k);
+  const t1=P.length/3;{const r=ring(xn-1e-3);P.push(xn,r.yc,0)}const L0=(nr-1)*M;for(let k=0;k<M;k++)I.push(t1,L0+k,L0+(k+1)%M);
+  jm(g,gNew(P,I),B,{ot:R*.035})}
+ /* 동체 위 그림(창문·문·띠·조종석): (x, θ) 평면 도형을 동체 면에 감아 붙임. θ=0 위, π/2 옆, π 아래 */
+ const DEC={};
+ const dAdd=(key,poly,lim,eps,one)=>{const c2=poly.map(p=>new T.Vector2(p[0],p[1]));if(T.ShapeUtils.isClockWise(c2))c2.reverse(),poly=poly.slice().reverse();const tri=T.ShapeUtils.triangulateShape(c2,[]);let tris=tri.map(t=>[poly[t[0]],poly[t[1]],poly[t[2]]]);
+  const L2=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*R),mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  for(let it=0;it<7;it++){let sp=0;const nt=[];for(const t of tris){if(Math.max(L2(t[0],t[1]),L2(t[1],t[2]),L2(t[2],t[0]))>lim){sp=1;const ab=mid(t[0],t[1]),bc=mid(t[1],t[2]),ca=mid(t[2],t[0]);nt.push([t[0],ab,ca],[ab,t[1],bc],[ca,bc,t[2]],[ab,bc,ca])}else nt.push(t)}tris=nt;if(!sp)break}
+  const d=DEC[key]||(DEC[key]={P:[],N:[]});
+  for(const s of (one?[1]:[1,-1]))for(const t of tris){const q=t.map(p=>SP(p[0],p[1]*s,JV())),nn=t.map(p=>NRM(p[0],p[1]*s));q.forEach((v,j)=>v.addScaledVector(nn[j],eps));
+   const fn=JV().crossVectors(JV().subVectors(q[1],q[0]),JV().subVectors(q[2],q[0]));const ord=fn.dot(nn[0])<0?[0,2,1]:[0,1,2];for(const j of ord){d.P.push(q[j].x,q[j].y,q[j].z);d.N.push(nn[j].x,nn[j].y,nn[j].z)}}};
+ const thAt=(x,c)=>Math.acos(Math.max(-1,Math.min(1,c)));
+ const rrect=(xc,thc,w,h,r,Rl)=>{const pts=[],n=4;const cs=[[w/2-r,-(h/2-r),-Math.PI/2],[w/2-r,h/2-r,0],[-(w/2-r),h/2-r,Math.PI/2],[-(w/2-r),-(h/2-r),Math.PI]];
+  for(const [cx,cy,a0] of cs)for(let i=0;i<=n;i++){const a=a0+i/n*Math.PI/2;pts.push([xc+cx+Math.cos(a)*r,thc+(cy+Math.sin(a)*r)/Rl])}return pts};
+ /* 문 자리 */
+ const cA=xb-.25*R,cB=xa+.55*R,doorX=o.doors.map(f=>cA+(cB-cA)*f);
+ for(const dx of doorX){const r=ring(dx);dAdd('door',rrect(dx,thAt(dx,.08),.95,1.9,.22,r.ht),.5,.03)}
+ /* 객실 창문 줄 */
+ const W0=o.win,W={w:W0.w*1.45,h:W0.h*1.45,r:W0.r*1.4,p:W0.p*1.35,rows:W0.rows};for(const cr of W.rows){const th=thAt(0,cr);for(let x=cA-1.1;x>cB+.9;x-=W.p){if(doorX.some(d=>Math.abs(d-x)<1.05))continue;const r=ring(x);if(r.w<R*.8)continue;dAdd('win',rrect(x,th,W.w,W.h,W.r,r.ht),.6,.035)}}
+ if(o.up){/* 747 2층 창: 혹 위쪽 */const x1=xb-.4,x0=hx0+R*2.8;for(let x=x1;x>x0;x-=1.35){const r=ring(x);dAdd('win',rrect(x,thAt(0,o.up.c),o.up.w*1.4,o.up.h*1.4,.2,r.ht),.6,.035)}
+  /* 혹 테두리 띠 */const pl=[];for(let x=hx0+R*1.2;x<=xb+Ln*.25;x+=.6)pl.push([x,thAt(0,.36)]);for(let x=xb+Ln*.25;x>=hx0+R*1.2;x-=.6)pl.push([x,thAt(0,.30)]);dAdd('ln',pl,1,.03)}
+ /* 도색 띠 */
+ const band=(x0,x1,thF,wF,key)=>{const up=[],dn=[],n=60;for(let i=0;i<=n;i++){const p=i/n,x=x0+(x1-x0)*p,c=thF(p),w=wF(p);up.push([x,c-w/2]);dn.push([x,c+w/2])}dAdd(key,up.concat(dn.reverse()),1.2,.03)};
+ const lowTh=thAt(0,Math.min(...W.rows)-.42);
+ if(o.liv==='swoosh'||o.liv==='sweep'||o.liv==='tailwave'){const x0=o.liv==='tailwave'?xb-o.L*.35:xb+Ln*.15,x1=xa-Lt*.55,rise=o.liv==='sweep'?1.05:.8;
+  band(x0,x1,p=>lowTh+.05-rise*Math.pow(p,2.4),p=>(o.liv==='tailwave'?.5:.34)*Math.min(1,p/.1)*(1-.55*Math.pow(p,3)),'st');
+  band(x0,x1,p=>lowTh+.05-rise*Math.pow(p,2.4)+(o.liv==='tailwave'?.33:.25)*Math.min(1,p/.1),p=>.07*Math.min(1,p/.1)*(1-.5*Math.pow(p,3)),'ln')}
+ if(o.liv==='belly'){/* 배 쪽 파스텔 + 가는 줄 */const x0=xb+Ln*.55,x1=xa-Lt*.35;band(x0,x1,p=>(lowTh+Math.PI)/2+.03*p,p=>(Math.PI-lowTh)*Math.min(1,p/.06)*(1-.6*Math.pow(p,2.5)),'st');band(x0,x1,p=>lowTh-.02*Math.min(1,p/.06)-.04*p,p=>.07*Math.min(1,p/.06),'ln')}
+ if(o.liv==='cheat'){/* 창 아래 두 줄 (777) */const x0=xb+Ln*.3,x1=xa-Lt*.5;band(x0,x1,p=>lowTh+.02-.25*p*p,p=>.13*Math.min(1,p/.05),'st');band(x0,x1,p=>lowTh+.2-.25*p*p,p=>.07*Math.min(1,p/.05),'ln')}
+ if(o.liv==='twotone'){/* A380: 민트 아래띠 + 핑크 위띠가 꼬리로 올라감 */const x0=xb+Ln*.2,x1=xa-Lt*.55;band(x0,x1,p=>lowTh+.12-.7*Math.pow(p,2.2),p=>.3*Math.min(1,p/.08),'st');band(x0,x1,p=>lowTh+.12-.7*Math.pow(p,2.2)+.22,p=>.1*Math.min(1,p/.08),'tl')}
+ /* 조종석 창 (u: 기수 구간 비율 → x) */
+ const U=u=>xb+u*Ln;const cp=(pts,key)=>dAdd(key||'ck',pts.map(p=>[U(p[0]),p[1]]),.25,.035);
+ if(o.ck==='ab'){cp([[.47,.10],[.62,.10],[.60,.50],[.45,.52]]);cp([[.36,.60],[.45,.58],[.44,.96],[.35,.92]]);cp([[.27,.66],[.34,.64],[.33,.95],[.26,.95]])}
+ if(o.ck==='bo'){cp([[.50,.10],[.65,.10],[.62,.52],[.48,.54]]);cp([[.38,.60],[.47,.58],[.46,.96],[.37,.96]]);cp([[.28,.64],[.35,.62],[.35,.92],[.30,.80]])}
+ if(o.ck==='b7'){cp([[.36,.08],[.60,.06],[.54,.56],[.32,.62]]);cp([[.22,.68],[.31,.66],[.30,1.0],[.22,.94]])}
+ if(o.ck==='mask'){cp([[.24,.0],[.66,.0],[.64,.40],[.58,.78],[.46,1.12],[.30,1.2],[.22,1.0]],'mask');cp([[.46,.08],[.6,.08],[.58,.44],[.44,.46]],'ck2');cp([[.33,.56],[.43,.54],[.42,.9],[.32,.9]],'ck2')}
+ /* 날개 */
+ const w=o.wing,zr=R*.4,yw=-R*hf*.5,tS=Math.tan(w.sw*Math.PI/180),tD=Math.tan(w.dh*Math.PI/180),zk=zr+(w.b-zr)*.36;
+ const LE=z=>w.xr-(z-zr)*tS,WY=z=>yw+(z-zr)*tD+(w.flex?Math.pow((z-zr)/(w.b-zr),2)*w.b*.07:0);
+ const TE=z=>{const tk=w.xr-w.c0+(zk-zr)*tS*.3;if(z<=zk)return w.xr-w.c0+(z-zr)*tS*.3;const f=(z-zk)/(w.b-zk);return tk+(LE(w.b)-w.ct-tk)*f};
+ const NW=z=>{const d=Math.atan(tD+(w.flex?2*(z-zr)/Math.pow(w.b-zr,2)*w.b*.07:0));return JV(0,Math.cos(d),-Math.sin(d))};
+ const WS=z=>({le:JV(LE(z),WY(z),z),te:JV(TE(z),WY(z),z),n:NW(z),t:Math.max(.25,(LE(z)-TE(z))*.13)});
+ const wst=[WS(zr),WS(zk),WS(zr+(w.b-zr)*.7),WS(w.b)];
+ if(w.tip==='rake'){const rk=w.b*.07,z=w.b+rk,le=LE(w.b)-rk*Math.tan((w.sw+22)*Math.PI/180);wst.push({le:JV(le,WY(w.b)+rk*(tD+.06),z),te:JV(le-w.ct*.32,WY(w.b)+rk*(tD+.06),z),n:NW(w.b),t:.16})}
+ const wing=loft(wst);jm(g,wing,WG,{ot:.06});jm(g,mirZ(wing),WG,{ot:.06});
+ /* 날개끝 윙렛: 끝 단면에서 휘어 올라가는 판 */
+ const T0=wst[wst.length-1];
+ const curl=(rc,A,steps,H,kx,cEnd,sg)=>{const st=[],ch0=T0.le.x-T0.te.x,tot=rc*A+H;for(let i=0;i<=steps+1;i++){let a,zz,yy,s;if(i<=steps){a=A*i/steps;zz=T0.le.z+rc*Math.sin(a);yy=T0.le.y+sg*(rc-rc*Math.cos(a));s=rc*a}else{a=A;zz=T0.le.z+rc*Math.sin(A)+H*Math.cos(A);yy=T0.le.y+sg*(rc-rc*Math.cos(A)+H*Math.sin(A));s=tot}
+   const f=s/tot,ch=ch0+(cEnd-ch0)*f,lx=T0.le.x-kx*s;st.push({le:JV(lx,yy,zz),te:JV(lx-ch,yy,zz),n:JV(0,Math.cos(a),-sg*Math.sin(a)),t:Math.max(.08,T0.t*(1-.6*f))})}
+  const gg=loft(st);jm(g,gg,lv.wl,{ot:.04});jm(g,mirZ(gg),lv.wl,{ot:.04})};
+ if(w.tip==='shark')curl(.6,1.48,4,1.9,.75,.45,1);
+ if(w.tip==='split'){curl(.7,1.4,4,2.2,1.0,.4,1);curl(.4,1.1,3,.55,.9,.35,-1)}
+ if(w.tip==='curl')curl(2.6,1.5,8,.2,.6,.4,1);
+ if(w.tip==='wl')curl(.45,.95,3,1.8,1.1,.5,1);
+ if(w.tip==='fence'){curl(.12,1.57,2,.9,1.3,.25,1);curl(.12,1.57,2,.6,1.0,.25,-1)}
+ /* 날개 뿌리 배 아래 덮개 */
+ {const m=jm(g,new T.SphereGeometry(1,20,12),B,{ot:.05});m.scale.set(w.c0*.78,R*hf*.42,R*.92);m.position.set(w.xr-w.c0*.5,-R*hf*.6,0)}
+ /* 꼬리 날개 */
+ const fin=Object.assign({},o.fin,{h:o.fin.h*1.12,c0:o.fin.c0*1.12,ct:o.fin.ct*1.12}),xf=xa+fin.dx,top=x=>{const r=ring(x);return r.yc+r.ht};const fy=Math.min(top(xf),top(xf-fin.c0))-.12,tF=Math.tan(fin.sw*Math.PI/180);
+ const fst=[];if(fin.dorsal){fst.push({le:JV(xf+fin.dorsal,top(xf+fin.dorsal)-.08,0),te:JV(xf-fin.c0,fy,0),n:JV(0,0,1),t:.3});fst.push({le:JV(xf-.35*tF,fy+.6,0),te:JV(xf-fin.c0-.1,fy+.6,0),n:JV(0,0,1),t:fin.c0*.1})}
+ else fst.push({le:JV(xf,fy,0),te:JV(xf-fin.c0,fy,0),n:JV(0,0,1),t:fin.c0*.1});
+ if(fin.curve)fst.push({le:JV(xf-fin.h*.45*tF*.9,fy+fin.h*.45,0),te:JV(xf-fin.c0-fin.h*.45*tF*.62,fy+fin.h*.45,0),n:JV(0,0,1),t:fin.c0*.08});
+ const ftx=xf-fin.h*tF;fst.push({le:JV(ftx,fy+fin.h,0),te:JV(ftx-fin.ct,fy+fin.h,0),n:JV(0,0,1),t:fin.ct*.09});
+ jm(g,loft(fst),lv.tail,{ot:.06});
+ /* 꼬리 초승달 + 별 (양쪽) */
+ {const yh=fy+fin.h*.5,xh=xf-fin.h*.5*tF-(fin.c0+fin.ct)/4*1.05,rr=fin.h*.15,th=fin.c0*.1*.5*.5+.06;
+  const cr=new T.Shape(),a1=.9,c=rr*.42,q=Math.hypot(rr*Math.cos(a1)-c,rr*Math.sin(a1)),b1=Math.atan2(rr*Math.sin(a1),rr*Math.cos(a1)-c);
+  for(let i=0;i<=24;i++){const a=a1+(Math.PI*2-2*a1)*i/24;const x=rr*Math.cos(a),y=rr*Math.sin(a);i?cr.lineTo(x,y):cr.moveTo(x,y)}for(let i=0;i<=24;i++){const a=(Math.PI*2-b1)-(Math.PI*2-2*b1)*i/24;cr.lineTo(c+q*Math.cos(a),q*Math.sin(a))}
+  const st=new T.Shape();for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.PI/2,r2=i%2?rr*.12:rr*.32;const x=rr*.95+Math.cos(a)*r2,y=rr*.75+Math.sin(a)*r2;i?st.lineTo(x,y):st.moveTo(x,y)}
+  for(const sd of[1,-1])for(const sh of[cr,st]){const m=new T.Mesh(new T.ShapeGeometry(sh),MX('#f8df92',{dec:1}));m.position.set(xh,yh,sd*th);m.rotation.z=.5;if(sd<0)m.rotation.y=Math.PI;m.receiveShadow=true;g.add(m)}}
+ /* 수평 꼬리날개 */
+ {const h=o.hs,xh=xa-Lt*.18,yh=ring(xh-h.c0*.4).yc+(o.blade?.15:0),z0=R*.25,tH=Math.tan(h.sw*Math.PI/180),tdh=Math.tan(6*Math.PI/180);
+  const hst=[{le:JV(xh,yh,z0),te:JV(xh-h.c0,yh,z0),n:JV(0,1,0),t:h.c0*.11},{le:JV(xh-(h.b-z0)*tH,yh+(h.b-z0)*tdh,h.b),te:JV(xh-(h.b-z0)*tH-h.ct,yh+(h.b-z0)*tdh,h.b),n:JV(0,Math.cos(.1),-Math.sin(.1)),t:h.ct*.1}];
+  const hg=loft(hst);jm(g,hg,WG,{ot:.05});jm(g,mirZ(hg),WG,{ot:.05})}
+ /* 엔진 */
+ let engBot=0;
+ for(const e of o.eng){const z=e.s*w.b,Re=e.Re*1.2,len=e.len*1.05,ex=LE(z)+len*.42-len*.5,ey=WY(z)-Re*1.1-.15;engBot=Math.min(engBot,ey-Re*(e.flat?.8:1));
+  for(const sd of[1,-1]){const eg=new T.Group();
+   const prof=a=>a.map(p=>new T.Vector2(p[0]*Re,p[1]*len));
+   const flat=geo=>{if(!e.flat)return geo;const p=geo.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)>0)p.setX(i,p.getX(i)*.8);geo.computeVertexNormals();return geo};
+   const lath=(pts,c)=>{const geo=flat(new T.LatheGeometry(prof(pts),28));const p=geo.attributes.position,n=geo.attributes.normal,i=Math.floor(p.count/2);if(p.getX(i)*n.getX(i)+p.getZ(i)*n.getZ(i)<0){const ix=geo.index.array;for(let j=0;j<ix.length;j+=3){const t=ix[j+1];ix[j+1]=ix[j+2];ix[j+2]=t}geo.computeVertexNormals()}const m=new T.Mesh(geo,MX(c));m.castShadow=true;m.receiveShadow=true;outN(m,.05);eg.add(m);return m};
+   lath([[.64,-.5],[.8,-.34],[.94,-.08],[1,.2],[1,.34]],lv.eng);lath([[1,.34],[.98,.43],[.92,.49],[.83,.5],[.79,.45]],lv.lip);
+   {const geo=flat(new T.CircleGeometry(Re*.8,28).rotateX(-Math.PI/2));const m=new T.Mesh(geo,MX('#3d3654'));m.position.y=len*.44;eg.add(m)}
+   {const m=new T.Mesh(new T.ConeGeometry(Re*.3,Re*.55,18),MX('#efe9f8'));m.position.y=len*.44+Re*.27;eg.add(m)}
+   {const m=new T.Mesh(new T.CylinderGeometry(Re*.5,Re*.4,len*.2,20),MX('#d9d2e8'));m.position.y=-len*.58;eg.add(m);const c2=new T.Mesh(new T.ConeGeometry(Re*.3,Re*.6,16),MX('#bdb4d2'));c2.rotation.x=Math.PI;c2.position.y=-len*.68-Re*.3;eg.add(c2)}
+   if(e.chev)for(let k=0;k<14;k++){const a=k/14*Math.PI*2;const m=new T.Mesh(new T.ConeGeometry(Re*.1,Re*.26,3),MX(lv.eng));m.rotation.x=Math.PI;m.position.set(Math.cos(a)*Re*.62,-len*.5-Re*.1,Math.sin(a)*Re*.62);eg.add(m)}
+   eg.rotation.z=-Math.PI/2;eg.position.set(ex,ey,sd*z);g.add(eg);
+   {const wyz=WY(z),h=wyz-(ey+Re*.7)+.5;const m=jm(g,new T.BoxGeometry(len*.72,h,Re*.32),WG,{ot:.04});m.position.set(ex-len*.05,ey+Re*.7+h/2-.1,sd*z)}}}
+ /* 바퀴 */
+ const G=o.gear,gy=Math.min(-R*hf-G.h*1.3,engBot-.6),rw=G.rw*1.5,xm=w.xr-w.c0*.62;
+ const tireM=MX('#4a4060'),hubM=MX(lv.eng),legM=MX('#c9c2da');
+ const wheel=(x,y,z,r)=>{const t=new T.Mesh(new T.CylinderGeometry(r,r,r*.75,16),tireM);t.rotation.x=Math.PI/2;t.position.set(x,y,z);t.castShadow=true;g.add(t);const h=new T.Mesh(new T.CylinderGeometry(r*.48,r*.48,r*.78,12),hubM);h.rotation.x=Math.PI/2;h.position.set(x,y,z);g.add(h)};
+ const leg=(x,z,y0,y1)=>{const m=new T.Mesh(new T.CylinderGeometry(.24,.24,y0-y1,8),legM);m.position.set(x,(y0+y1)/2,z);m.castShadow=true;g.add(m)};
+ for(const L of G.legs)for(const sd of[1,-1]){const x=xm+L.dx,z=sd*L.z,ay=gy+rw,sp=rw*2.15;leg(x,z,yw+.2,ay);
+  if(L.ax>1){const bm=new T.Mesh(new T.BoxGeometry(sp*(L.ax-1)+.4,.3,.36),legM);bm.position.set(x,ay,z);g.add(bm)}
+  for(let k=0;k<L.ax;k++){const wx=x+(k-(L.ax-1)/2)*sp;for(const s2 of[1,-1])wheel(wx,ay,z+s2*(rw*.48+.16),rw)}}
+ const ngx=xb+Ln*.08,rn=rw*.72;leg(ngx,0,-R*hf*.6,gy+rn);for(const s2 of[1,-1])wheel(ngx,gy+rn,s2*(rn*.45+.1),rn);
+ /* 동체 그림 붙이기 */
+ const DM={win:MX('#f4c66c',{em:'#ffb84a',dec:1}),door:MX('#e4dcef',{dec:1}),st:MX(lv.st,{dec:1}),ln:MX(lv.ln,{dec:1}),tl:MX(lv.tail,{dec:1}),ck:MX('#3d4a6a',{dec:1}),ck2:MX('#4b5a80',{dec:1}),mask:MX('#2a2230',{dec:1})};
+ for(const k of ['st','tl','ln','door','win','mask','ck','ck2'])if(DEC[k]){const m=new T.Mesh(gNew(DEC[k].P,null,DEC[k].N),DM[k]);m.receiveShadow=true;m.renderOrder=1;g.add(m)}
+ g.userData.y0=-gy;g.userData.type=type;g.userData.nose=ngx;g.userData.realL=o.L;g.userData.span=w.b*2;
+ return jetMerge(g)}
+/* 같은 재질끼리 합쳐서 그리기 횟수 줄이기 (비행기 1대 ≈ 20번) */
+function jetMerge(g){g.updateMatrixWorld(true);const B={},inv=new T.Matrix4().copy(g.matrixWorld).invert();
+ g.traverse(m=>{if(!m.isMesh)return;let geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();if(!geo.attributes.normal)geo.computeVertexNormals();for(const k of Object.keys(geo.attributes))if(k!=='position'&&k!=='normal')geo.deleteAttribute(k);const mt=new T.Matrix4().multiplyMatrices(inv,m.matrixWorld);geo.applyMatrix4(mt);
+  if(mt.determinant()<0){const p=geo.attributes.position.array,n=geo.attributes.normal.array;for(let i=0;i<p.length;i+=9)for(const A of[p,n])for(let j=0;j<3;j++){const t=A[i+3+j];A[i+3+j]=A[i+6+j];A[i+6+j]=t}}
+  const k=m.material.uuid;(B[k]=B[k]||{mat:m.material,P:[],N:[],sh:m.castShadow,ro:m.renderOrder}).P.push(geo.attributes.position.array);B[k].N.push(geo.attributes.normal.array)});
+ const out=new T.Group();for(const k in B){const b=B[k];const cat=a=>{let n=0;for(const x of a)n+=x.length;const r=new Float32Array(n);let o=0;for(const x of a){r.set(x,o);o+=x.length}return r};const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(cat(b.P),3));geo.setAttribute('normal',new T.BufferAttribute(cat(b.N),3));const m=new T.Mesh(geo,b.mat);m.castShadow=b.mat!==OUT&&b.sh&&!b.mat.polygonOffset;m.receiveShadow=b.mat!==OUT;m.renderOrder=b.ro||0;out.add(m)}
+ out.userData=g.userData;return out}
+
+window.ACM={ac:acModel,ga:gaModel,ACT,JT,jet:jetModel};})();
