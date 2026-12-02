@@ -3372,7 +3372,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const item={k,x,z,r,g,sc};
   if(D.parts.water){const w=new THREE.Mesh(p3Geo(k,'water'),P3W);g.add(w)}
   if(D.parts.glow){const gm=new THREE.MeshBasicMaterial({vertexColors:true});const gl=new THREE.Mesh(p3Geo(k,'glow'),gm);g.add(gl);const h=new THREE.Sprite(new THREE.SpriteMaterial({map:GLT,color:'#ffd79a',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));h.scale.set(.9,.9,1);h.position.set(0,D.max[1]-.28,0);g.add(h);P3.lamp.push({gm,h})}
-  if(k==='26_papi'){item.lens=[1,2,3,4].map(i=>{const m=new THREE.MeshLambertMaterial({color:'#f6eedf',emissive:'#000000',transparent:true,opacity:.6});const o=new THREE.Mesh(p3Geo(k,'PAPI_lens_0'+i),m);g.add(o);return m});P3.papi.push(item)}
+  if(k==='26_papi'){/* PAPI (12/2 발헤임풍): 렌즈 + 부드러운 빛번짐 2겹(작은 심 + 큰 후광). 색은 각도 따라 부드럽게 바뀌고, 앞(접근 쪽)에서 볼수록 밝음. 밤엔 바닥에 은은한 빛 웅덩이 */
+   if(!P3.PGT){const mk=(cs)=>mkCv(128,128,(g2,w,h)=>{const gr=g2.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);cs.forEach(([o,a])=>gr.addColorStop(o,'rgba(255,255,255,'+a+')'));g2.fillStyle=gr;g2.fillRect(0,0,w,h)});P3.PGT=[mk([[0,1],[.18,.85],[.45,.22],[1,0]]),mk([[0,.55],[.25,.22],[.6,.06],[1,0]])]}
+   const lc=new THREE.Vector3();item.lens=[1,2,3,4].map(i=>{const geo=p3Geo(k,'PAPI_lens_0'+i);geo.computeBoundingBox();geo.boundingBox.getCenter(lc);const m=new THREE.MeshLambertMaterial({color:'#f6eedf',emissive:'#000000'});const o=new THREE.Mesh(geo,m);g.add(o);
+    const sp=(tx,sz)=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,color:'#ff4a3a',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0,fog:true}));q.position.copy(lc);q.position.z+=.06;q.userData.sz=sz;g.add(q);return q};
+    return {m,core:sp(P3.PGT[0],.7),halo:sp(P3.PGT[1],1.8),c:new THREE.Color('#ff3030'),t:0}});
+   {const pool=new THREE.Mesh(new THREE.CircleGeometry(1,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:P3.PGT[1],color:'#ffb0a0',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));pool.scale.setScalar(2.2);pool.position.set(0,.05,.9);g.add(pool);item.pool=pool}
+   P3.papi.push(item)}
   if(D.parts.arm){const pv=new THREE.Group();pv.position.fromArray(D.pivot);const a=new THREE.Mesh(p3Geo(k,'arm'),P3M);a.castShadow=true;pv.add(a);g.add(pv);item.arm=pv;item.open=0;P3.gate.push(item)}
   if(k==='10_fountain'){item.J=p3Jets();g.add(item.J.p);P3.fnt.push(item)}
   g.scale.setScalar(sc);/* 모델 정면(+Z)이 기본으로 카메라 쪽(남쪽)을 보게 180° 더함 */g.rotation.y=(deg+180)*Math.PI/180;g.position.set(x,nGy(x,z),z);S.add(g);P3.list.push(item);
@@ -3390,7 +3396,12 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   /* PAPI: 착륙해 오는 비행기(없으면 카메라)가 보는 각도 → 3°쯤이면 빨강2·흰2, 높으면 흰색, 낮으면 빨강 */
   for(const p of P3.papi){let eye=null;try{const a=FLT.pl.find(q=>q.st==='move'&&q.legs&&q.legs[q.li]&&q.legs[q.li].tag==='approach');if(a)eye=[a.x,a.w.position.y,a.z]}catch(e){}if(!eye)eye=[cam.position.x,cam.position.y,cam.position.z];
    const d=Math.hypot(eye[0]-p.x,eye[2]-p.z),ang=Math.atan2(eye[1]-nGy(p.x,p.z)-1,Math.max(1,d))*180/Math.PI,th=[2.5,2.83,3.17,3.5];
-   p.lens.forEach((m,i)=>{const red=ang<th[i];const c=red?0xff3030:0xfff7e9;m.color.setHex(c);m.emissive.setHex(c);m.emissiveIntensity=night?1.4:.7;m.opacity=1;m.transparent=false})}
+   /* 앞(서쪽 접근 방향)에서 볼수록 밝게: 렌즈 정면 = 모델 +Z → 월드 */const fx=Math.sin(p.g.rotation.y),fz=Math.cos(p.g.rotation.y),vx=(eye[0]-p.x)/Math.max(1,d),vz=(eye[2]-p.z)/Math.max(1,d),face=Math.max(0,Math.min(1,(fx*vx+fz*vz+.15)/.75));
+   const dk=night?1:.38,dist=Math.max(1,Math.hypot(cam.position.x-p.x,cam.position.z-p.z)/55);
+   p.lens.forEach((L,i)=>{const tW=Math.max(0,Math.min(1,(ang-th[i]+.09)/.18));L.t+=(tW-L.t)*Math.min(1,dt*6);/* 경계에서 잠깐 분홍빛으로 부드럽게 */
+    L.c.setRGB(1,.19+.78*L.t,.17+.74*L.t);L.m.color.copy(L.c);L.m.emissive.copy(L.c);L.m.emissiveIntensity=(night?1.5:.75)*(.6+.4*face);
+    const fl=1+Math.sin(t*1.7+i*1.3)*.03;/* 아주 살짝 숨쉬듯 */for(const [sp,a] of [[L.core,.95],[L.halo,.55]]){sp.material.color.copy(L.c);sp.material.opacity=a*dk*(.45+.55*face)*fl;/* 옆에서도 은은히, 앞(접근 쪽)에서 가장 밝게 */const z=sp.userData.sz*Math.min(2.2,dist)/p.sc*3.1;sp.scale.set(z,z,1)}});
+   if(p.pool){const tw=p.lens.reduce((a,L)=>a+L.t,0)/4;p.pool.material.color.setRGB(1,.45+.5*tw,.42+.48*tw);p.pool.material.opacity=night?.35:0}}
   /* 차단기: 주인공이 가까우면 올라감 */
   for(const gt of P3.gate){const o=Math.hypot(P.x-gt.x,P.z-gt.z)<11?1:0;gt.open+=(o-gt.open)*Math.min(1,dt*3);gt.arm.rotation.z=-gt.open*Math.PI/2}};
 
