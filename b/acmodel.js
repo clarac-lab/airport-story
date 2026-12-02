@@ -398,4 +398,9 @@ function fighterModel(type,col){const o=FT[type],g=new T.Group(),acc=col||o.acc,
  if(tailOn){/* 주바퀴 닿는 점을 축으로 기수를 들어 꼬리바퀴도 땅에 닿게 */const pv=new T.Group(),rot=new T.Group();out.position.set(-G.mx,-gy,0);rot.add(out);rot.rotation.z=TAIL_A;rot.position.set(G.mx,gy,0);pv.add(rot);pv.userData=Object.assign({},out.userData,{y0:-gy});return pv}
  out.userData.y0=-gy;return out}
 
+/* 별빛 6호 F-4E 팬텀 II (12/2): F-4D 몸체에 기수만 길고 뾰족하게 + 턱 아래 기관포 덮개(아래로 더 처짐). 박물관 앞 No.6 단상에 '돌아올' 기체 — 지금은 빈 단상만 */
+FT.f4e=Object.assign({},FT.f4d,{n:'F-4E 팬텀 II · 별빛 6호',acc:'#f2c46b',acc2:'#9fb8f0',
+  P:[[-9.6,.66,.55,-.32],[-8.4,.95,.8,-.6],[-5,1.2,.95,-.8],[-1,1.3,1.02,-.88],[2.5,1.15,1.05,-.86],[4.6,.82,.95,-.78],[6.6,.6,.66,-.7],[8.6,.42,.38,-.56],[9.9,.22,.18,-.36],[10.55,.07,.05,-.12],[10.7,.02,-.02,-.04]],
+  gear:Object.assign({},FT.f4d.gear,{nx:6.9})});
+
 window.ACM={ac:acModel,ga:gaModel,ACT,JT,FT,jet:jetModel,fighter:fighterModel};})();
