@@ -1866,7 +1866,7 @@ $('bLab').onclick=()=>{LAB.visible=!LAB.visible;$('bLab').textContent=LAB.visibl
 /* ---- 확인용 캐릭터 ---- */
 const me=new THREE.Group();{const b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.5,1.1,14),new THREE.MeshLambertMaterial({color:'#ff8fb0'}));b.position.y=.55;me.add(b);const hd=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshLambertMaterial({color:'#ffe0c8'}));hd.position.y=1.45;me.add(hd);const ns=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.3),new THREE.MeshLambertMaterial({color:'#ff6f91'}));ns.position.set(0,1.4,.45);me.add(ns)}
 S.add(me);
-const P={x:20,z:12,y:0,vy:0,ground:true};
+window.__SPAWN=[-24,60];/* 관사 앞마당 (관사 정면 z=66) */const P={x:window.__SPAWN[0],z:window.__SPAWN[1],y:0,vy:0,ground:true};
 function cellAt(x,z){const i=Math.round((x-X0)/D),j=Math.round((z-Z0)/D);if(i<0||j<0||i>=NX||j>=NZ)return -1;return idx(i,j)}
 function standH(x,z){const k=cellAt(x,z);if(k<0)return null;if(window.__pierH){const ph=window.__pierH(x,z);if(ph!==null)return ph}if(window.__DECKS)for(const d of window.__DECKS)if(Math.abs(x-d[0])<d[2]/2&&Math.abs(z-d[1])<d[3]/2)return Math.max(d[4],groundLv(x,z)*TS);const bh=onBridge(x,z);if(bh!==null)return Math.max(bh,groundLv(x,z)*TS);if(bil(WF,x,z)>.5)return null;return groundLv(x,z)*TS}
 P.y=standH(P.x,P.z)||0;
@@ -2647,7 +2647,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const svSave=()=>{if(!svDone)return;try{localStorage.setItem(SVK,JSON.stringify(svCollect()))}catch(e){}};
  const svLoad=()=>{const d=svGet();if(!d||d.v!==1)return false;
   for(const k in BAG)delete BAG[k];Object.assign(BAG,d.bag||{});for(const k in BAG)touch(k);
-  if(d.p){P.x=d.p[0];P.z=d.p[1];const M2=window.__MAP;if(!isFinite(P.x)||!isFinite(P.z)||Math.abs(P.z)>1500||Math.abs(P.x)>1500||(M2&&(P.x<M2.X0||P.z<M2.Z0||P.x>M2.X0+M2.NX*M2.D||P.z>M2.Z0+M2.NZ*M2.D))){P.x=20;P.z=12}}/* 맵 밖(동굴 안 좌표 등)에 저장됐으면 마을 광장으로 (v238) */
+  /* v260: 저장된 자리와 상관없이 늘 관사 앞에서 시작 (동굴 입구 등에 끼어 못 나오던 문제) */P.x=window.__SPAWN[0];P.z=window.__SPAWN[1];/* 맵 밖(동굴 안 좌표 등)에 저장됐으면 마을 광장으로 (v238) */
   try{if(typeof DAY!=='undefined'&&d.t!=null)DAY.jump(d.t)}catch(e){}
   if(d.g&&d.g.length===GATH.length)GATH.forEach((g,i)=>{g.ready=!!d.g[i][0];g.until=d.g[i][1];try{gShow(g,g.ready)}catch(e){}});
   if(d.m&&d.m.length===L.length)L.forEach((m,i)=>{const s=d.m[i];if(!s||s.k!==m.k)return;const R=RC[m.k]||[];
