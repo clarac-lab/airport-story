@@ -321,7 +321,10 @@ const SILV='#e8e2ef',SILW='#efebf5',DKN='#3d3654';
 const MPC={};function MP(col){if(!MPC[col])MPC[col]=new T.MeshPhongMaterial({color:new T.Color(col).convertSRGBToLinear(),specular:new T.Color('#fff4fb').convertSRGBToLinear(),shininess:55});return MPC[col]}
 const GLASS=new T.MeshPhongMaterial({color:new T.Color('#a9b4f2').convertSRGBToLinear(),specular:new T.Color('#ffffff'),shininess:140,transparent:true,opacity:.62,depthWrite:false});
 function fighterModel(type,col){const o=FT[type],g=new T.Group(),acc=col||o.acc,acc2=o.acc2;
- const P=o.P,ip=(x,j)=>{if(x<=P[0][0])return P[0][j];for(let i=0;i<P.length-1;i++)if(x<=P[i+1][0]){const t=(x-P[i][0])/(P[i+1][0]-P[i][0]),s=(1-Math.cos(t*Math.PI))/2;return P[i][j]+(P[i+1][j]-P[i][j])*s}return P[P.length-1][j]};
+ /* 몸통 선: 기준점을 매끈한 3차 곡선(PCHIP)으로 이음 — 예전 코사인 방식은 점마다 기울기가 0이 돼서 몸통이 쭈글쭈글했음 (12/2) */
+ const P=o.P,n=P.length,SL=[1,2,3].map(j=>{const h=[],d=[],m=new Array(n).fill(0);for(let i=0;i<n-1;i++){h.push(P[i+1][0]-P[i][0]);d.push((P[i+1][j]-P[i][j])/h[i])}m[0]=d[0];m[n-1]=d[n-2];
+  for(let i=1;i<n-1;i++){if(d[i-1]*d[i]<=0){m[i]=0;continue}const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i])}return m});
+ const ip=(x,j)=>{if(x<=P[0][0])return P[0][j];for(let i=0;i<n-1;i++)if(x<=P[i+1][0]){const h=P[i+1][0]-P[i][0],t=(x-P[i][0])/h,m=SL[j-1],t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*P[i][j]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*P[i+1][j]+(t3-t2)*h*m[i+1]}return P[n-1][j]};
  const CH=1.15;/* 그림처럼 장난감 같이 통통하게 */const ring=x=>{const w=ip(x,1)*CH,tp=ip(x,2),bt=ip(x,3);return {w,yc:(tp+bt)/2,h:Math.max(.02,(tp-bt)/2*CH)}};
  const SP=(x,th,out)=>{const r=ring(x);return (out||JV()).set(x,r.yc+r.h*Math.cos(th),r.w*Math.sin(th))};
  const NRM=(x,th)=>{const e=.02;const a=SP(x+e,th),b=SP(x-e,th),c=SP(x,th+e),d=SP(x,th-e);const n=JV().crossVectors(c.sub(d),a.sub(b));return n.lengthSq()<1e-12?JV(1,0,0):n.normalize()};
