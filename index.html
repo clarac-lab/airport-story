@@ -4174,11 +4174,12 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const inR=(x0,x1,z0,z1)=>x0>=MX0-.01&&x1<=MX1+.01&&z0>=MZ0-.01&&z1<=MZ1+.01;
   const pos=[],col=[],uvs=[];const c=new THREE.Color(),G1=lin('#93c95c'),G2=lin('#a8d26a'),G3=lin('#73a552'),RK=lin('#c9ab88'),RK2=lin('#b3b0b9'),SN=lin('#ffffff'),DR=lin('#c7b48a');
   const vcol=(x,z,y,sl)=>{const e=edgeH(x,z),hy=y-e,n=fb(x*.03,z*.03);c.copy(G1).lerp(G2,cl(n*1.3-.3,0,1)*.6).lerp(G3,ss(20,90,hy)*.8);if(sl>.55)c.lerp(sl>1.1?RK2:RK,ss(.55,1.0,sl));if(hy>120)c.lerp(RK2,ss(120,170,hy)*.7);if(hy>165+30*n)c.lerp(SN,ss(165+30*n,200+30*n,hy));return c};
-  const tri=(a,b,cc)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=cc[0]-a[0],vy=cc[1]-a[1],vz=cc[2]-a[2];const nxv=uy*vz-uz*vy,nyv=uz*vx-ux*vz,nzv=ux*vy-uy*vx,ln=Math.hypot(nxv,nyv,nzv)||1;const sl=Math.sqrt(nxv*nxv+nzv*nzv)/Math.abs(nyv||1e-3);
-   const mx=(a[0]+b[0]+cc[0])/3,mz=(a[2]+b[2]+cc[2])/3,my=(a[1]+b[1]+cc[1])/3;vcol(mx,mz,my,sl);const snow=c.r>.95&&c.b>.95;for(const p of [a,b,cc]){pos.push(p[0],p[1],p[2]);col.push(c.r,c.g,c.b);uvs.push(p[0]/5,p[2]/5)}};
-  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const x0=gx0+i*ST,z0=gz0+j*ST,x1=x0+ST,z1=z0+ST;if(inR(x0,x1,z0,z1))continue;
-   const A=[x0,Hs[j*nx+i],z0],B=[x1,Hs[j*nx+i+1],z0],C2=[x1,Hs[(j+1)*nx+i+1],z1],D2=[x0,Hs[(j+1)*nx+i],z1];if((i+j)&1){tri(A,D2,C2);tri(A,C2,B)}else{tri(A,D2,B);tri(B,D2,C2)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));g.computeVertexNormals();
+  /* 12/2: 칸마다 따로 색·면 → 꼭짓점 공유(인덱스) + 꼭짓점 색으로. 큰 삼각형이 얼룩덜룩하던 것 해결 (경사는 높이 격자 기울기로) */
+  const VP=new Float32Array(nx*nz*3),VC=new Float32Array(nx*nz*3),VU=new Float32Array(nx*nz*2);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=gx0+i*ST,z=gz0+j*ST,y=Hs[k];const hx=(Hs[j*nx+Math.min(nx-1,i+1)]-Hs[j*nx+Math.max(0,i-1)])/(2*ST),hz=(Hs[Math.min(nz-1,j+1)*nx+i]-Hs[Math.max(0,j-1)*nx+i])/(2*ST);
+   VP[k*3]=x;VP[k*3+1]=y;VP[k*3+2]=z;vcol(x,z,y,Math.hypot(hx,hz));VC[k*3]=c.r;VC[k*3+1]=c.g;VC[k*3+2]=c.b;VU[k*2]=x/5;VU[k*2+1]=z/5}
+  const IX=[];for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const x0=gx0+i*ST,z0=gz0+j*ST;if(inR(x0,x0+ST,z0,z0+ST))continue;const A=j*nx+i,B=A+1,D2=A+nx,C2=D2+1;if((i+j)&1)IX.push(A,D2,C2,A,C2,B);else IX.push(A,D2,B,B,D2,C2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(VP,3));g.setAttribute('color',new THREE.BufferAttribute(VC,3));g.setAttribute('uv',new THREE.BufferAttribute(VU,2));g.setIndex(IX);g.computeVertexNormals();
   const om=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,map:(typeof TEXG!=='undefined'?TEXG:null)}))/* 안쪽 잔디와 같은 잔디 그림 × 색 */;om.castShadow=false;om.receiveShadow=false;om.frustumCulled=false;om.position.y=-.02;S.add(om);window.__OUTER=om;
   /* 나무·바위: InstancedMesh (그림자·충돌 없음) */
   const rnd=(()=>{let s=20261202;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
