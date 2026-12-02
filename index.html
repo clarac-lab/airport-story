@@ -1189,7 +1189,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  const GR=glow('#ff5a4a'),GW=glow('#fff3d6');
  const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cyl=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||14),sph=r=>new THREE.SphereGeometry(r,14,10);
  const put=(par,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
- const SITES=[];const site=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,gy(x,z),z);g.rotation.y=ry||0;S.add(g);SITES.push(g);return g};
+ const SITES=window.__NAVSITES=[];const site=(x,z,ry)=>{const g=new THREE.Group();g.position.set(x,gy(x,z),z);g.rotation.y=ry||0;S.add(g);SITES.push(g);return g};
  const hut=(g,x,z,w,d)=>{put(g,box(w,1.5,d),CREAM,x,.75,z);put(g,box(w+.3,.28,d+.3),ROOF,x,1.64,z);put(g,box(.5,.9,.06),MINT,x,.45,z+d/2+.02)};
  /* PAPI: 착지점 옆, 활주로 왼쪽 가장자리에서 바깥으로 4개 한 줄. 활주로 가까운 2개 빨강·바깥 2개 흰색 = 정상 경로 */
  /* (v249d) 3D PAPI 모델을 이 자리(남쪽·서쪽 향함)로 옮겨서 예전 상자 PAPI는 끔 — 겹침 방지 */if(0){const x=TH+28;for(let i=0;i<4;i++){const z=cz-hw-5-i*3.4,g=site(x,z,0);
@@ -1542,7 +1542,9 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   /* 자리 판정 (칸마다 한 번만 계산해 기억) */
   const CW=Math.ceil(NX*D/GS)+2,CH=Math.ceil(NZ*D/GS)+2,CACHE=new Float32Array(CW*CH).fill(-999);
   const A=M.AIR,inR=(r,x,z,m)=>x>=r.x0-m&&x<=r.x1+m&&Math.abs(z-r.z)<=r.w/2+m;
-  const air=(x,z)=>inR(A.RW,x,z,1.5)||inR(A.TW,x,z,1.5)||A.PRW.some(r=>inR(r,x,z,1.5))||(x>=A.APRON.x0-1.5&&x<=A.APRON.x1+1.5&&z>=A.TW.z-A.TW.w/2-1.5&&z<=A.APRON.z1+1.5);/* 계류장은 유도로 가장자리부터 (그 사이 띠에 풀이 났었음) */
+  const CONN=[A.RW.x0+8,A.RW.x1-8].map(cx=>({x0:cx-6,x1:cx+6,z0:A.RW.z+A.RW.w/2-1,z1:A.TW.z-A.TW.w/2+1}));/* 활주로↔유도로 연결 유도로 (12/2: 여기 풀이 났었음) */
+  let NAVB=null;const navHit=(x,z)=>{if(!NAVB){NAVB=[];const bb=new THREE.Box3();for(const g of (window.__NAVSITES||[])){g.updateMatrixWorld(true);bb.setFromObject(g);if(!bb.isEmpty())NAVB.push([bb.min.x-1.2,bb.max.x+1.2,bb.min.z-1.2,bb.max.z+1.2])}}return NAVB.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])};/* 항행시설(ILS 글라이드슬로프·VOR·로컬라이저 등) 받침 둘레엔 풀 없음 */
+  const air=(x,z)=>navHit(x,z)||CONN.some(c=>x>=c.x0-2&&x<=c.x1+2&&z>=c.z0-2&&z<=c.z1+2)||inR(A.RW,x,z,2.2)||inR(A.TW,x,z,2.2)||A.PRW.some(r=>inR(r,x,z,2.2))||(x>=A.APRON.x0-1.5&&x<=A.APRON.x1+1.5&&z>=A.TW.z-A.TW.w/2-1.5&&z<=A.APRON.z1+1.5);/* 계류장은 유도로 가장자리부터 (그 사이 띠에 풀이 났었음) */
   const cellK=(x,z)=>{const i=Math.round((x-X0)/D),j=Math.round((z-Z0)/D);return (i<1||j<1||i>=NX-1||j>=NZ-1)?-1:j*NX+i};
   const PB=window.__PB;const brick=(x,z)=>{if(!PB)return false;const I=Math.floor(((x-X0)/D+.5)/2),J=Math.floor(((z-Z0)/D+.5)/2);return I>=0&&J>=0&&I<PB.BX&&J<PB.BZ&&PB.PB[J*PB.BX+I]};
   const PCg=window.__PC;const SOL=(window.SOLID||[]);let VOCC=null;const VW=NX*D,VH=NZ*D;
