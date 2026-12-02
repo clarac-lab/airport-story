@@ -18,7 +18,9 @@ window.pineGeo=function(o){o=o||{};const T=THREE;let sd=o.seed||5;const R=()=>{s
   for(let j=0;j<UJ;j++)for(let m=0;m<M;m++){const a=b2+j*(M+1)+m,b=a+1,c=a+M+1,d=c+1;SI.push(a,b,c,b,d,c)}}
  /* 줄기 + 뿌리 퍼짐 */
  const TP=[],TN=[],TC=[],TI=[];
- {const SP_=o.split?TP:SP,SC_=o.split?TC:SC,SN_=o.split?TN:SN,SI_=o.split?TI:SI;const base=SP_.length/3,h=y0+1.0,M2=o.lod?8:16,JS=o.lod?4:8;for(let j=0;j<=JS;j++){const s=j/JS,y=h*s;const r=(o.tw||.38)*(1+1.1*Math.pow(Math.max(0,.25-s)/.25,2));for(let m=0;m<=M2;m++){const th=m/M2*Math.PI*2;const root=1+.35*Math.max(0,Math.cos(5*th))*Math.pow(Math.max(0,.25-s)/.25,1.5);SP_.push(Math.cos(th)*r*root,y,Math.sin(th)*r*root);SC_.push(o.split?1:bark.r,o.split?1:bark.g,o.split?1:bark.b);SN_.push(0,1,0)}}
+ {/* 줄기 (12/2 다시): 매끈한 원기둥 + 밑동만 부드럽게 퍼짐 + 뿌리 4갈래 살짝. 땅속 0.3부터 시작, 아래쪽은 살짝 어둡게 */const SP_=o.split?TP:SP,SC_=o.split?TC:SC,SN_=o.split?TN:SN,SI_=o.split?TI:SI;const base=SP_.length/3,h=y0+1.2,M2=16,JS=10,tw=o.tw||.44;
+  for(let j=0;j<=JS;j++){const s=j/JS,y=-.3+(h+.3)*s;const f=Math.max(0,1-s/.32),r=tw*(1-.12*s)*(1+.75*f*f);for(let m=0;m<=M2;m++){const th=m/M2*Math.PI*2;const root=1+.28*Math.pow(Math.max(0,Math.cos(2*th+.4)),2)*f*f;SP_.push(Math.cos(th)*r*root,y,Math.sin(th)*r*root);
+   const sh=.78+.22*Math.min(1,s/.4);SC_.push((o.split?1:bark.r)*sh,(o.split?1:bark.g)*sh,(o.split?1:bark.b)*sh);SN_.push(0,1,0)}}
   for(let j=0;j<JS;j++)for(let m=0;m<M2;m++){const a=base+j*(M2+1)+m,b=a+1,c=a+M2+1,d=c+1;SI_.push(a,c,b,b,c,d)}}
  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(SP,3));sg.setAttribute('color',new T.Float32BufferAttribute(SC,3));sg.setIndex(SI);sg.computeVertexNormals();
  const P0=[],N0=[],U0=[],Cc0=[],I0=[];const P2=[],N2=[],U2=[],C2=[],I2=[];const m4=new T.Matrix4(),q=new T.Quaternion(),zA=new T.Vector3(0,0,1),v=new T.Vector3(),nn=new T.Vector3();const corners=[[-.5,0],[.5,0],[.5,-1],[-.5,-1]];
