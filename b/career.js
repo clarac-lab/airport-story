@@ -47,7 +47,7 @@ const CARDS=[
 const RANKS=[[1,'수습 기사'],[5,'기사보'],[10,'기사'],[15,'주임'],[20,'선임'],[25,'책임'],[30,'항행 명장']];
 function carInit(){if(!G.car)G.car={xp:0,lv:1,sense:[1,1,1,1,1,1,1,1],teach:{han:0,doc:0,lab:0,haru:0,ria:0,capt:0},recent:[],pending:0,mg:{},log:[]};G.sense=G.car.sense}
 carInit();
-const carNeed=l=>60+40*l;
+const carNeed=l=>40+25*l;/* 12/1 경력 XP 최종안: 40+25×L (Lv30까지 12,035) */
 const carRank=l=>{let r=RANKS[0][1];for(const [L,n] of RANKS)if(l>=L)r=n;return r};
 function senseTitleOf(i){const v=G.car.sense[i];return v>=20?SENSE[i].T[3]:v>=15?SENSE[i].T[2]:v>=10?SENSE[i].T[1]:v>=5?SENSE[i].T[0]:''}
 function carHud(){let el=$('hCar');const h=$('hud');if(!h)return;if(!el){el=document.createElement('button');el.id='hCar';el.className='rb';el.style.cssText='height:24px;padding:0 8px;font-size:12px;display:inline-flex;align-items:center;gap:5px';el.onclick=e=>{if(e.target.closest&&e.target.closest('.slbx')){e.stopPropagation();slotClaim();return}senseOpen()};h.insertBefore(el,$('bSnd')||null)}
@@ -57,7 +57,9 @@ function carToast(t){let el=$('carT');if(!el){el=document.createElement('div');e
  el.textContent=t;el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';clearTimeout(carToast.h);carToast.h=setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(-50%) translateY(-8px)'},1600)}
 function slotNow(){const s=G.car&&G.car.slot;if(!s||s.day!==G.day)return 0;const h=hour();return h>=s.h0&&h<s.h1?s.m:0}
 function addXP(n,why){carInit();if(!n)return;const C=G.car;C.xp+=n;/* 작은 경력은 조용히 쌓기만 (상단 Lv 막대로 확인). 큰 보상(10↑)만 알림 */if(n>=10)carToast('🎓 +'+n+' 경력'+(why?' · '+why:''));
- while(C.xp>=carNeed(C.lv)){C.xp-=carNeed(C.lv);C.lv++;C.pending++;const r=carRank(C.lv);try{sfx('coin')}catch(e){}msg('🎉 경력 Lv'+C.lv+'!'+(RANKS.some(x=>x[0]===C.lv)?' 이제 '+r+'이에요!':'')+' 누가 뭔가 가르쳐 주고 싶어 해요 🃏',5000)}
+ if(C.lv>=30){/* Lv30(항행 명장) 이후: 숙련 XP 1,200마다 카드 1장, 감각이 모두 20이면 기록만 */C.mx=(C.mx||0)+C.xp;C.xp=0;while(C.mx>=1200){C.mx-=1200;if(Object.values(C.sense).some(v=>v<20)){C.pending++;msg('🌟 숙련 경력 1,200! 누가 뭔가 가르쳐 주고 싶어 해요 🃏',5000)}}}
+ while(C.lv<30&&C.xp>=carNeed(C.lv)){C.xp-=carNeed(C.lv);C.lv++;C.pending++;const r=carRank(C.lv);try{sfx('coin')}catch(e){}msg('🎉 경력 Lv'+C.lv+'!'+(RANKS.some(x=>x[0]===C.lv)?' 이제 '+r+'이에요!':'')+' 누가 뭔가 가르쳐 주고 싶어 해요 🃏',5000)}
+ if(C.lv>=30&&C.xp>0){C.mx=(C.mx||0)+C.xp;C.xp=0;while(C.mx>=1200){C.mx-=1200;if(Object.values(C.sense).some(v=>v<20))C.pending++}}
  carHud();try{save()}catch(e){}}
 // 3장 고르기: 서로 다른 세 사람, 1장은 가장 오래 못 배운 사람, 같은 사람 3연속이면 쉬어요
 function carDeal(){const C=G.car,ok=c=>C.sense[c[2]]<20&&(c[2]!==3||(G.lv||0)>=2);
