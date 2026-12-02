@@ -160,13 +160,13 @@ function genMap(){
  /* 건물 자리 (정면은 카메라 쪽) */
  const BLD=[['터미널',44,96,40,14],['관사',-24,72,12,12],['온실',-40,72,14,10],['카페',8,36,12,12],['식당',64,18,12,12],['미용실',84,58,11,11],['관제탑',60,-12.5,9,9],['격납고',-63,-10,22,22],
   ['연구소',152,92,15,15],['박물관',-14,138,19,19],['기념품점',-92,82,13,13],['빵집',-9,38,12,12]/* 카페 바로 옆 (오 사장이 둘 다 운영) */,['공방',136,40,12,12],['서이안 집',-162,140,11,11],['백노아 집',150,224,11,11],['무선 아저씨 집',-132,206,9,9],['주스가게',-96,222,12,12],
-  ['병원',0,104,15,15],['소방서',-100,-30,14,14],['축사',-80,32,15,15],['가공소',90,112,13,13],['발사대',-150,-120,14,14],['우주 관제센터',-150,-92,12,12],['미르 집',20,150,11,10]];
+  ['병원',0,104,15,15],['소방서',-100,-30,14,14],['축사',-80,32,15,15],['가공소',87,112,13,13]/* 12/2: 수로가 넓어져 서쪽으로 3 */,['발사대',-150,-120,14,14],['우주 관제센터',-150,-92,12,12],['미르 집',20,150,11,10]];
 
  /* 물: 큰 강, 새 물길, 큰 호수, 작은 연못 */
  /* 동숲식 물길: 칸에 맞춘 직선·직각 경로 (2m 간격 점) */
  const man=C=>{const out=[];for(let q=0;q<C.length-1;q++){const a=C[q],b=C[q+1],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}out.push(C[C.length-1]);return out};
- const RIVER=man([[-202,30],[-128,30],[-128,150],[-60,150],[-60,186],[-14,186]]),RIVW=4;/* 다리 폭에 맞춰 물길 8m */
- const CREEK=man([[60,182],[60,140],[100,140],[100,4]]),CRKW=3;/* 6m */
+ const RIVER=man([[-202,30],[-128,30],[-128,150],[-60,150],[-60,186],[-14,186]]),RIVW=6;/* 12/2: 한 칸씩 넓힘 8→12 (다리는 물 폭에 맞춰 저절로 길어짐) */
+ const CREEK=man([[60,182],[60,140],[100,140],[100,4]]),CRKW=5;/* 12/2: 한 칸씩 넓힘 6→10 */
  /* 뒷산에서 호수로 떨어지는 계단 폭포 물길 (호수 뒤쪽) */
  const BACK=man([[24,268],[24,246],[10,246],[10,206]]),BKW=5;
  const LAKE={cx:22,cz:188,rx:56,rz:30},lakePr=a=>1+.26*Math.sin(2*(a+Math.PI)+1)+.17*Math.sin(3*(a+Math.PI)+2.3)+.1*Math.sin(5*(a+Math.PI)+.4)+.05*Math.sin(7*(a+Math.PI)+1.9);
@@ -1461,7 +1461,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const water=(x,z)=>{const M2=MM();if(!M2||!M2.WM)return true;const i=Math.round((x-M2.X0)/M2.D),j=Math.round((z-M2.Z0)/M2.D);if(i<2||j<2||i>=M2.NX-2||j>=M2.NZ-2)return true;return !!M2.WM[j*M2.NX+i]};
   const path=(x,z)=>{const M2=MM(),PC=window.__PC;if(!M2||!PC)return false;for(const [a,b] of [[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]]){const i=Math.round((x+a-M2.X0)/M2.D),j=Math.round((z+b-M2.Z0)/M2.D);if(i>=0&&j>=0&&i<M2.NX&&j<M2.NZ&&PC[j*M2.NX+i])return true}return false};
   const solid=(x,z,m)=>(window.SOLID||[]).some(b=>x>b.x0-m&&x<b.x1+m&&z>b.z0-m&&z<b.z1+m);
-  const okAt=(x,z,lv)=>!water(x,z)&&!solid(x,z,1.6)&&!path(x,z)&&groundLv(x,z)===lv&&!(z<-8&&z>-205)/* 공항(활주로·계류장) 쪽은 비움 */&&!(window.__FTSPOTS||[]).some(f=>Math.hypot(f.x-x,f.z-z)<f.fr+4)/* 전투기 받침대 둘레도 비움 */;
+  const okAt=(x,z,lv)=>!water(x,z)&&!solid(x,z,1.6)&&!path(x,z)&&groundLv(x,z)===lv&&!(z<-8&&z>-205)/* 공항(활주로·계류장) 쪽은 비움 */&&!(window.__FTSPOTS||[]).some(f=>Math.hypot(f.x-x,f.z-z)<f.fr+4)/* 전투기 받침대 둘레도 비움 */&&!(window.__FARMR||[]).some(r=>x>r[0]-5&&x<r[1]+5&&z>r[2]-5&&z<r[3]+5)/* 밭·논에도 안 올라오게 */;
   const siteOK=(x,z)=>{const lv=groundLv(x,z);for(let a=0;a<12;a++){const r=a<6?3.5:7,t=a/6*Math.PI*2;if(!okAt(x+Math.cos(t)*r,z+Math.sin(t)*r,lv))return false}return okAt(x,z,lv)};
   const mkSpecies=(nm,D)=>{const parts=[];for(const k in D){const o=D[k];const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
     const q=dec(o.p,Int16Array),n=dec(o.n,Int8Array),c=dec(o.c,Uint8Array),P2=new Float32Array(q.length),N2=new Float32Array(q.length);
@@ -4275,9 +4275,10 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   tomato:{seed:'토마토 씨앗',item:'토마토',n:3,min:30,sw:.025,nm:'토마토'},bean:{seed:'콩 씨앗',item:'콩',n:3,min:24,sw:.03,nm:'콩'},strawberry:{seed:'딸기 씨앗',item:'딸기',n:3,min:24,sw:.02,nm:'딸기'},herb:{seed:'허브 씨앗',item:'허브',n:3,min:12,sw:.03,nm:'허브'}};
  const CK=Object.keys(CROPS);
  const FS2=3.1;/* 1m = 3.1 */const PITCH=1.5*FS2+.55;/* 밭 사이 0.55 틈 → 잎이 옆 칸을 덜 침범 */const PT=1.5*FS2;/* 논은 틈 없이 붙임 */
- const FIELD={x0:-37.7,z0:15.3,nx:TEST?6:4,nz:TEST?5:4},PADDY={x0:-60.7,z0:15.8,nx:TEST?5:2,nz:TEST?4:3};/* 밭은 아래 단(0), 논은 왼쪽 위 단(1) — 들판 가운데 낮은 절벽을 피해 한 단씩 */
+ window.__FARMR=null;const FIELD={x0:-37.7,z0:15.3,nx:TEST?6:4,nz:TEST?5:4},PADDY={x0:-60.7,z0:15.8,nx:TEST?5:2,nz:TEST?4:3};/* 밭은 아래 단(0), 논은 왼쪽 위 단(1) — 들판 가운데 낮은 절벽을 피해 한 단씩 */
+ window.__FARMR=[[FIELD.x0-2.4,FIELD.x0+(FIELD.nx-1)*PITCH+2.4,FIELD.z0-2.4,FIELD.z0+(FIELD.nz-1)*PITCH+2.4],[PADDY.x0-2.4,PADDY.x0+(PADDY.nx-1)*PT+2.4,PADDY.z0-2.4,PADDY.z0+(PADDY.nz-1)*PT+2.4]];/* 동물 무리 자리 피하기용 */
  const fmDayMs=()=>FAST?60e3:24*60e3;
- const fmRain=()=>{try{return (WX.target>.5)||(WX.r||0)>.3}catch(e){return false}};
+ const fmRain=()=>{try{return (WX.target>.5)||(WX.r||0)>.3||(typeof SNOW!=='undefined'&&(SNOW.target>.5||(SNOW.f||0)>.3))}catch(e){return false}};/* 비·눈 오는 날 = 물 준 것과 같음 */
  const fmDay=()=>{const d=window.__GDAY?window.__GDAY():1,t=(typeof DAY!=='undefined'&&DAY.t!=null)?DAY.t:.5;return t<.25?d-1:d};
  const plotS=id=>FM.st[id]||(FM.st[id]={});
  const prog=p=>{const s=FM.st[p.id];if(!s||!s.c)return -1;return Math.min(1,s.g/(CROPS[s.c].min*(FAST?1e3:60e3)))};
@@ -4326,7 +4327,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   if(fmAcc<.25&&!FM.dirty)return;fmAcc=0;FM.dirty=0;const now=Date.now();fmTick(now);const day=fmDay();
   if(!FM.gift&&Math.hypot(P.x-(FIELD.x0-5),P.z-(FIELD.z0+8))<32){FM.gift=1;for(const c of CK){const s=CROPS[c].seed;BAG[s]=(BAG[s]||0)+4;touch(s)}toast('🌱 온실 씨앗 상자에서 씨앗 7종을 4개씩 받았어요')}
   const cnt={};for(const k in FM.IM)cnt[k]=0;
-  for(const p of FM.plots){const s=FM.st[p.id];if(!p.paddy){const wet=s&&s.c&&(s.wd===day);FM.soil.setColorAt(p.si,fmC.setRGB(wet?.62:1,wet?.55:1,wet?.5:1))}
+  const rainNow=fmRain();for(const p of FM.plots){const s=FM.st[p.id];if(!p.paddy){const wet=rainNow||(s&&s.c&&(s.wd===day));/* 비·눈이면 빈 밭도 젖은 흙 */FM.soil.setColorAt(p.si,fmC.setRGB(wet?.62:1,wet?.55:1,wet?.5:1))}
    const pr=prog(p);if(pr<0)continue;const st=fmStage(pr),c=s.c;const im=FM.IM[c+'_'+st];if(!im)continue;let sc=FS2;if(st==='ripe')sc*=pr>=1?1:.85+.15*(pr-.75)/.25;
    let yo=c==='rice'?(st==='sown'?.155:.185)*FS2:.235*FS2;if(FM.fall&&FM.fall.id===p.id){const k=Math.min(1,(t-FM.fall.t0)/.35);yo+=(1-k*k)*1.6;if(k>=1)FM.fall=null}
    fmM.compose(fmV.set(p.x,p.y+yo,p.z),fmQ,fmS.set(sc,sc,sc));im.setMatrixAt(cnt[c+'_'+st]++,fmM);
@@ -4362,7 +4363,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   ['log_lake1','worm',32,152,70,'호숫가 통나무'],['log_lake2','worm',-40,166,-10,'서쪽 호숫가 통나무'],
   ['log_river1','worm',-164,20,40,'강가 통나무'],['log_forest1','worm',98,176,-55,'숲속 통나무'],
   ['rock_pond1','shrimp',-134,-12,0,'연못가 이끼 돌'],['rock_lake1','shrimp',66,170,0,'호숫가 이끼 돌'],
-  ['rock_river1','shrimp',-138,26,0,'강가 이끼 돌'],['rock_river2','shrimp',-132,70,0,'강 하류 이끼 돌']];
+  ['rock_river1','shrimp',-138,22,0,'강가 이끼 돌'],['rock_river2','shrimp',-136,70,0,'강 하류 이끼 돌']/* 12/2 강이 넓어져 물가로 옮김 */];
  const bgDay=()=>{const d=window.__GDAY?window.__GDAY():1,t=(typeof DAY!=='undefined'&&DAY.t!=null)?DAY.t:.5;return t<.25?d-1:d};/* 아침 6시(.25) 전이면 아직 어제 */
  const bgRain=()=>{try{return typeof WX!=='undefined'&&((WX.target>.5)||(WX.r||0)>.3)}catch(e){return false}};
  const bgReady=s=>!(BG.st[s.id]>=bgDay());try{window.__WX=WX}catch(e){}window.__bgRain=()=>bgRain();window.__bgT={jump:t=>DAY.jump(t),day:()=>bgDay()};/* 확인용 */
