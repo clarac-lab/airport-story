@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfc3ee;font-family:Ju
 .lb b{font-weight:normal;color:#9a86c8;font-size:11px;margin-left:4px}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="top">✈ 별빛비행장 비행기 전시장<small>끌어서 돌리기 · 휠/두 손가락으로 확대 · 아래 버튼으로 이동 (실제 크기)</small></div>
+<div id="top">✈ 별빛비행장 비행기 전시장<small>끌어서 돌리기 · 휠/두 손가락으로 확대 · 아래 버튼으로 이동 (실제 크기) · 전투기는 게임에선 마을 곳곳 받침대에 하나씩</small></div>
 <div id="list"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -430,11 +430,11 @@ S.add(new T.HemisphereLight(0xffffff,lin('#a796d6'),.95));const L=new T.Directio
 /* 땅: 풀밭 + 연보라 계류장 + 노란 유도선 + 박물관 마당 */
 const gr=new T.Mesh(new T.PlaneGeometry(2000,2000),new T.MeshLambertMaterial({color:lin('#b8dca4')}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;S.add(gr);
 const pad=(x,z,w,d,c,y)=>{const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshLambertMaterial({color:lin(c)}));m.rotation.x=-Math.PI/2;m.position.set(x,y||.02,z);m.receiveShadow=true;S.add(m);return m};
-pad(0,-85,440,210,'#cbc2dc');pad(0,-178,440,3,'#f2c94c',.03);pad(0,-84,440,.8,'#f2c94c',.03);pad(0,38,170,34,'#e6dcc8');/* 박물관 마당 */
+pad(0,-85,440,210,'#cbc2dc');pad(0,-178,440,3,'#f2c94c',.03);pad(0,-84,440,.8,'#f2c94c',.03);/* 박물관 마당 */
 /* 비행기 배치 */
 const rows=[{y:-128,items:['atr','a320','b737','b787','a350'],gap:12},{y:-42,items:['b777','b747','a380'],gap:16},{y:38,items:['a37','f51','f86','f5a','f4d'],gap:6,museum:1}];
 const NM={atr:'ATR 72',a320:'A320neo',b737:'737-800',b787:'787-9',a350:'A350-900',b777:'777-300ER',b747:'747-400',a380:'A380',a37:'A-37B',f51:'F-51D 머스탱',f86:'F-86F 세이버',f5a:'F-5A',f4d:'F-4D 팬텀'};
-const ST={atr:'1단계',a320:'2단계',b737:'2단계',b787:'3단계',a350:'3단계',b777:'3단계',b747:'3단계',a380:'4단계',a37:'박물관',f51:'박물관',f86:'박물관',f5a:'박물관',f4d:'박물관'};
+const ST={atr:'1단계',a320:'2단계',b737:'2단계',b787:'3단계',a350:'3단계',b777:'3단계',b747:'3단계',a380:'3단계',a37:'↔ 신호 공간',f51:'↔ 시간이 멈춘 숲',f86:'↔ 하늘섬',f5a:'↔ 역비 정원',f4d:'↔ 수중 정원'};
 const planes=[],props=[];
 for(const row of rows){const made=row.items.map(k=>{let g=ACM.ac(k,k==='atr'?'#ff9ebd':undefined,k==='atr'?'#ffffff':undefined);if(k==='atr'){const b=new T.Box3().setFromObject(g);g.scale.setScalar(27.17/(b.max.x-b.min.x))}
   const w=new T.Group();g.rotation.y=-Math.PI/2;/* 기수가 앞(+z, 카메라 쪽) */w.add(g);w.traverse(m=>{if(m.isMesh){m.castShadow=m.material.polygonOffset?false:true;m.receiveShadow=true}});const b=new T.Box3().setFromObject(w);return {k,w,b,wd:b.max.x-b.min.x}});
@@ -442,7 +442,7 @@ for(const row of rows){const made=row.items.map(k=>{let g=ACM.ac(k,k==='atr'?'#f
  for(const m of made){const cx=x+m.wd/2;m.w.position.set(cx-(m.b.max.x+m.b.min.x)/2,-m.b.min.y,row.y-(m.b.max.z+m.b.min.z)/2);S.add(m.w);x+=m.wd+row.gap;
   const bb=new T.Box3().setFromObject(m.w);planes.push({k:m.k,w:m.w,c:bb.getCenter(new T.Vector3()),r:bb.getSize(new T.Vector3()).length()/2,top:bb.max.y});
   m.w.traverse(o=>{if(o.userData&&o.userData.props)props.push(...o.userData.props)});
-  if(row.museum){const st=new T.Mesh(new T.BoxGeometry(1.4,1.1,.25),new T.MeshLambertMaterial({color:lin('#c9a77c')}));st.position.set(cx,1.1,bb.max.z+3);st.castShadow=true;S.add(st);const pl=new T.Mesh(new T.CylinderGeometry(.08,.08,1.1,6),new T.MeshLambertMaterial({color:lin('#8a6a4c')}));pl.position.set(cx,.55,bb.max.z+3);S.add(pl)}}}
+  if(row.museum){/* 받침대 (게임에선 마을 곳곳 공터에 하나씩) */const bw=m.wd*.75,bd=(bb.max.z-bb.min.z)*.55;const ped=new T.Mesh(new T.BoxGeometry(bw,.5,bd),new T.MeshLambertMaterial({color:lin('#d8cfe6')}));ped.position.set(cx,.25,(bb.max.z+bb.min.z)/2);ped.receiveShadow=true;ped.castShadow=true;S.add(ped);m.w.position.y+=.5}}}
 /* 이름표 */
 const lbs=planes.map(p=>{const d=document.createElement('div');d.className='lb';d.innerHTML=NM[p.k]+'<b>'+ST[p.k]+'</b>';document.body.appendChild(d);return d});
 /* 카메라: 끌어서 돌리기·확대·이동 */
