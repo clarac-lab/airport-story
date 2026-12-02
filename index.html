@@ -423,7 +423,7 @@ const WX=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
  /* 번개 (폭우에서만) */let lt=6+Math.random()*8,fseq=[],ftime=0;const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(40*3),3));const bm=new THREE.LineBasicMaterial({color:'#f4f8ff',transparent:true,opacity:0,fog:false,depthWrite:false});const bolt=new THREE.Line(bg,bm);bolt.frustumCulled=false;bolt.visible=false;S.add(bolt);
  const mkBolt=(cx,cz)=>{const a=bg.attributes.position.array,ang=Math.PI*(.25+Math.random()*.5),d=230+Math.random()*120;let x=cx+Math.cos(ang)*d,z=cz+Math.sin(ang)*d,y=170;for(let i=0;i<40;i++){a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z;x+=(Math.random()-.5)*14;z+=(Math.random()-.5)*6;y-=4.4}bg.attributes.position.needsUpdate=true};
  /* 소리: 흰 잡음 → 빗소리(고역)·바람(저역, 천천히 일렁임). 첫 터치 뒤에 시작 (브라우저 규칙) */
- const AU={ctx:null,rain:null,wind:null};const startAudio=()=>{if(AU.ctx)return;try{const C=new (window.AudioContext||window.webkitAudioContext)();const L=C.sampleRate*2,b=C.createBuffer(1,L,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.random()*2-1;
+ const AU={ctx:null,rain:null,wind:null};const startAudio=()=>{if(AU.ctx){if(AU.ctx.state!=='running')try{AU.ctx.resume()}catch(e){}/* 12/3: 휴대폰에서 화면 껐다 켜거나 앱 전환하면 멈춘 채로 남아 비·바람 소리가 사라지던 것 → 터치할 때마다 깨움 */return}try{const C=new (window.AudioContext||window.webkitAudioContext)();const L=C.sampleRate*2,b=C.createBuffer(1,L,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=Math.random()*2-1;
    const src=()=>{const s=C.createBufferSource();s.buffer=b;s.loop=true;s.start();return s};
    const r1=src(),hp=C.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;const lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7000;const gr=C.createGain();gr.gain.value=0;r1.connect(hp);hp.connect(lp);lp.connect(gr);gr.connect(C.destination);
    const r2=src(),lw=C.createBiquadFilter();lw.type='lowpass';lw.frequency.value=380;const gw=C.createGain();gw.gain.value=0;r2.connect(lw);lw.connect(gw);gw.connect(C.destination);
@@ -4675,7 +4675,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
      else if(rnd()<.12*C.rock){const k2=pickW(RW2.shore);const r=(RAD[k2]||.3)*V;if(!MK.hit(x,z,r)&&!occHit(x,z,r)){const y=flat(x,z,r*.7);if(y!==null){put(k2,x,y-.08,z,V*(.7+rnd()*.5));occAdd(x,z,r,k2)}}}}}
    /* ⑥ 연못·호수: 수련꽃:수련잎 ≈ 1:3 (수련 무리 안의 꽃 1·잎 5도 셈) */
    {let nF=0,nL=0;const {NX,NZ,X0:MX,Z0:MZ,D}=MK;for(let j=2;j<NZ-2;j++)for(let i=2;i<NX-2;i++){const k=j*NX+i;if(!M.WM[k]||!((M.LK&&M.LK[k])||(M.PD&&M.PD[k])))continue;let deep=true;for(let b=-1;b<=1&&deep;b++)for(let a=-1;a<=1;a++)if(!M.WM[k+b*NX+a]){deep=false;break}if(!deep)continue;
-     const x=MX+i*D+(rnd()-.5)*D,z=MZ+j*D+(rnd()-.5)*D;if(fbm(x/16,z/16,S0+41)<.6||rnd()>.5)continue;if(occHit(x,z,.6*V))continue;const wy=M.L[k]*TS+WATER_UP+.03;
+     const x=MX+i*D+(rnd()-.5)*D,z=MZ+j*D+(rnd()-.5)*D;if(fbm(x/16,z/16,S0+41)<.6||rnd()>.5)continue;if(occHit(x,z,.6*V))continue;const wy=M.L[k]*TS+WATER_UP+.2;/* 12/3: 물결(최대 ±0.15)이 잎을 뚫고 올라와 깨져 보이던 것 → 수면보다 0.2 위 */
      if(rnd()<.12){let ok=true;for(let b=-2;b<=2&&ok;b++)for(let a=-2;a<=2;a++)if(!M.WM[k+b*NX+a]){ok=false;break}if(ok){put('pond_lily_patch',x,wy,z,V*(.8+rnd()*.3),{flower:1});occAdd(x,z,RAD.pond_lily_patch*V,'lily');nF+=1;nL+=5;continue}}
      const fl=nF*3<nL;put(fl?'water_lily':'water_lily_leaf',x,wy,z,V*(fl?.6:.7)*(.8+rnd()*.4),{flower:1});occAdd(x,z,.4*V,'lily');if(fl)nF++;else nL++}VEG.lily=[nF,nL]}
   };
