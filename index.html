@@ -1306,7 +1306,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const SP=[],SN=[],SC=[];const add=(g,col)=>{g=g.index?g.toNonIndexed():g;const a=g.attributes.position,b=g.attributes.normal;const c=LC(col);for(let i=0;i<a.count;i++){SP.push(a.getX(i),a.getY(i),a.getZ(i));SN.push(b.getX(i),b.getY(i),b.getZ(i));SC.push(c.r,c.g,c.b)}};
   const h=o.th||2.3,tw=o.tw||.42;/* 줄기 높이·굵기 (나무마다 다르게 줄 수 있음) */const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.08,h*.4,0),new THREE.Vector3(-.04,h*.75,.04),new THREE.Vector3(0,h,0)]);
   if(!o.noTrunk){const tg=new THREE.TubeGeometry(curve,10,tw,10,false);const tp=tg.attributes.position;for(let i=0;i<tp.count;i++){const y=tp.getY(i)/h;const k=1.45-.55*y+.5*Math.max(0,.18-y)/.18;const c=curve.getPoint(Math.min(1,Math.max(0,y)));tp.setX(i,c.x+(tp.getX(i)-c.x)*k);tp.setZ(i,c.z+(tp.getZ(i)-c.z)*k)}tg.computeVertexNormals();add(tg,o.bark)}
-  for(const [bx,by,bz,br,sy] of BL){const g=new THREE.IcosahedronGeometry(br*(o.coreS||.92),2);g.scale(1,sy,1);g.translate(bx,by,bz);add(g,o.core)}
+  if(o.keepCore)/* 12/3: 잎 속 둥근 덩어리(코어)는 모든 나무·덤불에서 뺌 — 잎 사이로 비쳐 보였음 */for(const [bx,by,bz,br,sy] of BL){const g=new THREE.IcosahedronGeometry(br*(o.coreS||.92),2);g.scale(1,sy,1);g.translate(bx,by,bz);add(g,o.core)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(SP,3));sg.setAttribute('normal',new THREE.Float32BufferAttribute(SN,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(SC,3));
   return {lg,sg,top:5.2}}
  window.__treeKit={buildKind,windMat,tx};/* 커피나무도 같은 잎 카드 방식으로 만들게 꺼내 둠 */
@@ -2465,7 +2465,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    /* 커피나무 (12월 1일, 다른 나무와 같은 방식): 굽은 줄기(나무와 같은 관) + 둥근 잎 덩어리 겉에 커피잎 카드(챗GPT 커피잎 8종)를 비늘처럼.
       모양만 커피답게: 다른 나무보다 가늘고 키가 큰 원뿔꼴(아래 넓은 층 → 위로 갈수록 좁게), 줄기는 짙은 갈색으로 가늘게. 빨간 체리는 잎 덩어리 겉에 송이로, 3개씩 따짐 */
    const TK=window.__treeKit;const CBL=[[0,2.55,0,1.18,.8],[-.78,2.85,.25,.72,.85],[.74,2.95,-.3,.72,.85],[0,3.55,0,1.0,.85],[.35,4.3,.1,.74,.9],[0,4.95,0,.56,.95]];
-   const CK={atlas:'coffee',cols:4,rows:2,nv:8,bark:'#4a382c',th:2.7,tw:.13,core:'#3f7a3a',coreS:.9,size:.42,rowGap:.3,colGap:.42,tilt:.34,tj:.5,roll:1.2,hang:1,puff:.06,topLift:[1.08,1.04,1.0,.94],BL:CBL};const CKB=TK.buildKind(CK);
+   const CK={atlas:'coffee',cols:4,rows:2,nv:8,bark:'#4a382c',th:2.7,tw:.13,core:'#3f7a3a',coreS:.9,noCore:1/* 12/3: 잎 속 둥근 덩어리 뺌 */,size:.42,rowGap:.3,colGap:.42,tilt:.34,tj:.5,roll:1.2,hang:1,puff:.06,topLift:[1.08,1.04,1.0,.94],BL:CBL};const CKB=TK.buildKind(CK);
    const lmC=snowify(vivid(TK.windMat(new THREE.MeshLambertMaterial({map:TK.tx('b/tree/coffee.webp'),vertexColors:true,alphaTest:.5,side:THREE.DoubleSide}),1),1.1,.95,'coffeeleaf'),.8);
    const smC=snowify(TK.windMat(new THREE.MeshLambertMaterial({vertexColors:true}),0),.8);
    /* 체리 송이: 빨간 알 3개 + 작은 꼭지 */const cg=(()=>{const P=[],N=[],C=[];const red=new THREE.Color('#c8323a').convertSRGBToLinear(),dk=new THREE.Color('#8c1f2a').convertSRGBToLinear();
@@ -2475,7 +2475,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const ti=new THREE.InstancedMesh(CKB.lg,lmC,spots.length),ci=new THREE.InstancedMesh(CKB.sg,smC,spots.length),fi=new THREE.InstancedMesh(cg,mt,spots.length*FPc);[ti,ci,fi].forEach(o=>{o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;SCN.add(o)});
    const up=new THREE.Vector3(0,1,0),lv=new THREE.Vector3();
    spots.forEach(([x,z],i)=>{const gy=groundLv(x,z)*TS-.05,sc=8/Math.max(4,CKB.top||5.5);const tq=new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283);const m4=new THREE.Matrix4().compose(new THREE.Vector3(x,gy,z),tq,new THREE.Vector3(sc,sc,sc));ti.setMatrixAt(i,m4);ci.setMatrixAt(i,m4);
-    const mats=[];for(let k=0;k<FPc;k++){const bl=CBL[k%5],a=k*2.399963+rnd()*.5,ph=-.5+rnd()*1.1,r=bl[3]*1.02+.34;/* 12/3: 잎 카드 바깥으로 → 잎 속에 묻힌 체리 없음 */lv.set(bl[0]+Math.cos(ph)*Math.cos(a)*r,bl[1]+Math.sin(ph)*bl[4]*r,bl[2]+Math.cos(ph)*Math.sin(a)*r).applyQuaternion(tq);
+    const mats=[];for(let k=0;k<FPc;k++){const bl=CBL[k%5],a=k*2.399963+rnd()*.5,ph=-.5+rnd()*1.1,r=bl[3]*1.02;lv.set(bl[0]+Math.cos(ph)*Math.cos(a)*r,bl[1]+Math.sin(ph)*bl[4]*r,bl[2]+Math.cos(ph)*Math.sin(a)*r).applyQuaternion(tq);
      const s=sc*(.9+rnd()*.25);const mm=new THREE.Matrix4().compose(new THREE.Vector3(x+lv.x*sc,gy+lv.y*sc,z+lv.z*sc),new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283),new THREE.Vector3(s,s,s));mats.push(mm);fi.setMatrixAt(i*FPc+k,mm)}
     (window.SOLID=window.SOLID||[]).push({nm:'prop',x0:x-.7,x1:x+.7,z0:z-.7,z1:z+.7,door:[1e9,1e9]});GATH.push({x,z,y:gy+3*sc,item:'커피 체리',gk:'coffee',im:fi,i0:i*FPc,mats,ready:1,until:0,n:3,rad:2.4,regrow:/berry=fast/.test(location.hash)?20e3:72*60e3,tree:1,gy})});
    ti.instanceMatrix.needsUpdate=fi.instanceMatrix.needsUpdate=ci.instanceMatrix.needsUpdate=true;window.__coffee=spots}}
