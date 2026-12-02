@@ -1166,8 +1166,9 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  R(-120,-8,7.4,8.4);R(-151,97,10.5,9.5);/* 푸른 동굴 입구 둔덕 */
   /* ✈ 퇴역 전투기 받침대 5곳 (12/2, 가안 — 숫자만 고치면 옮겨짐): [기종, x, z, 기수 방향(+1 오른쪽 앞 / -1 왼쪽 앞), 짝 정적 맵].
      둘레가 평평하지 않으면 12m 안에서 평평한 빈 땅으로 비켜 놓음. 나무·풀·꽃은 둘레에 안 남 */
-  {const FTS=[['f86',156,175,1,'하늘섬'],['f51',-110,180,-1,'시간이 멈춘 숲'],['a37',136,-32,1,'신호 공간'],['f4d',-88,0,-1,'수중 정원'],['f5a',-64,72,1,'역비 정원']];
+  {const FTS=[['f86',156,175,1,'하늘섬'],['f51',-110,180,-1,'시간이 멈춘 숲'],['a37',136,-32,1,'신호 공간'],['f4d',164,-120,1,'수중 정원'],['f5a',-52,108,1,'역비 정원']/* 12/2: 넓은 자리로 옮김 (후보 11·8번) */];
    const okF=(x,z,rr)=>{rr=rr||8;const g0=groundLv(x,z);if(M.BLD.some(([n,bx,bz,w,d])=>Math.abs(x-bx)<w/2+rr+2&&Math.abs(z-bz)<d/2+rr+6))return false;for(let dz=-rr;dz<=rr;dz+=2)for(let dx=-rr;dx<=rr;dx+=2){if(dx*dx+dz*dz>rr*rr)continue;const xx=x+dx,zz=z+dz,i=Math.round((xx-X0)/D),j=Math.round((zz-Z0)/D);if(i<1||j<1||i>=NX-1||j>=NZ-1)return false;const k=j*NX+i;if(M.WM[k]||(M.LK&&M.LK[k])||(window.__PC&&window.__PC[k])||groundLv(xx,zz)!==g0)return false}return true};
+   window.__ftFree=(x,z)=>{if(!okF(x,z))return 0;let fr=8;while(fr<26&&okF(x,z,fr+2))fr+=2;return fr};/* 자리 찾기용 */
    window.__FTSPOTS=FTS.map(([k,x,z,dir,nm])=>{let bx=x,bz=z;if(!okF(x,z)){let best=null;for(let r=2;r<=12&&!best;r+=2)for(let a=0;a<16;a++){const xx=x+Math.cos(a/16*6.283)*r,zz=z+Math.sin(a/16*6.283)*r;if(okF(xx,zz)){best=[xx,zz];break}}if(best){bx=best[0];bz=best[1]}}
     /* 자리가 넓은 만큼 크게 (12/2): 빈 땅 반경을 재서, 기체 긴 쪽(길이·날개폭 중 큰 것)이 그 안에 들어가는 만큼 키움. 최대 1.9배, 최소 1.1배 */
     const DIM={f86:11.44,f51:11.28,a37:10.93,f4d:19.2,f5a:14.38}[k]||12;let fr=8;while(fr<26&&okF(bx,bz,fr+2))fr+=2;const sc=Math.max(1.1,Math.min(1.9,(fr-1.5)*2/DIM));const hh=DIM*sc/2+1.5;R(bx,bz,hh,hh);return {k,x:bx,z:bz,dir,nm,sc,fr}})}R(-120,-19.2,1.8,1);R(-100,-14,1,1);/* 소화전 */R(.85,47.5,17.9,.5);R(18.7,38.75,.8,9);/* 카페 크림 울타리 */
@@ -1459,7 +1460,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const water=(x,z)=>{const M2=MM();if(!M2||!M2.WM)return true;const i=Math.round((x-M2.X0)/M2.D),j=Math.round((z-M2.Z0)/M2.D);if(i<2||j<2||i>=M2.NX-2||j>=M2.NZ-2)return true;return !!M2.WM[j*M2.NX+i]};
   const path=(x,z)=>{const M2=MM(),PC=window.__PC;if(!M2||!PC)return false;for(const [a,b] of [[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]]){const i=Math.round((x+a-M2.X0)/M2.D),j=Math.round((z+b-M2.Z0)/M2.D);if(i>=0&&j>=0&&i<M2.NX&&j<M2.NZ&&PC[j*M2.NX+i])return true}return false};
   const solid=(x,z,m)=>(window.SOLID||[]).some(b=>x>b.x0-m&&x<b.x1+m&&z>b.z0-m&&z<b.z1+m);
-  const okAt=(x,z,lv)=>!water(x,z)&&!solid(x,z,1.6)&&!path(x,z)&&groundLv(x,z)===lv&&!(z<-8&&z>-205)/* 공항(활주로·계류장) 쪽은 비움 */;
+  const okAt=(x,z,lv)=>!water(x,z)&&!solid(x,z,1.6)&&!path(x,z)&&groundLv(x,z)===lv&&!(z<-8&&z>-205)/* 공항(활주로·계류장) 쪽은 비움 */&&!(window.__FTSPOTS||[]).some(f=>Math.hypot(f.x-x,f.z-z)<f.fr+4)/* 전투기 받침대 둘레도 비움 */;
   const siteOK=(x,z)=>{const lv=groundLv(x,z);for(let a=0;a<12;a++){const r=a<6?3.5:7,t=a/6*Math.PI*2;if(!okAt(x+Math.cos(t)*r,z+Math.sin(t)*r,lv))return false}return okAt(x,z,lv)};
   const mkSpecies=(nm,D)=>{const parts=[];for(const k in D){const o=D[k];const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
     const q=dec(o.p,Int16Array),n=dec(o.n,Int8Array),c=dec(o.c,Uint8Array),P2=new Float32Array(q.length),N2=new Float32Array(q.length);
