@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko" data-mg="papi"><head><meta name="color-scheme" content="light only"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#273f60"><title>PAPI v9 | 시야 우선 · 코지 조종석 · 안전 복행</title><link rel="stylesheet" href="css/style.css"></head>
+<body><main id="app"><header class="bar"><div class="brand"><span class="wing">✈</span><b>PAPI</b><span class="sub">운용개시검사 · 조종석 시점</span></div><div class="actions"><span id="modeLabel" class="modeLabel">시험비행 준비</span><button id="soundBtn" class="topButton" aria-label="소리 켜고 끄기">🔔 소리</button><button id="goBtn" class="topButton safeGoBtn" title="위험할 때 언제든 안전하게 복행">⤴ 복행</button><button id="pauseBtn" class="topButton">⏸ 일시정지</button><button id="restartBtn" class="topButton accent">↻ 재시작</button></div></header>
+<section id="game" class="game"><canvas id="view" aria-label="조종석 앞유리로 바라보는 활주로와 실제 PAPI 등화"></canvas><div id="fxOverlay" class="fxOverlay" aria-hidden="true"></div><div id="fxMessage" class="fxMessage" aria-live="off" aria-hidden="true">✦ 뾰롱♪</div><div class="windshield" aria-hidden="true"><div class="glassGlow"></div><div class="pillar left"></div><div class="pillar right"></div></div>
+<div class="mission" aria-label="미션"><b>✈️ PAPI 접근각 시험비행</b><span><strong>창밖 활주로</strong>와 PAPI 네 불빛을 보고 조종하세요</span></div>
+<div class="papiScope" id="papiScope" aria-label="PAPI 등화 확대 관측창"><span class="scopeTag">🔍 PAPI 4등 돋보기</span><div class="scopeLights" id="scopeLights"><i class="scopeBulb white" id="scopeLamp0"></i><i class="scopeBulb white" id="scopeLamp1"></i><i class="scopeBulb red" id="scopeLamp2"></i><i class="scopeBulb red" id="scopeLamp3"></i></div></div>
+<div class="flightData"><span><small>접근각</small><strong id="angleText">3.3°</strong></span><span><small>고도</small><strong id="altText">— ft</strong></span><span><small>남은 거리</small><strong id="distText">— NM</strong></span></div>
+<div id="warningBanner" class="warningBanner" role="status" aria-live="polite"><span class="warningIcon">⚠</span><span id="warningLabel">접근 경로 주의</span><small id="warningDetail">PAPI 등화 및 고도를 확인하세요</small></div>
+<div id="goaroundBanner" class="goaroundBanner" aria-live="polite"><span class="goBadge">✈️</span><div><b id="goBannerTitle">안전 복행 중</b><small id="goBannerDesc">엔진 출력 상승 · 기수 올리기 · 재접근 준비</small></div><span class="goPulse">↗</span></div>
+<div id="tip" class="tip">조종간을 아래로 당기면 상승 · 위로 밀면 하강</div>
+<div class="dashboard" aria-label="조종석 계기판"><div class="dashBezel" aria-hidden="true"></div>
+<div class="papiModule"><div class="moduleHeading"><span>◈ PAPI 등화 관측</span><b id="lightCaption">색을 보세요</b></div><div class="fourLights" role="img" aria-label="접근각을 나타내는 PAPI 등화 4개"><div class="lamp white" id="lamp0"></div><div class="lamp white" id="lamp1"></div><div class="lamp white" id="lamp2"></div><div class="lamp white" id="lamp3"></div></div><div id="lightHint" class="lightHint">불빛 색상에 집중!</div><div class="progress"><div id="progressBar"></div></div><div class="progressLabel"><span id="progressText">진행 0%</span><b id="scoreText">0점</b></div></div>
+<div class="centerDeck"><div class="yokeArrows" aria-hidden="true"><span class="ya up">⬆<small>앞으로 밀기<br>기수 내림</small></span><span class="ya down">⬇<small>몸쪽 당기기<br>기수 들기</small></span><span class="ya left">↶</span><span class="ya right">↷</span></div><div class="yokeZone" id="yokeZone" role="slider" aria-label="조종간을 위로 밀면 하강, 아래로 당기면 상승" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="yokeHalo"></div><img id="yoke" draggable="false" src="assets/cozy-yoke.webp" alt="코지 파스텔 비행기 조종간"><span class="holdNote" id="holdNote">손가락으로 조종간 밀기 / 당기기</span></div></div>
+<div class="miniTip">↔ 조종간을 좌우로 돌리면<br>앞유리 시야가 살짝 기웁니다</div></div>
+<div class="shade" id="startOverlay"><div class="tutorialModal" role="dialog" aria-label="PAPI 등화 관측 설명">
+  <div class="tutorialScene">
+    <div class="zoomTitle">🔍 활주로 옆 PAPI <b>확대 관측</b></div>
+    <div class="demoRunway"><div class="demoGrass"><div class="demoPosts" id="demoPosts"><span class="demoBulb white"></span><span class="demoBulb white"></span><span class="demoBulb red"></span><span class="demoBulb red"></span></div></div><div class="runwayStrip"></div></div>
+    <div class="demoPrompt">이 네 개의 색으로 <b>내가 높은지 낮은지</b> 판단해요!</div>
+  </div>
+  <div class="tutorialWords">
+    <div class="kicker">PAPI · 30초 조종 연습</div><h1>등화를 보고 접근각 맞추기</h1>
+    <p>조종석에서 활주로를 향해 날아갑니다. <b>목표는 흰색 2개 + 빨간색 2개!</b></p>
+    <div class="ruleCards"><button class="rule" data-white="4"><span class="ruleLights">⚪⚪⚪⚪</span><b>너무 높음</b><small>조종간 앞으로 밀기</small></button><button class="rule chosen" data-white="2"><span class="ruleLights">⚪⚪🔴🔴</span><b>적정 접근각</b><small>이 상태를 유지</small></button><button class="rule" data-white="0"><span class="ruleLights">🔴🔴🔴🔴</span><b>너무 낮음</b><small>조종간 몸쪽으로 당기기</small></button></div>
+    <p class="introNotes">🔔 소리 켜짐 상태에서는 2백·2적을 맞추면 뾰롱♪, 2초 안정 유지 시 반짝 보너스가 나타납니다.<br>위험하게 낮아지거나 접근을 계속할 수 없을 때는 <b>⤴ 복행</b> 버튼으로 안전하게 다시 올라갑니다.<br>위의 색 조합을 눌러 살펴보세요. 실제 게임에서는 <b>방향 지시가 나오지 않습니다.</b><br>조종간을 조금씩 움직여 불빛을 직접 맞혀 보세요.</p>
+    <button class="startButton" id="startBtn">✈️ 이해했어요 · 시험비행 시작</button>
+  </div>
+</div></div>
+<div class="shade hidden" id="endOverlay"><div class="modal result"><div class="modalIcon" id="endIcon">🏆</div><div class="kicker">FLIGHT CHECK RESULT</div><h1 id="endTitle">시험비행 완료</h1><div class="stars" id="stars">⭐⭐⭐</div><div class="resultBadge" id="resultBadge" hidden>🛟 안전한 판단도 좋은 결과예요</div><div class="resultRow"><span>2백·2적 유지 <b id="accuracy">—%</b></span><span>점수 <b id="finalScore">—점</b></span></div><p id="endDescription">잘하셨습니다!</p><button class="startButton" id="againBtn">↻ 다시 도전</button></div></div>
+</section></main><script src="../bridge.js"></script><script src="js/game.js"></script></body></html>

@@ -1,0 +1,138 @@
+@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+:root{--navy:#243d5a;--cream:#fff8ed;--mint:#aee5d7;--softblue:#90c8f4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y;background:#273f60;color:#fff;font-family:'Jua','Malgun Gothic',system-ui,sans-serif;user-select:none}
+button{font-family:inherit;cursor:pointer;touch-action:none}#app{height:100dvh;min-height:300px;display:grid;grid-template-rows:44px minmax(0,1fr);overflow:hidden}
+.bar{background:linear-gradient(110deg,#344866,#253d5d);box-shadow:0 2px 10px #1a2d4560;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;white-space:nowrap}.brand{display:flex;align-items:center;gap:8px;font-size:16px}.brand b{font-size:22px;color:#fff0c4}.brand .wing{font-size:26px;color:#e8effc}.sub{font-size:13px;color:#e7f0f3}.actions{display:flex;align-items:center;gap:7px}.modeLabel{font-size:11px;color:#d4f0e8;background:#203950;padding:6px 10px;border-radius:99px}.topButton{border-radius:12px;border:1px solid #8fa9bf;color:#eff9ff;background:#465f7f;font-size:12px;padding:7px 11px;white-space:nowrap}.topButton.accent{background:#5c98bf}
+.game{position:relative;min-height:0;overflow:hidden;background:#9ee0e1}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.windshield{pointer-events:none;position:absolute;inset:0;z-index:1}.glassGlow{position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.17),transparent 18%,transparent 70%,rgba(255,255,255,.10));mix-blend-mode:screen}.pillar{position:absolute;top:0;bottom:0;width:clamp(19px,4vw,45px);background:linear-gradient(90deg,#718fa5,#d2dcea 48%,#879fb2);opacity:.96}.pillar.left{left:-7px;clip-path:polygon(0 0,72% 0,100% 100%,0 100%)}.pillar.right{right:-7px;clip-path:polygon(28% 0,100% 0,100% 100%,0 100%)}
+.mission{position:absolute;z-index:3;top:14px;left:38px;display:flex;flex-direction:column;gap:4px;background:rgba(29,53,76,.84);border:1px solid #f4ffff91;box-shadow:0 5px 16px #314c6266;border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.1}.mission b{font-size:17px}.mission span{color:#e6f4ee}.mission strong{color:#fff1b0}
+.flightData{position:absolute;z-index:3;right:37px;top:14px;display:flex;gap:14px;background:rgba(29,53,76,.83);border:1px solid #eafaff91;border-radius:16px;box-shadow:0 5px 16px #314c6266;padding:9px 13px}.flightData span{display:flex;flex-direction:column;gap:2px;align-items:center;min-width:54px}.flightData small{color:#ccebe7;font-size:11px}.flightData strong{color:#fff6c6;font-size:17px}
+.tip{position:absolute;z-index:4;bottom:34%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#274a62;background:rgba(255,247,225,.94);border:1px solid white;box-shadow:0 4px 10px #1b385366;padding:6px 14px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .28s}.tip.show{opacity:1}
+.dashboard{position:absolute;z-index:5;bottom:0;left:0;right:0;height:clamp(121px,35%,172px);background:linear-gradient(180deg,#6e8bac 0%,#45678b 12%,#314d6e 44%,#263d5a 100%);border-top:8px solid #d2dfe8;box-shadow:0 -7px 0 #647c99,0 -11px 22px #243c5266,inset 0 6px 12px #b5d0e451;display:flex;align-items:center;justify-content:space-between;padding:8px 17px 9px;gap:10px}.dashBezel{position:absolute;inset:7px 0 0;pointer-events:none;border-top:1px solid #cbe8fa44;border-radius:30% 30% 0 0}.papiModule{z-index:2;min-width:218px;width:25%;max-width:255px;background:linear-gradient(145deg,#294666,#20364e);border:2px solid #a7c9dd;border-radius:17px;padding:7px 11px 6px;box-shadow:0 3px 10px #162f4688,inset 0 1px 3px #d6faff55}.moduleHeading{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#dcf8f0}.moduleHeading b{color:#ffe6b0;white-space:nowrap}.fourLights{display:flex;gap:10px;justify-content:center;align-items:center;margin:7px 0 4px}.lamp{width:25px;height:25px;border-radius:50%;border:3px solid #95abc2;background:#fefce3;box-shadow:0 1px 4px #000a}.lamp.white{background:radial-gradient(circle at 33% 26%,white,#fcfae6 55%,#ddddb0);box-shadow:0 0 12px #ffffffdd,0 2px 4px #081e34}.lamp.red{background:radial-gradient(circle at 33% 25%,#ffd1cd,#fa6067 45%,#bd213e);box-shadow:0 0 12px #ff6767ae,0 2px 4px #081e34}.lightHint{text-align:center;min-height:14px;font-size:11px;color:#d8e9f8;white-space:nowrap}.lightHint.ok{color:#acfac7}.progress{height:4px;margin:7px 0 3px;background:#63839b;border-radius:9px;overflow:hidden}.progress div{height:100%;width:0%;background:linear-gradient(90deg,#ffe4a2,#9bebb5);transition:width .1s}.progressLabel{display:flex;justify-content:space-between;font-size:10px;color:#b6dbe7}.progressLabel b{color:#fff0c5}
+.centerDeck{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);height:160%;width:clamp(176px,30vw,275px);z-index:4;pointer-events:none}.yokeZone{height:100%;width:100%;position:relative;cursor:grab;touch-action:none;pointer-events:auto;outline:none;display:flex;align-items:center;justify-content:center}.yokeZone:active{cursor:grabbing}.yokeZone img{position:relative;z-index:2;width:100%;height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 9px #152f4c90);will-change:transform;pointer-events:none;transform:translateY(0);transition:transform .1s}.yokeZone.active img{transition:none}.yokeHalo{position:absolute;left:21%;right:21%;bottom:10px;height:38%;background:#122b4180;border:2px solid #afd8e5;border-radius:48%;box-shadow:inset 0 0 15px #b1d4eb82}.holdNote{position:absolute;z-index:3;bottom:0;white-space:nowrap;background:#e4f4f5ec;color:#456176;font-size:10px;border-radius:10px;padding:3px 8px;pointer-events:none}.pitchBox{z-index:2;width:177px;min-width:158px;padding:7px 10px;background:#f7f5e9;box-shadow:0 3px 12px #152a4588;border:3px solid white;border-radius:18px;color:#2e5273}.pitchHeading{text-align:center;font-size:13px;margin-bottom:6px}.pitchButtons{display:flex;gap:8px}.pitchButton{flex:1;height:68px;border-radius:12px;border:2px solid #e7f9ff;background:linear-gradient(155deg,#9cd8ff,#438ad1);box-shadow:inset 0 2px 5px #e8ffff99,0 2px 3px #648f9f6b;color:white;font-size:14px;display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;text-shadow:0 1px 2px #406888}.pitchButton.descend{background:linear-gradient(155deg,#a6b1fa,#6373c5)}.pitchButton .arrow{font-size:23px;line-height:20px;color:#fff5e9;filter:drop-shadow(0 2px 2px #40668788)}.pitchButton.held,.pitchButton:active{transform:translateY(2px);filter:brightness(.85)}
+.shade{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#233b578a;backdrop-filter:blur(5px)}.shade.hidden{display:none}.modal{width:min(438px,calc(100% - 24px));max-height:calc(100% - 14px);overflow-y:auto;text-align:center;padding:15px 22px 13px;background:linear-gradient(155deg,#fffbf3,#f0f9ff);border:4px solid #fff;border-radius:24px;color:#3c526e;box-shadow:0 10px 36px #182942aa}.modalIcon{font-size:24px}.kicker{font-size:10px;color:#759eac;letter-spacing:1.3px}.modal h1{font-size:23px;margin:3px 0 5px}.modal p{font-size:13px;line-height:1.4;margin:4px 0 8px}.modal p b{color:#4188a4}.modal .smaller{font-size:11px;color:#637d8a}.how{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:6px 0}.how span{padding:4px 8px;background:#e4f3fa;border-radius:10px;font-size:11px}.startButton{border:2px solid white;background:linear-gradient(135deg,#82d0c7,#5ca3d9);border-radius:14px;color:white;font-size:16px;padding:9px 24px;box-shadow:0 3px 7px #6098b385}.stars{font-size:21px;margin:5px}.resultRow{display:flex;justify-content:space-evenly;gap:16px;margin:8px 0;font-size:13px}.resultRow b{color:#258eac}
+@media(max-height:390px){#app{grid-template-rows:38px 1fr}.bar{padding:0 8px}.sub{font-size:11px}.topButton{padding:4px 7px}.dashboard{height:133px}.centerDeck{height:155%}.mission{top:9px;padding:8px 11px}.flightData{top:9px;padding:7px 10px}.modal{padding:8px 18px}.modal h1{font-size:19px}.modal p{font-size:11px}}
+@media(max-width:750px){.modeLabel{display:none}.sub{font-size:11px}.mission{left:28px;font-size:11px;padding:7px 9px}.mission b{font-size:13px}.flightData{right:27px;gap:8px;padding:7px 9px}.flightData strong{font-size:14px}.flightData small{font-size:10px}.dashboard{padding:6px 10px}.papiModule{min-width:162px;width:32%;padding:5px 8px}.lamp{width:19px;height:19px}.fourLights{gap:6px}.moduleHeading,.lightHint{font-size:9px}.pitchBox{width:132px;min-width:132px;padding:5px}.pitchHeading{font-size:11px}.pitchButton{height:55px;font-size:11px}.pitchButton .arrow{font-size:17px}.holdNote{font-size:8px}}
+@media(orientation:portrait){#app{grid-template-rows:47px 1fr}.bar{padding:0 5px}.brand .sub{display:none}.topButton{font-size:10px;padding:6px}.game{min-height:0}.dashboard{height:clamp(205px,31%,300px);padding:12px}.centerDeck{width:clamp(140px,48vw,250px);height:108%;bottom:6px}.mission{top:12px;left:8px;max-width:53%;font-size:11px}.mission b{font-size:14px}.flightData{top:88px;left:8px;right:auto;gap:8px}.flightData strong{font-size:13px}.flightData small{font-size:9px}.papiModule{position:absolute;left:12px;top:12px;min-width:154px;width:42%}.pitchBox{position:absolute;right:12px;top:13px;min-width:125px;width:34%}.centerDeck{bottom:-2px}.holdNote{bottom:12px}.windshield .pillar{width:25px}}
+@media(max-width:390px) and (orientation:portrait){.papiModule{min-width:135px}.pitchBox{min-width:115px}.fourLights{gap:4px}.lamp{width:17px;height:17px}.topButton{font-size:9px}}
+/* Portrait cockpit: separate the PAPI instruments, pitch buttons and steering yoke.
+   None of the three interactive zones may visually or physically overlap. */
+@media (orientation:portrait){
+ .dashboard{height:clamp(265px,34%,350px);padding:7px 9px}
+ .papiModule{position:absolute;top:12px;left:12px;min-width:0;max-width:none;width:46%;padding:7px 7px 6px;border-radius:16px}
+ .pitchBox{position:absolute;top:12px;right:12px;min-width:0;width:39%;max-width:none;padding:7px;border-radius:16px}
+ .pitchButtons{gap:7px}
+ .pitchButton{height:61px;min-width:0}
+ .centerDeck{position:absolute;top:117px;bottom:1px;height:auto;width:min(225px,58vw);left:50%;transform:translateX(-50%);z-index:3}
+ .yokeZone{height:100%;width:100%;align-items:center}
+ .yokeZone img{width:95%;max-height:calc(100% - 23px);object-fit:contain}
+ .yokeHalo{left:25%;right:25%;bottom:9px;height:37%}
+ .holdNote{bottom:1px;font-size:9px}
+ .flightData{top:82px}
+}
+@media(max-width:390px) and (orientation:portrait){
+ .papiModule{left:8px;width:46%;padding:5px}
+ .pitchBox{right:8px;width:40%;padding:6px}
+ .centerDeck{top:114px}
+ .lamp{width:17px;height:17px}
+ .fourLights{gap:5px}
+}
+
+/* v3: illustration already contains the full windshield frame; no double-drawn pillars. */
+.windshield .pillar{display:none}
+.windshield .glassGlow{opacity:.18}
+@media(orientation:landscape) and (max-height:500px){
+.dashboard{height:122px}
+.centerDeck{height:155%;width:clamp(180px,28vw,255px)}
+.mission,.flightData{top:9px}
+}
+
+/* v4 wide-view cockpit: custom clear windshield + actual pan/tilt world. */
+.windshield .pillar{display:block;opacity:.63;width:clamp(12px,2vw,28px)}
+.windshield::before{content:'';position:absolute;z-index:1;left:0;top:0;right:0;height:clamp(8px,1.8vh,17px);background:linear-gradient(#d0d9df,#6c879e);border-radius:0 0 45% 45%;opacity:.86}
+#view{cursor:grab}
+@media(orientation:landscape) and (max-height:520px){.dashboard{height:124px}.mission{max-width:29%;}.flightData{max-width:40%;}}
+
+/* v6: Learning intro zooms directly to the 4 PAPI colors. During play there are NO climb/descend text instructions. */
+.mission{max-width:32%;font-size:12px}.mission b{font-size:15px}.mission span{font-size:12px}
+.papiScope{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);background:linear-gradient(150deg,#193b58ee,#162c45f5);border:2px solid #b9ecf5;border-radius:22px;box-shadow:0 2px 18px #061d3f8c,0 0 14px #7fc2fc60;padding:5px 18px 9px;min-width:190px;text-align:center;pointer-events:none}
+.scopeTag{font-size:11px;color:#e9f7ec;letter-spacing:.3px}.scopeLights{display:flex;justify-content:center;gap:10px;margin-top:3px}.scopeBulb{display:block;width:24px;height:24px;border:3px solid #8293a6;background:#ffffff;border-radius:50%;box-shadow:0 0 10px #ffffffaa}.scopeBulb.white{background:radial-gradient(circle at 35% 28%,#fff,#ffffd4 55%,#c2d0cc);box-shadow:0 0 13px #fff}.scopeBulb.red{background:radial-gradient(circle at 35% 27%,#ffd2c3,#ff4652 50%,#9c2130);box-shadow:0 0 13px #ff5858}
+.papiModule{min-width:195px}.papiModule .lightHint{display:none}.papiModule .fourLights{margin:8px 0}.miniTip{font-size:11px;text-align:right;color:#e9f5f6;min-width:145px;max-width:185px;line-height:1.6;pointer-events:none}
+.centerDeck{z-index:6}.yokeArrows{position:absolute;inset:0;pointer-events:none}.ya{position:absolute;color:#eaf6ff;text-shadow:0 2px 3px #213a59,0 0 7px #ace6f8;font-size:20px;line-height:1.1;white-space:nowrap;text-align:center}.ya small{display:block;font-size:10px}.ya.up{left:-95px;top:7px}.ya.down{right:-101px;bottom:20px}.ya.left{left:-11px;top:49%;font-size:24px}.ya.right{right:-12px;top:49%;font-size:24px}
+#yokeZone img{transition:transform .27s cubic-bezier(.2,.7,.3,1)}#yokeZone.active img{transition:transform .10s linear}
+.flightData>span:first-child{display:none}
+/* tutorial layout */
+#startOverlay{background:#142c48a6;backdrop-filter:blur(7px)}
+.tutorialModal{background:linear-gradient(145deg,#fffaf1,#e9f8ff);border:4px solid #fff;border-radius:28px;box-shadow:0 10px 35px #122c4fbd;display:grid;grid-template-columns:45% 55%;gap:9px;color:#3e5672;width:min(795px,calc(100% - 22px));max-height:calc(100% - 14px);overflow-y:auto;padding:12px 16px}
+.tutorialScene{display:flex;flex-direction:column;min-width:0;gap:6px}.zoomTitle{font-size:15px;color:#326c8c;text-align:center}.zoomTitle b{color:#e17362}
+.demoRunway{position:relative;min-height:150px;height:60%;border-radius:18px;border:3px solid #faf4e6;overflow:hidden;background:linear-gradient(#b9e5fe,#88c7c6 33%,#95c970 34%,#67b76f)}
+.demoGrass{position:absolute;inset:35% 21% 6% 5%;background:repeating-linear-gradient(0deg,#7fb86e,#8dcd7c 22px,#7fb86e 44px);border-radius:12px}
+.runwayStrip{position:absolute;right:4%;top:34%;height:70%;width:18%;background:repeating-linear-gradient(#646a77 0 26px,#fafafa 26px 33px,#646a77 33px 58px);transform:skew(-6deg);box-shadow:inset 7px 0 #ebe6df,inset -7px 0 #ebe6df}
+.demoPosts{position:absolute;top:20%;left:3%;display:flex;gap:12px;z-index:3;background:#314659b0;padding:7px;border-radius:12px}
+.demoBulb{display:block;border:5px solid #d1d5da;border-radius:50%;width:43px;height:43px;box-shadow:0 5px 4px #12243e63}.demoBulb.white{background:radial-gradient(circle at 32% 22%,#fff,#fff9d8 51%,#bfc9bb);box-shadow:0 0 20px #ffffff,0 5px 4px #12243e63}.demoBulb.red{background:radial-gradient(circle at 32% 22%,#ffc2bf,#f83e4b 50%,#9c1126);box-shadow:0 0 19px #f66171,0 5px 4px #12243e63}
+.demoPrompt{font-size:13px;text-align:center;color:#4a7b8d}.tutorialWords{text-align:center;display:flex;align-items:stretch;flex-direction:column;justify-content:center;gap:3px;min-width:0}.tutorialWords .kicker{font-size:10px}.tutorialWords h1{font-size:21px;margin:1px 0}.tutorialWords p{font-size:11px;margin:2px 0 3px}.tutorialWords p b{color:#1678a4}
+.ruleCards{display:flex;gap:6px}.rule{padding:6px 3px;flex:1;display:flex;align-items:center;flex-direction:column;gap:2px;background:#e6f1f8;color:#36526b;border:2px solid #c8e4eb;border-radius:13px;min-width:0}.rule.chosen{background:#fff5d7;border-color:#f1bb71}.ruleLights{font-size:13px;letter-spacing:-5px;margin-left:-5px;white-space:nowrap}.rule b{font-size:11px}.rule small{font-size:9px}.tutorialWords .introNotes{font-size:10px;line-height:1.25}.tutorialWords .startButton{align-self:center;margin-top:4px;padding:8px 20px;font-size:15px}
+@media(orientation:landscape) and (max-height:500px){.dashboard{height:124px}.centerDeck{height:147%;width:clamp(165px,24vw,225px)}.papiScope{top:8px;padding:4px 9px 6px;min-width:160px}.scopeBulb{width:20px;height:20px}.scopeLights{gap:7px}.mission{max-width:28%;padding:7px 9px}.mission b{font-size:12px}.flightData{gap:7px}.miniTip{min-width:125px;max-width:130px;font-size:9px}.ya.up{left:-62px}.ya.down{right:-60px}.ya small{font-size:8px}.tutorialModal{padding:7px 12px;grid-template-columns:44% 55%}.demoRunway{min-height:170px}.tutorialWords h1{font-size:18px}.tutorialWords p{font-size:10px}.rule{padding:4px 2px}.demoBulb{width:34px;height:34px}.demoPosts{gap:7px}}
+@media(orientation:portrait){.papiScope{top:143px;left:auto;right:8px;transform:none;min-width:145px;padding:6px 8px}.scopeBulb{width:16px;height:16px}.scopeLights{gap:6px}.mission{max-width:55%}.mission span{font-size:10px}.flightData{top:87px;left:8px}.centerDeck{width:min(210px,48vw);top:119px}.ya.up{left:-77px;top:20px}.ya.down{right:-72px;bottom:35px}.ya small{font-size:9px}.miniTip{display:none}.tutorialModal{display:block;width:calc(100% - 18px);overflow-y:auto}.tutorialScene{height:160px;display:flex}.demoRunway{height:122px;min-height:108px}.tutorialWords{gap:8px}.tutorialWords h1{font-size:20px}.tutorialWords p{font-size:12px}.ruleCards .ruleLights{font-size:12px}}
+
+/* v6.1: physical PAPI housings on the runway are height-dependent, with a matching small magnifier. */
+.papiScope { border-color: #b6f4e9; box-shadow: 0 4px 18px #06213b96, 0 0 13px #a9deed6e; }
+.scopeBulb.white { box-shadow: 0 0 14px 2px #fff6cb, 0 0 24px #ffffff73; }
+.scopeBulb.red { box-shadow: 0 0 14px 2px #ff6771, 0 0 23px #ff445d5a; }
+
+/* v7: clearly visible manual go-around without hijacking PAPI colors. */
+.safeGoBtn{background:linear-gradient(145deg,#ffb76d,#fa8169);border:2px solid #ffe3bb;color:#fffdf3;font-weight:bold;box-shadow:0 2px 7px #0e29455c;transition:filter .18s,transform .18s,box-shadow .18s}
+.safeGoBtn:disabled{filter:grayscale(.5);opacity:.65;cursor:default}
+.safeGoBtn:not(:disabled):active{transform:scale(.96)}
+.safeGoBtn.attention{animation:goButtonGlow 1.5s ease-in-out infinite}
+@keyframes goButtonGlow{0%,100%{box-shadow:0 0 4px #ffd88b}50%{box-shadow:0 0 18px #ffd88b}}
+.warningBanner{position:absolute;left:50%;top:clamp(88px,19%,150px);transform:translateX(-50%) translateY(-10px);z-index:7;display:flex;align-items:center;justify-content:center;gap:6px;max-width:88%;flex-wrap:wrap;border-radius:15px;padding:9px 14px;background:#ffe3a4f2;color:#794c2c;border:2px solid #fff9d9;box-shadow:0 4px 16px #31404f7c;opacity:0;pointer-events:none;transition:opacity .22s,transform .24s;font-size:13px}
+.warningBanner .warningIcon{font-size:19px}.warningBanner small{font-size:10px;flex-basis:100%;text-align:center}.warningBanner.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+.warningBanner.urgent{background:#ffe5def5;color:#b43a39;border-color:#ffd8c4;animation:dangerBreathe 1.2s ease-in-out infinite}
+@keyframes dangerBreathe{0%,100%{box-shadow:0 0 6px #ff99658f}50%{box-shadow:0 0 19px #fe7c8ad1}}
+.goaroundBanner{position:absolute;z-index:9;top:clamp(105px,27%,200px);left:50%;transform:translate(-50%,14px) scale(.94);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:min(90%,460px);background:linear-gradient(130deg,#fffef1ee,#d7f9f6ed);color:#2b607d;padding:12px 21px;border:3px solid white;border-radius:27px;box-shadow:0 8px 35px #23476598;transition:opacity .35s,transform .4s}
+.goaroundBanner.visible{opacity:1;transform:translate(-50%,0) scale(1)}.goaroundBanner b{display:block;font-size:21px}.goaroundBanner small{display:block;color:#456c7c;font-size:12px;white-space:nowrap}.goBadge{font-size:25px}.goPulse{font-size:32px;color:#54a8a6;animation:goRise 1.3s ease-in-out infinite}
+@keyframes goRise{0%,100%{transform:translateY(2px)}50%{transform:translateY(-5px)}}
+.resultBadge{background:#d9f7e8;color:#33836c;font-size:14px;padding:8px;border-radius:12px;margin:6px 0}.resultBadge[hidden]{display:none}
+@media(orientation:portrait){.bar{gap:3px}.actions{gap:4px}.safeGoBtn{padding:6px 9px;font-size:11px;min-width:60px}.goaroundBanner{top:36%;width:max-content;max-width:92%;padding:10px}.goaroundBanner b{font-size:17px}.goaroundBanner small{font-size:10px;white-space:normal}.warningBanner{top:31%;width:max-content}}
+@media(orientation:landscape) and (max-height:500px){.safeGoBtn{padding:5px 12px}.warningBanner{top:72px}.goaroundBanner{top:36%;padding:8px 16px}.goaroundBanner b{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.warningBanner.urgent,.goPulse,.safeGoBtn.attention{animation:none}}
+
+/* v8 adorable PAPI reward effects. Both real and magnified lamps use unchanged physical colors. */
+.fxOverlay{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.fxParticle{position:absolute;width:7px;height:7px;background:var(--tint);border-radius:50%;box-shadow:0 0 8px var(--tint),0 0 2px #ffffff;transform:translate(-50%,-50%);opacity:0;animation:fxFloat 1.35s var(--delay,0s) cubic-bezier(.20,.6,.33,1) forwards}
+.fxParticle.fxStar{width:11px;height:11px;clip-path:polygon(50% 0%,63% 38%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 38%);border-radius:0}
+@keyframes fxFloat{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}16%{opacity:1}58%{opacity:.85}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4);opacity:0}}
+.fxRibbon{position:absolute;width:3px;height:34px;border-radius:99px;transform:translate(-50%,0) rotate(16deg);background:linear-gradient(to bottom,transparent,#b9fffa 40%,#fff5b7 66%,transparent);filter:drop-shadow(0 0 4px #f5f4d9);opacity:0;animation:fxRising 1.2s var(--delay,0s) ease-out forwards}
+@keyframes fxRising{0%{transform:translate(-50%,10px) scaleY(.2);opacity:0}22%{opacity:.85}90%{opacity:.5}100%{transform:translate(calc(-50% + var(--dx)),-85px) scaleY(1.15);opacity:0}}
+.fxMessage{position:absolute;z-index:9;left:50%;top:clamp(72px,20%,118px);transform:translate(-50%,8px) scale(.7);opacity:0;pointer-events:none;padding:6px 16px;border-radius:30px;border:2px solid #fff8c8;background:linear-gradient(120deg,#fcffe2f0,#c7fff8ec);color:#38806c;font-size:15px;text-shadow:0 1px #fff;box-shadow:0 3px 16px #7fd7ca88;white-space:nowrap;transition:opacity .15s,transform .28s cubic-bezier(.12,.8,.3,1.4)}
+.fxMessage.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.papiScope.isPerfect{border-color:#fef0b0;box-shadow:0 4px 18px #06213b96,0 0 19px 3px #baf7db83;transition:box-shadow .4s,border-color .3s}
+.papiScope.fxBurst:before{content:'';position:absolute;inset:-11px;border:3px solid #ddffe5;border-radius:29px;pointer-events:none;animation:scopeGlow 1.05s ease-out both}
+@keyframes scopeGlow{0%{opacity:0;transform:scale(.93)}25%{opacity:.85}100%{opacity:0;transform:scale(1.18)}}
+@media(orientation:landscape) and (max-height:500px){.fxMessage{top:69px;font-size:13px;padding:4px 12px}}
+@media(orientation:portrait){.fxMessage{top:215px;left:55%;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.fxParticle,.fxRibbon,.papiScope.fxBurst:before{animation:none;display:none}.fxMessage{transition:none}}
+
+/* v9 visual-priority cozy cockpit: soft ivory/mint instrumentation, not a dark slab. */
+.dashboard{background:linear-gradient(180deg,#fcf1df 0%,#f4e4d3 45%,#decbbe 100%);border-top:7px solid #fffdf1;box-shadow:0 -7px 0 #b9ded7,0 -12px 24px #29495455,inset 0 8px 12px #ffffffa0}
+.dashBezel{border-top:1px solid #ffffffb0}
+.papiModule{background:linear-gradient(145deg,#ecfaf4,#fffaf0);border:3px solid #fffdfa;color:#4b7581;box-shadow:0 5px 12px #61796b46,inset 0 2px 8px #ffffffd0}
+.moduleHeading{color:#547780;font-size:12px}.moduleHeading b{color:#ca8e52}.progress{background:#d1e6db}.progress div{background:linear-gradient(90deg,#b6e5d5,#f4ddaa)}
+.progressLabel,.lightHint{color:#69888a}.progressLabel b{color:#b28258}
+.lamp,.scopeBulb{border-color:#b7c7bf!important}
+.lamp.white,.scopeBulb.white{background:radial-gradient(circle at 32% 26%,#ffffff 0%,#ffffdd 53%,#fff7b6 90%)!important;box-shadow:0 0 9px #fffdf1,0 0 3px #fff8ce!important}
+.lamp.red,.scopeBulb.red{background:radial-gradient(circle at 33% 28%,#ffcdca 0%,#ff5967 50%,#d91947 95%)!important;box-shadow:0 0 12px #ff768c,0 0 3px #ff4b6c!important}
+.papiScope{background:linear-gradient(125deg,#fbfaf3f7,#e9f7f4f9);border:3px solid #ffffff;color:#507c82;box-shadow:0 6px 21px #295c654f,0 0 0 3px #a7e5d877}
+.scopeTag{color:#416f80}.scopeLights{margin-top:6px;margin-bottom:2px}
+.yokeHalo{background:#e5f0e5bd;border:2px solid #b3d2ce;box-shadow:inset 0 0 12px #d3fff1}
+.centerDeck img{filter:drop-shadow(0 6px 7px #788b897c)}
+.holdNote{background:#fffaf1f3;color:#5e7f80;border:1px solid #fff}
+.yokeArrows .ya{color:#74a9aa;text-shadow:0 1px #ffffff,0 1px 3px #88b5ab}
+.miniTip{color:#52798a}
+.mission,.flightData{background:#f8fff3e6;color:#3f6573;border:2px solid #ffffff;box-shadow:0 5px 13px #54747e40}
+.mission span,.mission strong,.flightData small{color:#577b80}.flightData strong{color:#a56f47}
+.bar{background:linear-gradient(105deg,#739fb0,#527f98);box-shadow:0 2px 12px #4567774f}.brand b{color:#fff5d8}
+.topButton{background:#87b7bd;border-color:#ddf9ed;color:#fafff9}.safeGoBtn{background:linear-gradient(145deg,#ffb67f,#ec877e)}
+.windshield:before{background:linear-gradient(#eef3e8,#b4cdd3);opacity:.8}
+@media(orientation:landscape) and (max-height:500px){.dashboard{height:125px}.centerDeck{height:147%}}
+@media(orientation:portrait){.dashboard{height:clamp(270px,34%,352px)}.centerDeck{z-index:6}}

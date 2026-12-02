@@ -1,0 +1,14 @@
+/* Google Fonts: Jua and Jua — both SIL OFL 1.1, commercial use permitted.
+   Online font service; fallback fonts work offline. No font files are redistributed. */
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#9e80d1;color:#fff;font-family:'Jua','Malgun Gothic',system-ui,sans-serif;overscroll-behavior:none}body{overflow:hidden}
+#app{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:radial-gradient(ellipse at 50% 50%,#c8acf4,#7d67be 86%)}
+#game{display:block;width:100%;height:auto;max-width:100%;max-height:100%;aspect-ratio:1920 / 810;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;background:#242641}
+#game:focus-visible{outline:3px solid #98fff1;outline-offset:-3px}
+#tools{display:none;position:absolute;left:50%;top:10%;transform:translateX(-50%);z-index:10;max-width:min(530px,calc(100vw - 24px));max-height:75%;overflow:auto;background:#292f53f9;color:#fff;border:3px solid #c6b0f6;border-radius:18px;padding:18px;box-shadow:0 12px 30px #10101fbd;font-size:14px}
+#tools.open{display:block}#tools strong{display:block;font-size:18px;margin-bottom:8px}#tools p{font-size:13px;line-height:1.45}#tools label{display:block;padding:9px 0}#tools input{font-size:13px;max-width:100%}#closeTools{font-family:inherit;background:#b5a4fc;color:#1a2448;font-weight:bold;border:0;border-radius:12px;padding:10px 20px;min-height:44px}
+#screenHelp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media(orientation:portrait){#app:after{content:'📱 가로모드에서 플레이해 주세요';position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#faecff;font-size:12px;pointer-events:none}}
+
+/* Landscape-phone safe-area: all controls stay inside the game canvas. */
+@supports(height:100dvh){html,body,#app{height:100dvh}}
+#app{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}

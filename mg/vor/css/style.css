@@ -1,0 +1,260 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
+
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1f3452;color:#fff;font-family:system-ui,-apple-system,'Noto Sans KR',sans-serif;touch-action:manipulation;user-select:none}button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#game{height:100%;height:100dvh;display:flex;flex-direction:column;min-height:0;background:#294260}
+#bar{flex:0 0 42px;display:flex;align-items:center;gap:6px;padding:4px 9px;background:linear-gradient(90deg,#33466b,#243c5d);border-bottom:1px solid #97b7c1;overflow:hidden}
+#brand{font-weight:1000;white-space:nowrap;font-size:clamp(12px,1.65vw,19px);margin-right:auto;letter-spacing:-.45px}#brand small{font-weight:700;color:#bbe9df;font-size:clamp(9px,1vw,12px)}
+.menu{color:#f5f5e9;font-weight:900;font-size:clamp(10px,1.1vw,13px);border:1px solid #a5b6ca;border-radius:12px;background:#40597e;padding:5px 9px;min-height:31px;white-space:nowrap}.menu.primary{background:#488eb5}
+#mapArea{position:relative;flex:1;min-height:0;overflow:hidden;background:#c0dcc4}#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:absolute;top:7px;left:8px;right:8px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+.glass{background:#1c3758c9;color:#effaf9;border:1px solid #dcfdf5b0;border-radius:12px;padding:5px 9px;line-height:1.45;font-weight:900;text-shadow:0 1px 2px #26383b77;box-shadow:0 2px 7px #27465b35;font-size:clamp(10px,1.18vw,14px)}#navHint{display:block;color:#d6ffe6}#stats{text-align:right;color:#dfedfc}#stats span{color:#f6dfaa;font-variant-numeric:tabular-nums}
+#legend{position:absolute;top:49px;right:9px;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:56%;pointer-events:none;font-size:clamp(9px,1vw,12px);font-weight:800;color:#24455d}#legend span{border-radius:10px;padding:4px 7px;border:1px solid #ffffffb8;background:#ffffffb8}#legend .dme{color:#287f80}#legend .vor{color:#795b9b}
+#bottom{position:absolute;left:8px;right:8px;bottom:9px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
+.pad{pointer-events:auto;background:#f3ecdfdf;color:#304764;border:2px solid #fff9ec;border-radius:19px;padding:6px 9px 7px;min-width:160px;box-shadow:0 3px 12px #1d345475;backdrop-filter:blur(3px)}.pad h3{margin:0 0 3px;text-align:center;font-size:clamp(11px,1.2vw,15px);font-weight:1000}.pad h3 i{font-style:normal;font-size:10px;color:#657b90}.row{display:flex;gap:7px}.drive{min-width:0;flex:1;min-height:44px;border-radius:13px;border:2px solid #fffdf5;background:linear-gradient(150deg,#dcefee,#c9d8ee);color:#294768;font-size:24px;font-weight:1000;box-shadow:0 3px 0 #8197aa;touch-action:none;overscroll-behavior:contain}.drive:active,.drive.on{background:#bcefdc;transform:translateY(2px);box-shadow:0 1px 0 #8296a8}
+#msg{flex:1;max-width:390px;min-width:0;text-align:center;align-self:flex-end;margin-bottom:2px;padding:7px 9px;background:#284866cf;border:1px solid #bdfff2b0;border-radius:13px;font-weight:900;font-size:clamp(10px,1.13vw,14px);color:#effff4}
+#popup{position:absolute;inset:0;z-index:5;background:#17334cae;display:flex;align-items:center;justify-content:center;padding:16px}#popup[hidden]{display:none}#card{background:linear-gradient(150deg,#fff9ec,#dce5ec);color:#324765;border:4px solid #fffdfa;border-radius:23px;padding:19px;max-width:455px;text-align:center;box-shadow:0 12px 38px #132e3cb0}#card h1{font-size:clamp(20px,2.3vw,26px);margin:0 0 9px}#card p{font-size:clamp(12px,1.16vw,15px);font-weight:700;line-height:1.6;margin:8px 0}#go{margin-top:10px;border:2px solid white;background:#4d91b2;color:white;border-radius:14px;padding:11px 30px;font-weight:900;min-height:44px;font-size:17px}
+#portrait{display:none}#scrim{pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 15px #f1fffd4c;z-index:1}
+@media (max-height:450px){#bar{flex-basis:35px;padding:2px 8px}.menu{padding:3px 7px;min-height:29px}#hud{top:6px}.glass{padding:4px 7px}#legend{top:45px}.pad{padding:4px 6px;min-width:142px;border-radius:15px}.pad h3{font-size:12px}.drive{min-height:39px;font-size:20px}#bottom{bottom:5px;left:6px;right:6px}#msg{font-size:11px;padding:5px 7px}}
+@media (max-width:750px){#legend{display:none}#msg{font-size:10px}.pad{min-width:130px}}
+@media(orientation:portrait){#portrait{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;background:#213d59ec;color:#fff;font-size:21px;text-align:center;font-weight:900;z-index:12;padding:30px}}
+
+/* 포근한 조종간: 손가락으로 회전하는 VOR 선회 장치 */
+.yoke-pad{width:clamp(180px,25vw,264px);min-width:180px;padding:5px 8px 5px;background:linear-gradient(155deg,#fff8e9e8,#f6e0d9e8);border-color:#fff9ef}
+.yoke-zone{position:relative;touch-action:none;cursor:grab;outline:none;height:138px;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 75%,#fff8e5 0%,#e7dfeb 90%);border:1px solid #fff6eb}
+.yoke-zone:active{cursor:grabbing}.yoke-zone:focus-visible{outline:3px solid #95c6c5}
+.yoke-instruction{position:absolute;left:10px;right:10px;top:6px;display:flex;justify-content:space-between;color:#816d81;font-size:11px;font-weight:900;pointer-events:none}
+.yoke-assembly{position:absolute;width:100%;height:108px;top:15px;left:0;transform-origin:50% 62%;transition:transform .17s ease-out;filter:drop-shadow(0 5px 3px #826b7a55);pointer-events:none}
+.yoke-svg{width:100%;height:100%;display:block}.yoke-caption{position:absolute;bottom:1px;left:0;right:0;text-align:center;color:#756880;font-size:10px;font-weight:850;pointer-events:none}
+.yoke-hidden{display:none}
+@media (max-height:430px){.yoke-zone{height:100px}.yoke-assembly{height:82px;top:8px}.yoke-caption{display:none}.yoke-pad{width:190px;min-width:180px}}
+
+/* v4: live aircraft side-profile altitude ruler in the previously blank right side */
+#altitudePanel{position:absolute;z-index:2;top:77px;right:10px;width:clamp(173px,20vw,250px);padding:7px;background:linear-gradient(160deg,#fff9eced,#f1edffee);border:2px solid #fffef4;border-radius:17px;box-shadow:0 5px 18px #4b758a55;color:#39516a;pointer-events:none}
+.alt-title{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:clamp(11px,1.08vw,14px);font-weight:950;margin:0 3px 4px}.alt-title b{font-size:clamp(11px,1.13vw,15px);white-space:nowrap;color:#a96d80;font-variant-numeric:tabular-nums}
+#altimeterSvg{display:block;width:100%;height:clamp(193px,21vw,298px);border-radius:10px;border:1px solid #fff}#altState{font-size:11px;color:#597785;text-align:center;font-weight:900;margin:4px 0 1px;white-space:nowrap}
+#windLabel{font-size:11px;color:#e8f4d2;display:inline-block;padding:1px 0}#windLabel.gust{color:#ffdf8a;animation:softBreathe 1.2s ease-in-out infinite}#precision{font-size:11px;color:#e7eaff;margin-left:8px;white-space:nowrap}
+@keyframes softBreathe{50%{opacity:.52}}.yoke-pad:has(.yoke-zone:active){box-shadow:0 0 0 2px #fff9e6b3,0 5px 20px #e7a3b36b}
+.result-points{font-size:36px;font-weight:1000;letter-spacing:-1px;color:#3d7791;margin-bottom:2px}.result-points small{font-size:13px;letter-spacing:0;color:#607e8b}.result-stars{font-size:26px;color:#d4a347;letter-spacing:1px;margin:0 0 4px}
+.score-grid{display:grid;grid-template-columns:1fr auto;gap:4px 13px;margin:13px auto 6px;max-width:330px;text-align:left;font-size:12px;font-weight:700}.score-grid strong{text-align:right;color:#3c7191;font-variant-numeric:tabular-nums}.grade-tip{font-size:10px;color:#7d8791;line-height:1.5;margin:6px 0}.finish-note{font-size:12px;color:#516f87;font-weight:850}
+#card{max-height:calc(100dvh - 45px);overflow:auto;padding:14px 17px 12px}#card h1{margin:0 0 4px;font-size:clamp(17px,2vw,23px)}#go{margin-top:6px;padding:9px 25px}
+@media(max-height:510px){#altitudePanel{top:51px;right:8px;width:clamp(157px,19vw,190px);padding:4px 5px;border-radius:13px}.alt-title{font-size:11px;margin-bottom:2px}.alt-title b{font-size:11px}#altimeterSvg{height:167px}#altState{font-size:9px;margin:2px 0 0}#windLabel,#precision{font-size:10px}#card{max-height:calc(100dvh - 20px)}.result-points{font-size:27px}.result-stars{font-size:20px}.score-grid{gap:2px 10px;font-size:10px;margin:7px auto 4px}.grade-tip{font-size:9px}}
+@media(max-width:760px) and (orientation:landscape){#altitudePanel{top:48px;width:155px}#altimeterSvg{height:144px}.alt-title{font-size:10px}.alt-title b{font-size:10px}.glass{font-size:10px}}
+
+/* v5: genuine 3D pastel yoke reference becomes a working touch-tilt controller. */
+.yoke-zone{background:radial-gradient(ellipse at 50% 55%,#fff8eeee,#e7e0f6ef);border:2px solid #f9ecf8}
+.yoke-assembly{height:112px;top:14px;transform-origin:50% 63%;filter:drop-shadow(0 4px 6px #705f7b60)}
+.yoke-model{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.yoke-zone:active .yoke-assembly{filter:drop-shadow(0 6px 9px #e4a7cd90)}
+#goBanner{position:absolute;left:50%;top:24%;transform:translateX(-50%);z-index:9;pointer-events:none;display:none;width:min(540px,80%);text-align:center;background:#fff6e9ee;border:3px solid #fff;border-radius:22px;color:#8e5e71;box-shadow:0 10px 35px #50475b55;padding:18px 15px}
+#goBanner strong{font-size:clamp(18px,2.8vw,32px);display:block;line-height:1.35}
+#goBanner span{font-size:clamp(12px,1.4vw,17px);display:block;color:#665e83;margin-top:4px}
+#goBanner.active{display:block;animation:goIn .3s ease-out}@keyframes goIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+#attemptLabel{display:inline-block;font-size:10px;color:#fff4cf;margin-left:7px}
+@media(max-height:450px){.yoke-assembly{height:80px;top:8px}#goBanner{top:15%;padding:8px 12px}}
+
+/* v6 stitched scrolling countryside map + urgent but readable alerts */
+#hazardBanner{display:none;position:absolute;z-index:10;pointer-events:none;left:50%;top:11%;transform:translateX(-50%);padding:9px 19px;border-radius:15px;border:2px solid #fff2ac;background:#f5b44fea;box-shadow:0 5px 20px #a8553470;text-align:center;color:#402e36;min-width:200px}
+#hazardBanner span{display:block;font-weight:1000;font-size:clamp(15px,2vw,23px)}#hazardBanner small{font-size:clamp(10px,1.2vw,13px);font-weight:800}
+#hazardBanner.active{display:block;animation:warnPulse 1.2s ease-in-out infinite}
+#hazardBanner.critical{background:#e85154ed;color:#fff;border-color:#fff1e4;animation:criticalPulse .65s ease-in-out infinite}
+@keyframes warnPulse{50%{filter:brightness(1.15)}}@keyframes criticalPulse{50%{filter:brightness(.79)}}
+#soundHint{position:absolute;z-index:3;bottom:118px;left:50%;transform:translateX(-50%);pointer-events:none;background:#faf2e9ed;color:#38596a;border-radius:13px;padding:6px 12px;opacity:0;transition:opacity .15s ease;font-weight:850;font-size:12px}
+#soundHint.show{opacity:1}
+@media(max-height:500px){#hazardBanner{top:11%;padding:5px 9px}#hazardBanner span{font-size:14px}#hazardBanner small{font-size:9px}#soundHint{bottom:67px}}
+
+#vorCdi{display:inline-block;color:#c9e6ff;background:#254766aa;border-radius:7px;font-weight:900;font-size:clamp(10px,1.13vw,13px);padding:2px 5px;margin:2px 0}
+#vorCdi.off{color:#fff2c9;background:#ad515cdd;animation:softBreathe .7s infinite}
+#navHint.danger{color:#ffb9b9}
+#legend{display:none!important}
+/* Keep right-altitude profile readable without covering the right-side throttle buttons. */
+#altitudePanel{overflow:hidden;box-shadow:0 6px 23px #395d7766;border-color:#fffde5}
+#altimeterSvg{box-shadow:inset 0 0 0 1px #ffffffbb}
+#hud .glass:first-child{max-width:min(340px,45%)}
+#stats{margin-right:0;max-width:240px}
+@media(max-height:535px) and (orientation:landscape){#altitudePanel{top:48px;width:clamp(151px,18.5vw,187px)}#altimeterSvg{height:140px}#altState{font-size:9px}#stats{font-size:10px}}
+@media(max-width:1100px){#legend{display:none}}
+
+/* v9: altitude buttons must remain visible/clickable on mobile landscape. */
+#bottom{z-index:4;bottom:max(11px, env(safe-area-inset-bottom));}
+#bottom > .pad:last-child{position:relative;z-index:5;flex:0 0 auto;}
+#bottom > .pad:last-child .drive{min-width:58px;min-height:49px;}
+#altitudePanel{
+  top:75px;bottom:140px;height:auto;max-height:none;
+  display:flex;flex-direction:column;min-height:0;
+  overflow:hidden;z-index:2;
+}
+#altimeterSvg{flex:1 1 auto;height:auto;min-height:70px;max-height:none;}
+.alt-title{flex-shrink:0}
+#altState{flex-shrink:0}
+@media(orientation:landscape) and (max-height:680px){
+  #altitudePanel{top:66px;bottom:130px;width:clamp(151px,18.5vw,200px);padding:5px;}
+  #altimeterSvg{height:auto;min-height:50px}
+  #bottom{bottom:max(12px,env(safe-area-inset-bottom));}
+  #bottom > .pad:last-child{min-width:155px;padding:5px 7px;}
+  #bottom > .pad:last-child .drive{min-height:49px;}
+}
+@media(orientation:landscape) and (max-height:420px){
+  #altitudePanel{top:55px;bottom:118px;padding:3px 5px;width:146px}
+  #altimeterSvg{min-height:42px}
+  #altState{font-size:9px}
+  #bottom > .pad:last-child .drive{min-height:44px}
+}
+@media(orientation:landscape) and (max-width:700px){
+  #altitudePanel{right:6px;width:132px;}
+  #bottom .pad:last-child{min-width:135px;padding:4px 5px}
+  #bottom .pad:last-child .drive{min-width:42px}
+}
+
+/* v10 new airplane side-profile and rendered cozy airport altitude backdrop */
+#altimeterSvg{background:#a3d9e8}
+.alt-title{min-height:23px}
+#altitudePanel{box-shadow:0 5px 18px #436e8f66;border-color:#f5f1fc}
+#bottom > .pad:last-child{box-shadow:0 4px 14px #234a6d66;}
+#up,#down{display:inline-flex!important;align-items:center;justify-content:center;position:relative;z-index:7;font-size:clamp(18px,2vw,26px)}
+#down{outline:2px solid #c4e7f8;outline-offset:-3px}
+@media(orientation:landscape) and (max-height:520px){
+ #altitudePanel{bottom:128px!important;top:52px!important;}
+ #bottom{bottom:max(10px,env(safe-area-inset-bottom))!important;}
+ #bottom > .pad:last-child{display:block;z-index:10;min-width:167px;}
+ #bottom > .pad:last-child .drive{min-height:50px;}
+}
+@media(orientation:landscape) and (max-height:420px){
+ #altitudePanel{top:48px!important;bottom:115px!important;}
+ #bottom > .pad:last-child{min-width:144px;}
+ #bottom > .pad:last-child .drive{min-height:44px;}
+}
+
+/* v11 accessibility-first compact altitude display: legible in mobile landscape. */
+#altitudePanel {
+  width:clamp(166px,19vw,236px)!important;
+  right:8px!important;
+  background:#12283ff4!important;
+  border:2px solid #a6d6e4!important;
+  box-shadow:0 6px 16px #081a2b65!important;
+  color:#fff!important;
+  padding:7px!important;
+  border-radius:16px!important;
+  display:flex!important; flex-direction:column!important;
+  overflow:hidden!important;
+}
+.alt-title {font-size:15px!important;font-weight:900!important;letter-spacing:.1px;min-height:23px!important;flex-shrink:0;}
+.alt-title b {color:#fffbd4!important;font-size:clamp(16px,1.6vw,21px)!important;white-space:nowrap!important;}
+#altimeterSvg {width:100%!important;flex:1 1 auto!important;min-height:70px!important;max-height:none!important;height:auto!important;border:1px solid #8bb2ca!important;border-radius:9px;}
+.alt-target {font-size:clamp(11px,1.2vw,14px);font-weight:850;display:flex;justify-content:space-between;gap:4px;padding:4px 3px 1px;color:#f5e6ae;}
+.alt-target strong {color:#fff9c8;white-space:nowrap;font-variant-numeric:tabular-nums;}
+#altState {font-size:clamp(11px,1.1vw,14px)!important;line-height:1.2!important;margin:3px 1px 0!important;color:#d9eff7!important;font-weight:850!important;text-align:center!important;white-space:nowrap!important;}
+#altState.alt-warn {color:#ffe39f!important;}
+#bottom{z-index:8!important;}
+#up,#down{z-index:12!important;}
+@media(min-height:521px){
+ #altitudePanel{height:clamp(275px,29vw,385px)!important;bottom:auto!important;top:78px!important;}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #altitudePanel {top:50px!important;bottom:122px!important;width:172px!important;padding:5px!important;}
+ .alt-title {font-size:12px!important;min-height:18px!important;}
+ .alt-title b {font-size:15px!important;}
+ .alt-target{font-size:11px!important;padding:3px 2px 0!important;}
+ #altState{font-size:11px!important;}
+ #altimeterSvg{min-height:54px!important;}
+}
+@media(orientation:landscape) and (max-height:390px){
+ #altitudePanel{top:43px!important;bottom:109px!important;padding:4px!important;width:165px!important;}
+ .alt-target{display:none!important;}
+ #altimeterSvg{min-height:48px!important;}
+ #altState{font-size:10px!important;}
+}
+@media(orientation:landscape) and (max-width:690px){
+ #altitudePanel{width:154px!important;right:5px!important;}
+ .alt-title b{font-size:13px!important;}
+ .alt-title{font-size:11px!important;}
+ .alt-target{font-size:10px!important;}
+ #altState{font-size:10px!important;}
+}
+
+/* v13: rounded Korean typography and truthful image geometry. */
+html,body,button,#popup,#card{font-family:'Jua','Jua','Arial Rounded MT Bold','Noto Sans KR',system-ui,sans-serif!important;letter-spacing:0!important}
+#brand,.menu,.glass,#msg,.pad h3,.yoke-instruction,.yoke-caption,#altState,#windLabel,#precision,#go{font-family:'Jua','Jua',system-ui,sans-serif!important;font-weight:400!important;letter-spacing:.2px!important}
+#brand{font-size:clamp(14px,1.8vw,21px)!important}
+#brand small{font-size:clamp(10px,1vw,13px)!important}
+.menu{font-size:clamp(12px,1.15vw,15px)!important}
+#stats,#vorCdi,.alt-title b,.alt-target strong{font-family:'Jua','Noto Sans KR',system-ui,sans-serif!important;font-weight:800!important;font-variant-numeric:tabular-nums}
+.glass{font-size:clamp(12px,1.2vw,15px)!important;line-height:1.36!important}
+#stats{font-size:clamp(11px,1.1vw,14px)!important}
+.pad h3{font-size:clamp(13px,1.3vw,16px)!important}
+#msg{font-size:clamp(12px,1.15vw,14px)!important}
+#altitudePanel{
+  width:clamp(145px,14vw,185px)!important;
+  height:auto!important;bottom:auto!important;
+  top:71px!important;right:9px!important;
+  display:block!important;padding:6px!important;
+  background:#182e48ed!important;
+}
+.alt-title{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:3px!important;min-height:20px!important;font-size:13px!important;margin:0 1px 5px!important;white-space:nowrap!important}
+.alt-title b{font-size:clamp(12px,1.23vw,16px)!important;white-space:nowrap!important}
+#altimeterSvg{
+  display:block!important;width:100%!important;height:auto!important;
+  aspect-ratio:260/128!important;min-height:0!important;max-height:none!important;
+  flex:none!important;object-fit:contain!important;
+  border-radius:9px!important;
+}
+.alt-target{font-size:11px!important;padding:4px 1px 0!important;line-height:1.2!important}
+#altState{font-size:11px!important;line-height:1.2!important;margin:4px 0 1px!important;white-space:normal!important;min-height:14px}
+@media (orientation:landscape) and (max-height:520px){
+  #brand{font-size:clamp(13px,1.75vw,17px)!important}
+  #altitudePanel{top:49px!important;bottom:auto!important;width:140px!important;padding:5px!important;right:7px!important}
+  .alt-title{font-size:12px!important;min-height:19px!important;margin-bottom:4px!important}
+  .alt-title b{font-size:13px!important}
+  .alt-target{font-size:11px!important}
+  #altState{font-size:11px!important}
+  #stats{font-size:11px!important}
+  #msg{font-size:11px!important}
+}
+@media (orientation:landscape) and (max-width:700px){
+  #altitudePanel{width:127px!important;right:5px!important}
+  .alt-title{font-size:11px!important}.alt-title b{font-size:12px!important}
+  .alt-target{font-size:9px!important}
+  .alt-target strong{font-size:9px!important}
+  #altState{font-size:9px!important}
+}
+
+/* v14: 3D UI assets from the supplied sheets — render with padding, never crop the airplane */
+.asset-drive{display:flex!important;align-items:center;justify-content:center;padding:2px!important;overflow:visible!important;background:linear-gradient(#e8f8ff,#bdddee)!important}
+.asset-drive img{display:block;width:100%;height:100%;max-height:52px;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+#menuPlane{display:block;object-fit:contain;width:130px;height:63px;margin:0 auto 4px;filter:drop-shadow(0 3px 3px #3a5d7463)}
+@media (orientation:landscape) and (max-height:430px){.asset-drive img{max-height:42px}#menuPlane{height:48px}}
+
+/* v18 — altitude controls: large, exactly aligned tap targets; no embedded sprite margins. */
+.altitude-controls{min-width:180px;max-width:247px;width:clamp(180px,22vw,247px);}
+.altitude-controls h3{display:flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap;}
+.altitude-controls h3 i{font-size:clamp(10px,.92vw,12px);font-style:normal;color:#57718e;letter-spacing:0;}
+.altitude-controls .row{display:flex;gap:8px;align-items:stretch;}
+.climb-control{flex:1 1 0;min-width:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 3px;line-height:1.03;touch-action:none!important;border-radius:14px;border:2px solid #fbfff9;background:linear-gradient(155deg,#e2f6ff,#aacbe7);box-shadow:0 3px 0 #8197aa;}
+.climb-control .alt-arrow{display:block;color:#24527b;font-family:system-ui,sans-serif;font-size:clamp(22px,2.5vw,29px);line-height:1;transform:scaleX(1.15);pointer-events:none;}
+.climb-control .alt-action{font-family:'Jua',system-ui,sans-serif;color:#355a79;font-size:clamp(10px,1.08vw,13px);white-space:nowrap;pointer-events:none;}
+.climb-control.on{background:linear-gradient(160deg,#c0fbf0,#91d7f3)!important;transform:translateY(2px);box-shadow:0 1px 0 #8197aa!important;}
+@media (orientation:landscape) and (max-height:430px){
+ .altitude-controls{min-width:172px;width:clamp(172px,21vw,208px);}
+ .altitude-controls h3{font-size:12px!important;margin-bottom:3px;}
+ .climb-control{min-height:54px;gap:1px;padding:3px 2px;}
+ .climb-control .alt-arrow{font-size:23px;}
+ .climb-control .alt-action{font-size:10px;}
+}
+@media (orientation:landscape) and (max-width:700px){
+ .altitude-controls{min-width:154px;width:154px;}
+ .climb-control .alt-action{font-size:9px;}
+ .altitude-controls h3{gap:3px;font-size:11px!important;}
+ .altitude-controls h3 i{font-size:9px;}
+}
+/* 새맵 v234: 시작 카드가 아래 안내줄·버튼에 가려지던 것 → 카드를 맨 위로, 낮은 화면에선 작게 */
+#popup{z-index:60}
+@media (max-height:560px){#popup{padding:6px}#card{padding:8px 14px 8px;max-height:calc(100dvh - 12px);max-width:560px}#menuPlane{height:30px;width:80px;margin:0 auto 2px}#card h1{font-size:17px;margin:0 0 2px}#card p,#description{font-size:11.5px!important;line-height:1.4!important;margin:3px 0}#description span{margin:.2em 0!important}#go{min-height:34px;padding:6px 22px;font-size:15px;margin-top:4px}}
+/* 새맵 v235: 시작 카드를 공항 창틀 그림(assets/ui/card_frame.webp, 한 칸짜리) 안에 넣음. 결과 화면(.result-points 있을 때)은 예전 카드 그대로 */
+#card:not(:has(.result-points)){--W:min(92vw,calc((100dvh - 16px)*1.962),780px);width:var(--W);max-width:none;height:calc(var(--W)*.5097);max-height:none;box-sizing:border-box;
+ background:url(../assets/ui/card_frame.webp) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 10px 24px #0d2a4a70);
+ padding:calc(var(--W)*.138) calc(var(--W)*.085) calc(var(--W)*.07);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#25406e}
+#card:not(:has(.result-points)) #menuPlane{display:none}
+#card:not(:has(.result-points)) h1{font-size:calc(var(--W)*.031);margin:0 0 calc(var(--W)*.008);color:#1d3d7a}
+#card:not(:has(.result-points)) p,#card:not(:has(.result-points)) #description{font-size:calc(var(--W)*.0192)!important;line-height:1.36!important;margin:0}
+#card:not(:has(.result-points)) #description span{font-size:calc(var(--W)*.023);margin:calc(var(--W)*.005) 0 0!important}
+#card:not(:has(.result-points)) #go{min-height:0;margin-top:calc(var(--W)*.01);padding:calc(var(--W)*.008) calc(var(--W)*.04);font-size:calc(var(--W)*.025);border-radius:calc(var(--W)*.02);background:linear-gradient(#5aa8ef,#3a7fd6);border:2px solid #fff;box-shadow:0 3px 0 #2c62ad}

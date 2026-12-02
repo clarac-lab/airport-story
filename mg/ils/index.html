@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ko" data-mg="ils">
+<head><meta name="color-scheme" content="light only">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#242442"><title>ILS 미니게임 v12.10 — LOC·GP 안정 접근 · 직접 제동 · 안전 복행</title>
+<!-- 상업용 무료(SIL OFL 1.1): Jua, Jua / Google Fonts 온라인 로딩 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua:Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<div id="app"><canvas id="game" width="1536" height="648" tabindex="0" role="application" aria-label="ILS 착륙 미니게임. 접근 시작부터 좌측 LOC 좌우와 우측 GP 상하를 동시에 맞춥니다. 접지 후 좌측은 활주로 중앙선, 오른쪽 제동 버튼 터치 또는 오른쪽 레버를 아래로 드래그하면 브레이크가 유지됩니다."></canvas></div>
+<section id="tools" aria-label="이미지 교체 패널"><strong>🎨 게임 이미지 바꾸기</strong><p>Gemini에서 만든 이미지로 교체할 수 있습니다. 기존 게임 파일에는 기본 이미지가 내장돼 있습니다.</p><label>공항 배경 <input id="sceneFile" accept="image/*" type="file"></label><label>항공기 (후방 시점 투명 PNG) <input id="aircraftFile" accept="image/*" type="file"></label><button id="closeTools" type="button">닫기</button></section>
+<div id="screenHelp" aria-live="polite"></div>
+<script src="../bridge.js"></script><script src="js/game.js"></script></body></html>
