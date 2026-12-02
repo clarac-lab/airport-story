@@ -306,14 +306,14 @@ const FT={
   can:{x0:-.2,x1:2.7,w:.74,h:.66,bows:[.4,-.35]},seats:[[-.05,.36],[-.05,-.36]],panel:[.45,.62],
   wing:[[.75,1.55,2.1,-.32],[5.0,1.25,1.4,-.08]],tank:{len:2.7,r:.36},
   fin:{x:-2.2,c0:2.0,ct:1.0,h:1.9,sw:28},stab:{x:-2.9,b:2.3,c0:1.2,ct:.75,sw:8,y:.6,dh:0},
-  nac:[{x0:-1.8,x1:1.6,r:.4,z:.7,y:-.28}],noz:[{x:-1.9,r:.3,z:.7,y:-.28}],
+  nac:[{x0:-1.8,x1:1.6,r:.4,z:.7,y:-.28}],noz:[{x:-2.15,r:.3,z:.7,y:-.28}],
   gear:{h:.55,rw:.33,mz:1.55,mx:-.3,nx:3.2}},
  f4d:{n:'F-4D 팬텀',acc:'#b9a2ec',acc2:'#a8e3d8',
   P:[[-9.6,.66,.55,-.32],[-8.4,.95,.8,-.6],[-5,1.2,.95,-.8],[-1,1.3,1.02,-.88],[2.5,1.15,1.05,-.84],[4.6,.82,.95,-.68],[6.6,.62,.7,-.52],[8.4,.4,.34,-.3],[9.3,.16,.06,-.1],[9.6,.04,-.02,-.04]],
   can:{x0:2.2,x1:7.0,w:.56,h:.6,bows:[.55,.05,-.5]},seats:[[.38,0],[-.32,0]],
   wing:[[1.1,3.2,6.8,-.42],[3.9,.4,3.6,-.42],[5.86,-1.6,1.45,.0]],dog:1,
-  fin:{x:-5.2,c0:4.6,ct:1.3,h:3.3,sw:52},stab:{x:-8.1,b:2.9,c0:2.4,ct:1.0,sw:40,y:.12,dh:-23},
-  intake:{x0:.2,x1:4.9,w:.9,h:1.35,z:1.25,y:-.1},noz:[{x:-9.7,r:.5,z:.52,y:-.05},{x:-9.7,r:.5,z:-.52,y:-.05,one:1}],
+  fin:{x:-5.2,c0:4.6,ct:1.3,h:3.3,sw:52},stab:{x:-7.5,b:2.75,c0:2.6,ct:1.0,sw:43,yTop:-.18,dh:-23},
+  intake:{x0:.2,x1:4.9,w:.86,h:1.35,z:1.42,y:-.1},noz:[{x:-10.05,r:.48,z:.5,y:-.08},{x:-10.05,r:.48,z:-.5,y:-.08,one:1}],
   gear:{h:1.2,rw:.45,mz:2.7,mx:-1.4,nx:6.6}},
  f51:{n:'F-51D 머스탱',acc:'#8fd8c6',acc2:'#c9b8ee',prop:1,
   P:[[-4.9,.08,.42,.24],[-4.2,.22,.5,-.08],[-2.6,.4,.62,-.38],[-.6,.5,.66,-.58],[1.2,.52,.64,-.6],[2.8,.5,.6,-.56],[3.9,.46,.5,-.5],[4.45,.42,.44,-.44]],
@@ -326,14 +326,14 @@ const FT={
   can:{x0:1.9,x1:4.2,w:.38,h:.5,bows:[.45,-.1]},seats:[[0,0]],
   wing:[[.6,.6,4.3,-.28],[3.55,-1.7,1.0,-.18]],tank:{len:2.9,r:.28},
   fin:{x:-3.4,c0:3.1,ct:.95,h:2.35,sw:40},stab:{x:-6.2,b:2.1,c0:1.6,ct:.7,sw:30,y:-.05,dh:0},
-  intake:{x0:-1.6,x1:1.5,w:.62,h:.8,z:.78,y:-.06},noz:[{x:-7.3,r:.3,z:.26,y:-.02},{x:-7.3,r:.3,z:-.26,y:-.02,one:1}],
+  intake:{x0:-1.6,x1:1.5,w:.62,h:.8,z:.78,y:-.06},noz:[{x:-7.55,r:.3,z:.27,y:-.02},{x:-7.55,r:.3,z:-.27,y:-.02,one:1}],
   gear:{h:1.15,rw:.33,mz:1.35,mx:-1.6,nx:3.9}},
  f86:{n:'F-86F 세이버',acc:'#e88cc0',acc2:'#c9b8ee',
   P:[[-5.7,.36,.36,-.36],[-4.6,.5,.56,-.5],[-2.2,.72,.8,-.7],[0,.78,.84,-.76],[2.2,.76,.8,-.74],[4.2,.66,.66,-.64],[5.3,.56,.52,-.54],[5.72,.52,.46,-.5]],
   can:{x0:1.0,x1:3.2,w:.42,h:.58,bows:[.45]},seats:[[-.05,0]],noseIn:1,
   wing:[[.7,1.4,3.3,-.34],[5.66,-2.6,1.3,-.06]],
   fin:{x:-2.9,c0:2.6,ct:1.0,h:2.5,sw:42},stab:{x:-4.6,b:2.5,c0:1.5,ct:.7,sw:35,y:.12,dh:0},
-  noz:[{x:-5.8,r:.34,z:0,y:0}],
+  noz:[{x:-6.05,r:.34,z:0,y:0}],
   gear:{h:1.05,rw:.38,mz:1.25,mx:-.6,nx:3.9}}};
 /* 캐노피 유리: 헬기 앞창과 같은 재질 (Phong + 하얀 반사광) */
 const GLC={};function GLS(col,sh){const k=col+sh;if(!GLC[k])GLC[k]=new T.MeshPhongMaterial({color:new T.Color(col).convertSRGBToLinear(),specular:new T.Color('#ffffff').convertSRGBToLinear(),shininess:sh});return GLC[k]}
@@ -382,7 +382,7 @@ function fighterModel(type,col){const o=FT[type],g=new T.Group(),acc=col||o.acc,
   const cr=new T.Shape(),a1=.9,c=rr*.42,q=Math.hypot(rr*Math.cos(a1)-c,rr*Math.sin(a1)),b1=Math.atan2(rr*Math.sin(a1),rr*Math.cos(a1)-c);
   for(let i=0;i<=24;i++){const a=a1+(Math.PI*2-2*a1)*i/24;const x=rr*Math.cos(a),y=rr*Math.sin(a);i?cr.lineTo(x,y):cr.moveTo(x,y)}for(let i=0;i<=24;i++){const a=(Math.PI*2-b1)-(Math.PI*2-2*b1)*i/24;cr.lineTo(c+q*Math.cos(a),q*Math.sin(a))}
   for(const sd of[1,-1]){const m=new T.Mesh(new T.ShapeGeometry(cr),MX('#f8df92',{dec:1}));m.position.set(xh,yh,sd*th);m.rotation.z=.5;if(sd<0)m.rotation.y=Math.PI;g.add(m)}}
- {const s=o.stab,tS=Math.tan(s.sw*Math.PI/180),dh=Math.tan(s.dh*Math.PI/180),y=ring(s.x-s.c0*.4).yc+s.y,z0=ring(s.x).w*.4;
+ {const s=o.stab,tS=Math.tan(s.sw*Math.PI/180),dh=Math.tan(s.dh*Math.PI/180),y=s.yTop!==undefined?top(s.x-s.c0*.4)+s.yTop:ring(s.x-s.c0*.4).yc+s.y,z0=ring(s.x-s.c0*.4).w*.6;
   const hg=loft([{le:JV(s.x,y,z0),te:JV(s.x-s.c0,y,z0),n:JV(0,1,0),t:s.c0*.07},{le:JV(s.x-(s.b-z0)*tS,y+(s.b-z0)*dh,s.b),te:JV(s.x-(s.b-z0)*tS-s.ct,y+(s.b-z0)*dh,s.b),n:JV(0,Math.cos(Math.atan(dh)),-Math.sin(Math.atan(dh))),t:s.ct*.07}]);jm(g,hg,SILW,{ot:.03,mat:MP(SILW)});jm(g,mirZ(hg),SILW,{ot:.03,mat:MP(SILW)})}
  /* 공기흡입구·엔진 덮개·배기구 */
  const dk=(x,y,z,r,ry)=>{const m=new T.Mesh(new T.CircleGeometry(1,24),MX(DKN));m.scale.set(r,ry||r,1);m.rotation.y=Math.PI/2;m.position.set(x,y,z);g.add(m)};
@@ -398,7 +398,8 @@ function fighterModel(type,col){const o=FT[type],g=new T.Group(),acc=col||o.acc,
   const m=jm(g,new T.SphereGeometry(1,24,14),SILV,{ot:.03,mat:MP(SILV)});m.scale.set(len*.5,ry*.96,rz*.96);m.position.set(it.x0+len*.42,it.y,sd*it.z);
   duct(it.x1-len*.4,it.x1,ry,rz,it.y,sd*it.z);
   const sp=jm(g,new T.BoxGeometry(len*.32,it.h*.9,.05),SILW,{ot:.02,mat:MP(SILW)});sp.position.set(it.x1-len*.12,it.y,sd*(it.z-rz*1.05))}
- if(o.noz)for(const nz of o.noz){const m=new T.Mesh(new T.CylinderGeometry(nz.r*.92,nz.r*1.02,.7,24,1,true),MP('#b8a08c'));m.material.side=T.DoubleSide;m.rotation.z=Math.PI/2;m.position.set(nz.x+.2,nz.y,nz.z);m.castShadow=true;g.add(m);const rg=new T.Mesh(new T.TorusGeometry(nz.r*.92,.05,6,24),MP('#a08a78'));rg.rotation.y=Math.PI/2;rg.position.set(nz.x-.15,nz.y,nz.z);g.add(rg);dk(nz.x+.05,nz.y,nz.z,nz.r*.8)}
+ if(o.noz)for(const nz of o.noz){/* 배기구: 몸통 끝에서 밖으로 0.45m 나온 청동 통 + 테두리 + 안쪽 어두운 면 */const ln=1.2,xe=nz.x;const m=new T.Mesh(new T.CylinderGeometry(nz.r*.9,nz.r,ln,24,1,true),MP('#b8a08c'));m.material=m.material.clone();m.material.side=T.DoubleSide;m.rotation.z=Math.PI/2;m.position.set(xe+ln/2,nz.y,nz.z);m.castShadow=true;g.add(m);
+  const rg=new T.Mesh(new T.TorusGeometry(nz.r*.9,.05,6,24),MP('#a08a78'));rg.rotation.y=Math.PI/2;rg.position.set(xe,nz.y,nz.z);g.add(rg);const d=new T.Mesh(new T.CircleGeometry(nz.r*.86,24),MX(DKN));d.rotation.y=-Math.PI/2;d.position.set(xe+.18,nz.y,nz.z);g.add(d)}
  if(o.scoop){const m=jm(g,new T.SphereGeometry(1,20,12),SILV,{ot:.03});m.scale.set(1.5,.38,.42);m.position.set(-1.2,ring(-1.2).yc-ring(-1.2).h+.05,0);dk(.25,ring(-1.2).yc-ring(-1.2).h+.02,0,.32,.24)}
  if(o.prop){for(const sd of[1,-1])for(let k=0;k<6;k++){const x=x1-.55-k*.3,r=ring(x);const m=new T.Mesh(new T.BoxGeometry(.18,.12,.14),MX('#6f6680'));m.position.set(x,r.yc+r.h*.25,sd*(r.w*.97));g.add(m)}}/* 머스탱 배기관 */
  /* 바퀴 */
