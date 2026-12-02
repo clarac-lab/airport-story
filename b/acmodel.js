@@ -96,35 +96,36 @@ function loft(st){const F=[0,.06,.32,1,.32,.06],H=[0,.42,.5,0,-.34,-.28],K=6,P=[
 function mirZ(g){const h=g.clone();const p=h.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,-p.getZ(i));const ix=h.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=t}h.computeVertexNormals();return h}
 function jm(g,geo,col,o){const m=new T.Mesh(geo,o&&o.mat||MX(col));m.castShadow=!(o&&o.noSh);m.receiveShadow=true;if(!(o&&o.noOut))outN(m,(o&&o.ot)||.06);g.add(m);return m}
 
-/* 기종 치수 (실제 길이·날개폭 기준, 동체는 1.1배 통통하게) */
+/* 기종 치수: 전체 길이·날개폭(윙렛 포함)·높이(꼬리 끝)를 실제 값에 맞춤 (제조사 제원). 동체는 그림처럼 1.25배 통통하게, 대신 꼬리 높이로 전체 높이를 맞춤.
+   실제 → A320neo 37.57×35.8×11.76 · 737-800 39.47×35.79×12.55 · 787-9 62.8×60.12×17.0 · A350-900 66.8×64.75×17.05 · 777-300ER 73.86×64.8×18.5 · 747-400 70.66×64.44×19.41 · A380 72.72×79.75×24.09 (m) */
 const JT={
  a320:{L:37.6,D:3.95,hf:1.03,nose:'round',Ln:2.45,dr:.30,Lt:5.2,we:.13,tt:.22,tb:.62,ck:'ab',
-  wing:{b:17.9,c0:6.4,ct:1.5,sw:25,xr:4.4,dh:5.1,tip:'shark'},eng:[{s:.33,Re:1.18,len:4.3}],
-  fin:{h:6.0,c0:6.2,ct:2.0,sw:38,dx:1.3},hs:{b:6.4,c0:3.6,ct:1.3,sw:31},gear:{h:1.55,rw:.58,legs:[{dx:0,z:3.8,ax:1}]},
+  wing:{b:17.06,c0:6.4,ct:1.5,sw:25,xr:4.4,dh:5.1,tip:'shark'},eng:[{s:.33,Re:1.18,len:4.3}],
+  fin:{h:4.83,c0:6.2,ct:2.0,sw:38,dx:1.3},hs:{b:6.4,c0:3.6,ct:1.3,sw:31},gear:{h:1.55,rw:.58,legs:[{dx:0,z:3.8,ax:1}]},
   win:{w:.36,h:.46,r:.14,p:1.0,rows:[.30]},doors:[0,.42,1],liv:'swoosh'},
  b737:{L:39.5,D:3.76,hf:1.05,nose:'pointy',Ln:3.25,dr:.36,Lt:4.0,we:.24,tt:.12,tb:.55,ck:'bo',
-  wing:{b:17.9,c0:6.8,ct:1.3,sw:25,xr:5.2,dh:6,tip:'split'},eng:[{s:.31,Re:1.05,len:4.0,flat:1}],
-  fin:{h:6.6,c0:5.8,ct:1.9,sw:36,dx:1.6,dorsal:3.8},hs:{b:6.6,c0:3.4,ct:1.1,sw:30},gear:{h:.95,rw:.55,legs:[{dx:0,z:2.9,ax:1}]},
+  wing:{b:16.76,c0:6.8,ct:1.3,sw:25,xr:5.2,dh:6,tip:'split'},eng:[{s:.31,Re:1.05,len:4.0,flat:1}],
+  fin:{h:6.32,c0:5.8,ct:1.9,sw:36,dx:1.6,dorsal:3.8},hs:{b:6.6,c0:3.4,ct:1.1,sw:30},gear:{h:.95,rw:.55,legs:[{dx:0,z:2.9,ax:1}]},
   win:{w:.30,h:.42,r:.12,p:.95,rows:[.34]},doors:[0,.45,1],liv:'belly'},
  b787:{L:62.8,D:5.77,hf:1.0,nose:'smooth',Ln:3.5,dr:.14,flatNose:1,Lt:5.4,we:.12,tt:.25,tb:.6,ck:'b7',
-  wing:{b:30.0,c0:10.5,ct:1.6,sw:32.2,xr:7.5,dh:4,flex:1,tip:'rake'},eng:[{s:.31,Re:1.85,len:7.0,chev:1}],
-  fin:{h:9.6,c0:9.4,ct:3.0,sw:40,dx:2.4,curve:1},hs:{b:10.0,c0:5.4,ct:1.6,sw:33},gear:{h:1.9,rw:.68,legs:[{dx:0,z:4.9,ax:2}]},
+  wing:{b:28.05,c0:10.5,ct:1.6,sw:32.2,xr:7.5,dh:4,flex:1,tip:'rake'},eng:[{s:.31,Re:1.85,len:7.0,chev:1}],
+  fin:{h:7.07,c0:9.4,ct:3.0,sw:40,dx:2.4,curve:1},hs:{b:10.0,c0:5.4,ct:1.6,sw:33},gear:{h:1.9,rw:.68,legs:[{dx:0,z:4.9,ax:2}]},
   win:{w:.44,h:.70,r:.2,p:1.05,rows:[.26]},doors:[0,.3,.66,1],liv:'sweep'},
  a350:{L:66.8,D:5.96,hf:1.0,nose:'round',Ln:2.9,dr:.22,Lt:5.6,we:.12,tt:.24,tb:.62,ck:'mask',
-  wing:{b:32.4,c0:11.5,ct:1.6,sw:31.9,xr:8.2,dh:5,tip:'curl'},eng:[{s:.31,Re:1.95,len:7.4}],
-  fin:{h:9.8,c0:10.0,ct:3.2,sw:40,dx:2.4},hs:{b:10.6,c0:5.6,ct:1.7,sw:33},gear:{h:1.9,rw:.7,legs:[{dx:0,z:5.3,ax:2}]},
+  wing:{b:29.69,c0:11.5,ct:1.6,sw:31.9,xr:8.2,dh:5,tip:'curl'},eng:[{s:.31,Re:1.95,len:7.4}],
+  fin:{h:6.72,c0:10.0,ct:3.2,sw:40,dx:2.4},hs:{b:10.6,c0:5.6,ct:1.7,sw:33},gear:{h:1.9,rw:.7,legs:[{dx:0,z:5.3,ax:2}]},
   win:{w:.42,h:.62,r:.1,p:1.05,rows:[.27]},doors:[0,.3,.66,1],liv:'tailwave'},
  b777:{L:73.9,D:6.2,hf:1.0,nose:'round',Ln:2.75,dr:.26,Lt:5.0,we:.035,tt:.42,tb:.5,blade:1,ck:'bo',
-  wing:{b:32.4,c0:13,ct:1.8,sw:31.6,xr:9,dh:6,tip:'rake'},eng:[{s:.3,Re:2.3,len:8.0}],
-  fin:{h:10.5,c0:10.5,ct:3.4,sw:40,dx:2.4},hs:{b:11.4,c0:6,ct:1.8,sw:33},gear:{h:2.1,rw:.72,legs:[{dx:0,z:5.5,ax:3}]},
+  wing:{b:30.24,c0:13,ct:1.8,sw:31.6,xr:9,dh:6,tip:'rake'},eng:[{s:.3,Re:2.3,len:8.0}],
+  fin:{h:7.39,c0:10.5,ct:3.4,sw:40,dx:2.4},hs:{b:11.4,c0:6,ct:1.8,sw:33},gear:{h:2.1,rw:.72,legs:[{dx:0,z:5.5,ax:3}]},
   win:{w:.40,h:.62,r:.2,p:1.05,rows:[.27]},doors:[0,.28,.62,1],liv:'cheat'},
  b747:{L:70.7,D:6.5,hf:1.0,nose:'round',Ln:2.6,dr:.18,Lt:5.0,we:.12,tt:.24,tb:.6,hump:.34,ck:'bo',
-  wing:{b:32.2,c0:14,ct:2.0,sw:37.5,xr:6.5,dh:7,tip:'wl'},eng:[{s:.38,Re:1.45,len:5.6},{s:.66,Re:1.38,len:5.3}],
-  fin:{h:11.0,c0:11,ct:3.6,sw:44,dx:2.0},hs:{b:11,c0:6.4,ct:1.9,sw:36},gear:{h:1.7,rw:.66,legs:[{dx:1.4,z:5.6,ax:2},{dx:-2.2,z:1.9,ax:2}]},
+  wing:{b:30.75,c0:14,ct:2.0,sw:37.5,xr:6.5,dh:7,tip:'wl'},eng:[{s:.38,Re:1.45,len:5.6},{s:.66,Re:1.38,len:5.3}],
+  fin:{h:9.66,c0:11,ct:3.6,sw:44,dx:2.0},hs:{b:11,c0:6.4,ct:1.9,sw:36},gear:{h:1.7,rw:.66,legs:[{dx:1.4,z:5.6,ax:2},{dx:-2.2,z:1.9,ax:2}]},
   win:{w:.34,h:.50,r:.15,p:1.0,rows:[.22]},up:{w:.32,h:.46,c:.6},doors:[0,.25,.5,.78,1],liv:'belly'},
  a380:{L:72.7,D:7.14,hf:1.24,nose:'round',Ln:2.25,dr:.17,Lt:4.6,we:.12,tt:.2,tb:.6,ck:'ab',
-  wing:{b:39.9,c0:17,ct:2.4,sw:33.5,xr:7.5,dh:5.6,tip:'fence'},eng:[{s:.33,Re:1.6,len:6.0},{s:.6,Re:1.52,len:5.8}],
-  fin:{h:12.5,c0:12.5,ct:4,sw:42,dx:2.4},hs:{b:15,c0:8,ct:2.4,sw:34},gear:{h:1.7,rw:.68,legs:[{dx:1.2,z:6.2,ax:2},{dx:-2.8,z:2.3,ax:3}]},
+  wing:{b:39.58,c0:17,ct:2.4,sw:33.5,xr:7.5,dh:5.6,tip:'fence'},eng:[{s:.33,Re:1.6,len:6.0},{s:.6,Re:1.52,len:5.8}],
+  fin:{h:11.5,c0:12.5,ct:4,sw:42,dx:2.4},hs:{b:15,c0:8,ct:2.4,sw:34},gear:{h:1.7,rw:.68,legs:[{dx:1.2,z:6.2,ax:2},{dx:-2.8,z:2.3,ax:3}]},
   win:{w:.38,h:.5,r:.16,p:1.0,rows:[.52,-.12]},doors:[0,.3,.6,1],liv:'twotone'}};
 /* 기종별 파스텔 도색: 꼬리·띠·가는 줄·엔진·엔진 입술·윙렛 */
 const JL={
@@ -139,7 +140,7 @@ const mixC=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),t).getHexString();
 
 function jetModel(type,col,body){const o=JT[type],g=new T.Group(),B=body||'#fbf9ff',WG='#f2eff9';
  const lv=Object.assign({},JL[type]);if(col){lv.tail=col;lv.wl=col;lv.ln=col;lv.st=mixC(col,'#ffffff',.55);lv.eng=mixC(col,'#ffffff',.35)}
- const R=o.D/2*1.4,hf=o.hf,Lt=o.Lt*R,Ln=o.Ln*R,xt=-o.L/2,xn=o.L/2,xa=xt+Lt,xb=xn-Ln;
+ const R=o.D/2*1.25,hf=o.hf,Lt=o.Lt*R,Ln=o.Ln*R,xt=-o.L/2,xn=o.L/2,xa=xt+Lt,xb=xn-Ln;
  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
  const nsh=u=>o.nose==='pointy'?Math.pow(Math.max(0,1-Math.pow(u,1.5)),.6):o.nose==='smooth'?Math.pow(Math.max(0,1-Math.pow(u,1.75)),.55):Math.pow(Math.max(0,1-Math.pow(u,2.4)),.5);
  const hx0=o.hump?xn-o.hump*o.L:0;
@@ -187,10 +188,12 @@ function jetModel(type,col,body){const o=JT[type],g=new T.Group(),B=body||'#fbf9
  if(o.liv==='twotone'){/* A380: 민트 아래띠 + 핑크 위띠가 꼬리로 올라감 */const x0=xb+Ln*.2,x1=xa-Lt*.55;band(x0,x1,p=>lowTh+.12-.7*Math.pow(p,2.2),p=>.3*Math.min(1,p/.08),'st');band(x0,x1,p=>lowTh+.12-.7*Math.pow(p,2.2)+.22,p=>.1*Math.min(1,p/.08),'tl')}
  /* 조종석 창 (u: 기수 구간 비율 → x) */
  const U=u=>xb+u*Ln;const cp=(pts,key)=>dAdd(key||'ck',pts.map(p=>[U(p[0]),p[1]]),.25,.035);
- if(o.ck==='ab'){cp([[.47,.10],[.62,.10],[.60,.50],[.45,.52]]);cp([[.36,.60],[.45,.58],[.44,.96],[.35,.92]]);cp([[.27,.66],[.34,.64],[.33,.95],[.26,.95]])}
- if(o.ck==='bo'){cp([[.50,.10],[.65,.10],[.62,.52],[.48,.54]]);cp([[.38,.60],[.47,.58],[.46,.96],[.37,.96]]);cp([[.28,.64],[.35,.62],[.35,.92],[.30,.80]])}
- if(o.ck==='b7'){cp([[.36,.08],[.60,.06],[.54,.56],[.32,.62]]);cp([[.22,.68],[.31,.66],[.30,1.0],[.22,.94]])}
- if(o.ck==='mask'){cp([[.24,.0],[.66,.0],[.64,.40],[.58,.78],[.46,1.12],[.30,1.2],[.22,1.0]],'mask');cp([[.46,.08],[.6,.08],[.58,.44],[.44,.46]],'ck2');cp([[.33,.56],[.43,.54],[.42,.9],[.32,.9]],'ck2')}
+ /* 조종석 창: 기수가 앞으로 꺾이는 자리에 한 줄로 둘러 붙임. 판 사이 틈은 가늘게. pn(θ1,θ2, 위쪽 u1·u2, 아래쪽 u1·u2) */
+ const pn=(t1,t2,a1,a2,b1,b2,key)=>cp([[a1,t1],[a2,t2],[b2,t2],[b1,t1]],key);
+ if(o.ck==='ab'){pn(.025,.42,.56,.555,.70,.685);pn(.47,.80,.545,.53,.675,.655);pn(.85,1.08,.52,.505,.645,.63)}/* 에어버스: 아래 선이 반듯 */
+ if(o.ck==='bo'){pn(.025,.40,.58,.575,.72,.705);pn(.45,.78,.565,.55,.70,.67);pn(.83,1.05,.54,.53,.665,.59)}/* 보잉: 맨 뒤 창 아래가 비스듬히 올라감 */
+ if(o.ck==='b7'){pn(.025,.56,.46,.45,.66,.63);pn(.62,1.02,.43,.40,.60,.50)}/* 787: 큰 창 4장, 뒤로 쓸린 모양 */
+ if(o.ck==='mask'){cp([[.47,0],[.47,.6],[.45,.95],[.40,1.22],[.48,1.3],[.62,1.12],[.72,.6],[.74,0]],'mask');const dk=(t1,t2,a1,a2,b1,b2)=>dAdd('ck2',[[a1,t1],[a2,t2],[b2,t2],[b1,t1]].map(p=>[U(p[0]),p[1]]),.25,.07);dk(.03,.42,.54,.535,.68,.665);dk(.47,.80,.525,.51,.655,.635);dk(.85,1.08,.50,.485,.625,.61)}/* A350: 검은 너구리 가면 */
  /* 날개 */
  const w=o.wing,zr=R*.4,yw=-R*hf*.5,tS=Math.tan(w.sw*Math.PI/180),tD=Math.tan(w.dh*Math.PI/180),zk=zr+(w.b-zr)*.36;
  const LE=z=>w.xr-(z-zr)*tS,WY=z=>yw+(z-zr)*tD+(w.flex?Math.pow((z-zr)/(w.b-zr),2)*w.b*.07:0);
@@ -213,7 +216,7 @@ function jetModel(type,col,body){const o=JT[type],g=new T.Group(),B=body||'#fbf9
  /* 날개 뿌리 배 아래 덮개 */
  {const m=jm(g,new T.SphereGeometry(1,20,12),B,{ot:.05});m.scale.set(w.c0*.78,R*hf*.42,R*.92);m.position.set(w.xr-w.c0*.5,-R*hf*.6,0)}
  /* 꼬리 날개 */
- const fin=Object.assign({},o.fin,{h:o.fin.h*1.12,c0:o.fin.c0*1.12,ct:o.fin.ct*1.12}),xf=xa+fin.dx,top=x=>{const r=ring(x);return r.yc+r.ht};const fy=Math.min(top(xf),top(xf-fin.c0))-.12,tF=Math.tan(fin.sw*Math.PI/180);
+ const fin=Object.assign({},o.fin,{h:o.fin.h,c0:o.fin.c0*1.12,ct:o.fin.ct*1.12}),xf=xa+fin.dx,top=x=>{const r=ring(x);return r.yc+r.ht};const fy=Math.min(top(xf),top(xf-fin.c0))-.12,tF=Math.tan(fin.sw*Math.PI/180);
  const fst=[];if(fin.dorsal){fst.push({le:JV(xf+fin.dorsal,top(xf+fin.dorsal)-.08,0),te:JV(xf-fin.c0,fy,0),n:JV(0,0,1),t:.3});fst.push({le:JV(xf-.35*tF,fy+.6,0),te:JV(xf-fin.c0-.1,fy+.6,0),n:JV(0,0,1),t:fin.c0*.1})}
  else fst.push({le:JV(xf,fy,0),te:JV(xf-fin.c0,fy,0),n:JV(0,0,1),t:fin.c0*.1});
  if(fin.curve)fst.push({le:JV(xf-fin.h*.45*tF*.9,fy+fin.h*.45,0),te:JV(xf-fin.c0-fin.h*.45*tF*.62,fy+fin.h*.45,0),n:JV(0,0,1),t:fin.c0*.08});
@@ -244,7 +247,7 @@ function jetModel(type,col,body){const o=JT[type],g=new T.Group(),B=body||'#fbf9
    eg.rotation.z=-Math.PI/2;eg.position.set(ex,ey,sd*z);g.add(eg);
    {const wyz=WY(z),h=wyz-(ey+Re*.7)+.5;const m=jm(g,new T.BoxGeometry(len*.72,h,Re*.32),WG,{ot:.04});m.position.set(ex-len*.05,ey+Re*.7+h/2-.1,sd*z)}}}
  /* 바퀴 */
- const G=o.gear,gy=Math.min(-R*hf-G.h*1.3,engBot-.6),rw=G.rw*1.5,xm=w.xr-w.c0*.62;
+ const G=o.gear,gy=Math.min(-R*hf-G.h*1.15,engBot-.6),rw=G.rw*1.4,xm=w.xr-w.c0*.62;
  const tireM=MX('#4a4060'),hubM=MX(lv.eng),legM=MX('#c9c2da');
  const wheel=(x,y,z,r)=>{const t=new T.Mesh(new T.CylinderGeometry(r,r,r*.75,16),tireM);t.rotation.x=Math.PI/2;t.position.set(x,y,z);t.castShadow=true;g.add(t);const h=new T.Mesh(new T.CylinderGeometry(r*.48,r*.48,r*.78,12),hubM);h.rotation.x=Math.PI/2;h.position.set(x,y,z);g.add(h)};
  const leg=(x,z,y0,y1)=>{const m=new T.Mesh(new T.CylinderGeometry(.24,.24,y0-y1,8),legM);m.position.set(x,(y0+y1)/2,z);m.castShadow=true;g.add(m)};
@@ -253,7 +256,7 @@ function jetModel(type,col,body){const o=JT[type],g=new T.Group(),B=body||'#fbf9
   for(let k=0;k<L.ax;k++){const wx=x+(k-(L.ax-1)/2)*sp;for(const s2 of[1,-1])wheel(wx,ay,z+s2*(rw*.48+.16),rw)}}
  const ngx=xb+Ln*.08,rn=rw*.72;leg(ngx,0,-R*hf*.6,gy+rn);for(const s2 of[1,-1])wheel(ngx,gy+rn,s2*(rn*.45+.1),rn);
  /* 동체 그림 붙이기 */
- const DM={win:MX('#f4c66c',{em:'#ffb84a',dec:1}),door:MX('#e4dcef',{dec:1}),st:MX(lv.st,{dec:1}),ln:MX(lv.ln,{dec:1}),tl:MX(lv.tail,{dec:1}),ck:MX('#3d4a6a',{dec:1}),ck2:MX('#4b5a80',{dec:1}),mask:MX('#2a2230',{dec:1})};
+ const DM={win:MX('#3d4a6a',{dec:1}),door:MX('#e4dcef',{dec:1}),st:MX(lv.st,{dec:1}),ln:MX(lv.ln,{dec:1}),tl:MX(lv.tail,{dec:1}),ck:MX('#3d4a6a',{dec:1}),ck2:MX('#4b5a80',{dec:1}),mask:MX('#2a2230',{dec:1})};
  for(const k of ['st','tl','ln','door','win','mask','ck','ck2'])if(DEC[k]){const m=new T.Mesh(gNew(DEC[k].P,null,DEC[k].N),DM[k]);m.receiveShadow=true;m.renderOrder=1;g.add(m)}
  g.userData.y0=-gy;g.userData.type=type;g.userData.nose=ngx;g.userData.realL=o.L;g.userData.span=w.b*2;
  return jetMerge(g)}

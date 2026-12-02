@@ -995,6 +995,7 @@ const onBridge=(x,z)=>{for(const B of (M.BRIDGES||[]))if(x>=B.x0&&x<=B.x1&&z>=B.
  const RWG=(()=>{let g=1;try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('rwg'))g=+h.get('rwg')}catch(e){}return window.RWG||g})();
  const K=.6;
  /* 단계별 기준 기종 (실제 m): 날개폭, 길이, 날개끝 여유(ICAO C급 4.5m, E·F급 7.5m), 주기장 수 */
+ /* 단계별로 오는 비행기 (12/2 결정): 1단계 ATR 72·경비행기 / 2단계 A320neo·737-800 / 3단계 787·A350·777·747 / 4단계 A380 — 모델은 b/acmodel.js JT (실제 m, 게임엔 0.6배) */
  const LV=[null,{ac:'ATR 72',span:27.05,len:27.17,clr:4.5,n:3},{ac:'A320',span:35.8,len:37.57,clr:4.5,n:3},{ac:'B777',span:64.8,len:73.9,clr:7.5,n:2},{ac:'A380',span:79.75,len:72.7,clr:7.5,n:2}];
  const L1=LV[Math.max(1,Math.min(1,RWG))];/* 2단계 이상은 계류장 확장 때 */
  const x0=A.APRON.x0,x1=A.APRON.x1,z0=TW.z+TW.w/2,z1=A.APRON.z1,W=x1-x0,Dp=z1-z0,PPM=24,CW=Math.round(W*PPM),CH=Math.round(Dp*PPM);
@@ -3045,8 +3046,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    flLeg([[G.ce-10,G.tz],[cx+12,G.tz]].concat(flBz([cx+12,G.tz],[cx,G.tz],[cx,G.tz+10],10),[[cx,pz]]),{vmax:7,vend:0,tag:'tostand',gnd:1})]};
  const FLDEF=[{k:'atr',col:'#ff9ebd',body:'#ffffff',nm:'핑크 하트기'},{k:'atr',col:'#7fcca8',body:'#ffffff',nm:'민트 구름기'},{k:'ga',col:'#f6c64e',body:'#fffaf5',nm:'경비행기'}];
  const flMake=d=>{const g=d.k==='ga'?window.ACM.ga(d.col,d.body):window.ACM.ac(d.k,d.col,d.body);const bb=new THREE.Box3().setFromObject(g),L=bb.max.x-bb.min.x;
-  const sc=d.k==='ga'?11/L:27.17*.6/L;/* 경비행기: 7.5m → 11m (캐릭터 옆에서 너무 작아 보였음, v224) */const w=new THREE.Group();g.scale.setScalar(sc);w.add(g);
-  const y0=-bb.min.y*sc,nose=d.k==='ga'?2.1*sc:((window.ACM.ACT[d.k].L/2-.4)*sc);const props=(g.userData.props||[]).concat(g.userData.prop?[g.userData.prop]:[]);return {w,g,sc,y0,nose,props}};
+  const JTk=window.ACM.JT&&window.ACM.JT[d.k];const sc=d.k==='ga'?11/L:JTk?.6:27.17*.6/L;/* 제트기(v261): 모델이 실제 m 크기 → 계류장·활주로 설계와 같은 0.6배 *//* 경비행기: 7.5m → 11m (캐릭터 옆에서 너무 작아 보였음, v224) */const w=new THREE.Group();g.scale.setScalar(sc);w.add(g);
+  const y0=-bb.min.y*sc,nose=d.k==='ga'?2.1*sc:JTk?g.userData.nose*sc:((window.ACM.ACT[d.k].L/2-.4)*sc);const props=(g.userData.props||[]).concat(g.userData.prop?[g.userData.prop]:[]);return {w,g,sc,y0,nose,props}};
  const flSetup=()=>{if(FLT.pl.length||!M.AIR)return;if(!window.ACM){if(!flSetup.ld){flSetup.ld=1;const sc=document.createElement('script');sc.src='b/acmodel.js';document.head.appendChild(sc)}return}
   const G=flGeo();FLDEF.forEach((d,i)=>{const m=flMake(d);const p=Object.assign(m,{d,stand:i,legs:null,li:0,s:0,v:0,x:G.cxs[i],z:G.zStop-m.nose,h:Math.PI/2,yA:0,st:'park',wait:i===0?8:i===1?50:0});
    if(i===2){p.st='away';p.wait=6;p.w.visible=false}S.add(p.w);FLT.pl.push(p);p.liv=-1;flLivery(p,i);flPose(p)})};
