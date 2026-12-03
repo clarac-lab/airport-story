@@ -1989,6 +1989,12 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
  hbLoad('Me').then(buf=>{try{const H=HBQ(buf),P=H.P,N=H.N,U=H.U,I=H.I;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));
   const tx=new THREE.TextureLoader().load('b/Me.jpg');tx.encoding=THREE.sRGBEncoding;tx.flipY=false;tx.anisotropy=4;
+  /* 12/3 표정: 같은 모델에 얼굴 부분만 바꾼 텍스처를 바꿔 끼움 (b/Me_blink·Me_surprise·Me_sad.jpg — 정면 렌더를 챗GPT로 고치고 좌표 지도로 되돌려 붙임, 도구: tools/face_expr_build.py)
+     window.__face('surprise'|'sad'|'blink', 보일 시간ms) · 평소엔 3~6초마다 0.12초 눈 깜빡임(가끔 두 번) */
+  const FXT={base:tx},fxLd=n=>{const t=new THREE.TextureLoader().load('b/Me_'+n+'.jpg');t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=4;return t};['blink','surprise','sad'].forEach(n=>FXT[n]=fxLd(n));
+  let fxCur='base',fxTo=0,fxMt=null;const fxSet=n=>{if(fxMt)fxMt.map=FXT[n]||tx};
+  window.__face=(n,ms)=>{fxCur=FXT[n]?n:'base';fxSet(fxCur);clearTimeout(fxTo);if(fxCur!=='base')fxTo=setTimeout(()=>{fxCur='base';fxSet('base')},ms||1500)};
+  const fxBlink=()=>{setTimeout(()=>{if(fxCur==='base'&&!document.hidden){const two=Math.random()<.2;fxSet('blink');setTimeout(()=>{if(fxCur==='base')fxSet('base');if(two)setTimeout(()=>{if(fxCur==='base'){fxSet('blink');setTimeout(()=>{if(fxCur==='base')fxSet('base')},110)}},140)},120)}fxBlink()},3000+Math.random()*3000)};
   /* 주변 빛을 받게: 픽셀 단위 빛(해·하늘·그림자·불빛), 따로 채도 올리지 않음 (혼자 튀지 않게) */const mt=new THREE.MeshStandardMaterial({map:tx,roughness:.78,metalness:0,stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});mt.color.setRGB(.93,.93,.93);snowify(mt,.6,.55,.9);wetify(mt,.4);{/* 텍스처에 구운 명암 + 실시간 명암이 겹쳐 진해지지 않게: 직사광 대비를 조금 낮추고 하늘빛을 살짝 올림 (클레이 느낌) */const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=1.18;reflectedLight.directSpecular*=.5;
  {/* 얼굴 보조광: 카메라를 보는 면(얼굴·앞면)에 주변 하늘빛을 조금 더 → 노을·그늘에서도 얼굴이 또렷 (밤엔 주변빛이 약해 같이 약해짐) */float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+.45*fcv*fcv;}
@@ -2013,7 +2019,7 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
   float rim=pow(1.-max(dot(Nn,Vv),0.),2.6);reflectedLight.directDiffuse+=envC*dc*rim*(.3+.25*hair);
  }
  #endif
-`)}}mt.customProgramCacheKey=()=>'me6';
+`)}}mt.customProgramCacheKey=()=>'me6';fxMt=mt;fxBlink();
   const m=new THREE.Mesh(g,mt);const HT=5.4;/* 1.5배 (3.6→5.4m) */m.scale.setScalar(HT);g.computeBoundingBox();/* 발바닥 = 땅: 모델 원점이 아니라 실제 가장 낮은 점 기준 */m.position.y=-g.boundingBox.min.y*HT;window.__meFoot=[g.boundingBox.min.y,g.boundingBox.max.y];m.rotation.y=-Math.PI/2;m.castShadow=true;m.renderOrder=2;
   const sl=new THREE.Mesh(g,SIL);sl.renderOrder=1;m.add(sl);
   for(const c of [...me.children])me.remove(c);{const WK=new THREE.Group();WK.add(m);me.add(WK);window.__meWK=WK}/* 걷기 몸짓 받침 */ /* 얼굴에 머리카락 그림자 계단이 지글거려 깨져 보임 → 캐릭터는 그림자를 드리우기만 하고 자기 몸엔 안 받음 */m.userData.noShadow=1;m.castShadow=true;m.receiveShadow=false;window.__meModel=1}catch(e){console.error('me',e)}}).catch(e=>{window.__hbErr=(window.__hbErr||'')+'Me:'+e.message})}
@@ -3090,8 +3096,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    else if(E2.ph==='come'){const d=nfMove(o,dt,FS.wx,FS.wz,1.5);if(d<1.4){E2.ph='stay';E2.t=0;E2.T2=.6+Math.random()*.8}}
    else if(E2.ph==='stay'){o.h+=Math.sin(t*1.7)*dt*.6;if(E2.t>E2.T2){E2.ph='nib';E2.t=0;E2.k=0}}
    else if(E2.ph==='nib'){const cyc=.75;const k=Math.floor(E2.t/cyc),u=(E2.t%cyc)/cyc;const dd=u<.3?u/.3:u<.6?1-(u-.3)/.3:0;const tx=FS.wx-Math.cos(o.h)*(1.3-dd*.7);o.x+=(tx-o.x)*Math.min(1,dt*6);o.z+=((FS.wz-Math.sin(o.h)*(1.3-dd*.7))-o.z)*Math.min(1,dt*6);by-=dd*.08;if(u>.28&&u<.32&&!E2['n'+k]){E2['n'+k]=1;nfRipple(FS.wx,FS.wy,FS.wz,.3);SND.play('tap',.2)}
-    if(k>=E2.nib){E2.ph='bite';FS.st='bite';E2.t=0;SND.play('ready',.6);nfSplash(FS.wx,FS.wy,FS.wz,16,0);const bg=nfBang();bg.visible=true;nfLoad()}}
-   else if(E2.ph==='bite'){by=FS.wy-.32;NF.bang.position.set(FS.wx,FS.wy+2.2,FS.wz);if(Math.random()<dt*5)nfSplash(FS.wx,FS.wy,FS.wz,1,0);if(E2.t>4){/* 놓침: 잠깐 멀어졌다가 다시 옴(미끼 안 씀) */NF.bang.visible=false;FS.st='wait';E2.ph='leave';E2.t=0;E2.lx=FS.wx+Math.cos(o.h+Math.PI)*5;E2.lz=FS.wz+Math.sin(o.h+Math.PI)*5;if(!nfIn(E2.lx,E2.lz,1)){E2.lx=o.x;E2.lz=o.z}toast('🐟 놓쳤어요… 다시 다가오는 중')}}
+    if(k>=E2.nib){E2.ph='bite';FS.st='bite';E2.t=0;SND.play('ready',.6);try{window.__face&&window.__face('surprise',1600)}catch(e){}nfSplash(FS.wx,FS.wy,FS.wz,16,0);const bg=nfBang();bg.visible=true;nfLoad()}}
+   else if(E2.ph==='bite'){by=FS.wy-.32;NF.bang.position.set(FS.wx,FS.wy+2.2,FS.wz);if(Math.random()<dt*5)nfSplash(FS.wx,FS.wy,FS.wz,1,0);if(E2.t>4){/* 놓침: 잠깐 멀어졌다가 다시 옴(미끼 안 씀) */NF.bang.visible=false;FS.st='wait';E2.ph='leave';E2.t=0;E2.lx=FS.wx+Math.cos(o.h+Math.PI)*5;E2.lz=FS.wz+Math.sin(o.h+Math.PI)*5;if(!nfIn(E2.lx,E2.lz,1)){E2.lx=o.x;E2.lz=o.z}toast('🐟 놓쳤어요… 다시 다가오는 중');try{window.__face&&window.__face('sad',1800)}catch(e){}}}
    else if(E2.ph==='leave'){nfMove(o,dt,E2.lx,E2.lz,2);if(E2.t>2.5+Math.random()*1.5){E2.ph='come';E2.t=0;E2.nib=1+Math.floor(Math.random()*3);for(let i=0;i<4;i++)E2['n'+i]=0}}}
   else if(FS.st==='fight'){const o=E2.o;E2.segT+=dt;if(E2.grace>0)E2.grace-=dt;
    /* 저항: 정한 방향으로 헤엄(찌 둘레 4m 안) */const nx=o.x+E2.fd[0]*dt*1.1,nz=o.z+E2.fd[1]*dt*1.1;const want=Math.atan2(E2.fd[1],E2.fd[0]);o.h+=nfAng(o.h,want)*Math.min(1,dt*5);if(Math.hypot(nx-FS.wx,nz-FS.wz)<4.2&&nfIn(nx,nz,.8)){o.x=nx;o.z=nz}else if(E2.segT>.5){nfNewDir(E2)}
@@ -3104,13 +3110,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    /* 물결 자국: 물고기 뒤로 하얀 거품 줄 + 가끔 초승달 물결 */{const tx=o.x-Math.cos(o.h)*o.len*.55,tz=o.z-Math.sin(o.h)*o.len*.55;for(let i=0;i<2;i++)NRM.emit({x:tx+(Math.random()-.5)*.3,y:FS.wy+.03,z:tz+(Math.random()-.5)*.3,vx:-Math.cos(o.h)*.4+(Math.random()-.5)*.3,vy:0,vz:-Math.sin(o.h)*.4+(Math.random()-.5)*.3,dr:.7,t:0,L:1.3,s0:.16,s1:.05,r:1,g:1,b:1,a:.75});E2.cr=(E2.cr||0)+dt;if(E2.cr>.45){E2.cr=0;for(let i=-3;i<=3;i++){const a=o.h+Math.PI+i*.22;NRM.emit({x:o.x+Math.cos(a)*o.len*.5,y:FS.wy+.04,z:o.z+Math.sin(a)*o.len*.5,vx:Math.cos(a)*.9,vy:0,vz:Math.sin(a)*.9,dr:.6,t:0,L:1,s0:.12,s1:.03,r:1,g:1,b:1,a:.6})}}}
    /* 릴 감는 소리: 맞는 쪽으로 당기는 동안 딸깍딸깍 */if(ok){E2.rl=(E2.rl||0)+dt;if(E2.rl>.055){E2.rl=0;nfSnd.reel()}}
    bx=o.x+Math.cos(o.h)*o.len*.45;bz=o.z+Math.sin(o.h)*o.len*.45;by=FS.wy-.25;
-   if(E2.wrong>=3){/* 도망 */NF.wa.visible=false;nfSnd.splash();nfSplash(o.x,FS.wy,o.z,14,0);o.st='flee';o.m.material=NF.matN;FS.st='idle';const fo=o;let ft=0;const fl=setInterval(()=>{ft+=.05;fo.x+=Math.cos(fo.h)*.35;fo.z+=Math.sin(fo.h)*.35;fo.hide=ft>.5;if(ft>1.2){clearInterval(fl);if(NF.sh.includes(fo))nfKill(fo)}},50);FS.e=null;fsCancel('🐟 물고기가 도망갔어요');return}
+   if(E2.wrong>=3){/* 도망 */NF.wa.visible=false;nfSnd.splash();nfSplash(o.x,FS.wy,o.z,14,0);o.st='flee';o.m.material=NF.matN;FS.st='idle';const fo=o;let ft=0;const fl=setInterval(()=>{ft+=.05;fo.x+=Math.cos(fo.h)*.35;fo.z+=Math.sin(fo.h)*.35;fo.hide=ft>.5;if(ft>1.2){clearInterval(fl);if(NF.sh.includes(fo))nfKill(fo)}},50);FS.e=null;try{window.__face&&window.__face('sad',2200)}catch(e){}fsCancel('🐟 물고기가 도망갔어요');return}
    if(E2.acc>=E2.need){NF.wa.visible=false;nfReveal();return}}
   else if(FS.st==='reveal'){const r=nfRevealStep(t,dt);if(r){bx=r[0];by=r[1];bz=r[2]}else return}
   if(FS.bob)FS.bob.position.set(bx,by,bz);const pa=FS.line.geometry.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bx,by+.15,bz);pa.needsUpdate=true;
   {const f=window.__fsFocus||(window.__fsFocus={});if(FS.st!=='reveal'){f.on=1;const water=FS.st==='wait'||FS.st==='bite'||FS.st==='fight';/* 찌가 물에 닿으면 수면 클로즈업(위에서 내려다봄), 조준 땐 원래 시점 */f.x=water?(FS.wx*.75+P.x*.25):(P.x+FS.wx)/2;f.z=water?(FS.wz*.75+P.z*.25):(P.z+FS.wz)/2;f.zt=water?.34:.6;f.top=water?1.45:0;f.ly=FS.wy}}};
  /* 쁘띠플래닛식 공개 */
- const nfReveal=()=>{const E2=FS.e,o=E2.o;FS.st='reveal';const F=FISH.find(q=>q[0]===o.f)||[o.f,o.key,'',0,0];const isNew=!(typeof BD!=='undefined'&&BD.fk&&BD.fk[o.f]);const meta=(NF.H&&NF.H[o.key])||{cm:30};const cm=Math.max(5,Math.round(meta.cm*(.85+Math.random()*.3)));
+ const nfReveal=()=>{const E2=FS.e,o=E2.o;FS.st='reveal';try{window.__face&&window.__face('blink',1400)}catch(e){}/* 잡으면 눈 감고 흐뭇하게 */const F=FISH.find(q=>q[0]===o.f)||[o.f,o.key,'',0,0];const isNew=!(typeof BD!=='undefined'&&BD.fk&&BD.fk[o.f]);const meta=(NF.H&&NF.H[o.key])||{cm:30};const cm=Math.max(5,Math.round(meta.cm*(.85+Math.random()*.3)));
   const lenU=meta.cm/100*3.125,disp=Math.max(3.2,Math.min(6.6,lenU*1.8));/* 작은 물고기는 키워서, 큰 물고기는 크게 */const rar=F[4]|0;
   NFC.innerHTML=`<b>${o.f}${isNew?'<span class="nw">NEW</span>':''}</b><span class="st">${'★'.repeat(rar)}${'☆'.repeat(3-rar)}</span> · 약 ${cm}cm${isNew?'<small>📖 도감에 등록했어요</small>':''}`;
   FS.rv={t:0,ph:'rise',o,f:o.f,cm,rar,isNew,disp,dur:(isNew||rar>=2)?2.6:1.5,given:0};FCX.style.display='none';SND.play('tap',.6)};
