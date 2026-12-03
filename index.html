@@ -1991,18 +1991,20 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
   const tx=new THREE.TextureLoader().load('b/Me.jpg');tx.encoding=THREE.sRGBEncoding;tx.flipY=false;tx.anisotropy=4;
   /* 12/3 표정: 같은 모델에 얼굴 부분만 바꾼 텍스처를 바꿔 끼움 (b/Me_blink·Me_surprise·Me_sad.jpg — 정면 렌더를 챗GPT로 고치고 좌표 지도로 되돌려 붙임, 도구: tools/face_expr_build.py)
      window.__face('surprise'|'sad'|'blink', 보일 시간ms) · 평소엔 3~6초마다 0.12초 눈 깜빡임(가끔 두 번) */
-  const FXT={base:tx},fxLd=n=>{const t=new THREE.TextureLoader().load('b/Me_'+n+'.jpg');t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=4;return t};['blink','surprise','sad'].forEach(n=>FXT[n]=fxLd(n));
+  const FXT={base:tx},fxLd=n=>{const t=new THREE.TextureLoader().load('b/Me_'+n+'.jpg');t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=4;return t};['blink','surprise','sad','half'].forEach(n=>FXT[n]=fxLd(n));
   let fxCur='base',fxTo=0,fxMt=null,fxLB=0,fxNext=performance.now()+3000,fxH=null,fxHt=0;const fxLast={};const fxSet=n=>{if(fxMt){fxMt.map=FXT[n]||tx;if(fxMt.userData.uf)fxMt.userData.uf.value=(n!=='base'&&FXT[n])?1:0}};
   /* 12/3 표정 규칙 (자연스럽게):
      · 같은 표정은 4초 안에 다시 안 나옴 (force면 예외) · 표정이 떠 있는 동안엔 깜박이지 않음
      · 표정이 풀릴 땐 한 번 깜박(0.09초)하며 기본 얼굴로 → 바뀌는 게 덜 튐 · 슬픔은 깜박 뒤에 시작(천천히), 놀람은 바로
      · 평소 깜박임: 2.5~6.5초 무작위(사람 평균 1분 12번 ≈ 5초) · 0.12초 · 15%는 두 번
      · 낚시에 집중하는 동안(찌 보는 중)은 덜 깜박(간격 2.2배) · 방향을 크게 틀면 그때 한 번 깜박 */
-  const fxEnd=()=>{fxSet('blink');fxTo=setTimeout(()=>{fxCur='base';fxSet('base');fxLB=performance.now();fxNext=fxLB+2500+Math.random()*4000},90)};
+  const fxEnd=()=>{fxSet('blink');fxTo=setTimeout(()=>{fxSet('half');fxTo=setTimeout(()=>{fxCur='base';fxSet('base');fxLB=performance.now();fxNext=fxLB+2500+Math.random()*4000},60)},60)};
   window.__face=(n,ms,o)=>{const now=performance.now();clearTimeout(fxTo);if(!FXT[n]||n==='base'){fxCur='base';fxSet('base');return}
    if(!(o&&o.force)&&fxLast[n]&&now-fxLast[n]<4000&&fxCur!==n){if(fxCur!=='base')fxTo=setTimeout(fxEnd,300);return}fxLast[n]=now;
-   const go=()=>{fxCur=n;fxSet(n);fxTo=setTimeout(fxEnd,ms||1500)};if(n==='sad'&&fxCur==='base'){fxCur='trans';fxSet('blink');fxTo=setTimeout(go,90)}else go()};
-  const fxBlinkNow=two=>{if(fxCur!=='base'||document.hidden)return;fxLB=performance.now();fxSet('blink');setTimeout(()=>{if(fxCur==='base')fxSet('base');if(two)setTimeout(()=>{if(fxCur==='base'){fxSet('blink');setTimeout(()=>{if(fxCur==='base')fxSet('base')},100)}},150)},120)};
+   const go=()=>{fxCur=n;fxSet(n);fxTo=setTimeout(fxEnd,ms||1500)};if(n==='sad'&&fxCur==='base'){fxCur='trans';fxSet('half');fxTo=setTimeout(()=>{fxSet('blink');fxTo=setTimeout(go,60)},40)}else go()};
+  let fxSeqId=0;const fxSeq=(st,done)=>{const id=++fxSeqId;let k=0;const nx=()=>{if(id!==fxSeqId||fxCur!=='base')return;if(k>=st.length){done&&done();return}const q=st[k++];fxSet(q[0]);setTimeout(nx,q[1])};nx()};
+  /* 12/3 깜박임 4단계: 반감음 → 감음 → 반감음 → 뜸. 사람처럼 감기는 빠르고(0.03초) 뜨기는 느리게(0.06초) */
+  const fxBlinkNow=two=>{if(fxCur!=='base'||document.hidden)return;fxLB=performance.now();fxSeq([['half',30],['blink',70],['half',60]],()=>{fxSet('base');if(two)setTimeout(()=>{if(fxCur==='base')fxSeq([['half',25],['blink',60],['half',50]],()=>fxSet('base'))},140)})};
   const fxBlink=()=>setInterval(()=>{const now=performance.now(),h=me.rotation.y;if(fxH!==null)fxHt+=Math.abs(Math.atan2(Math.sin(h-fxH),Math.cos(h-fxH)));fxH=h;fxHt*=.8;
    if(fxHt>1.4&&now-fxLB>900&&fxCur==='base'){fxHt=0;fxBlinkNow(false);fxNext=now+2500+Math.random()*4000;return}
    if(now>=fxNext){if(fxCur==='base')fxBlinkNow(Math.random()<.15);const foc=window.__fsFocus&&window.__fsFocus.on;fxNext=now+(2500+Math.random()*4000)*(foc?2.2:1)}},100);
