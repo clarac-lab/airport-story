@@ -8,7 +8,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .ui{position:fixed;z-index:5}
-#mini{left:10px;top:10px;width:96px;height:127px;border:3px solid #fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.25);background:#2f6fa8;image-rendering:auto}
+#mini{left:10px;top:10px;width:112px;height:112px;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25);background:#2f6fa8;image-rendering:auto}
 #big{position:fixed;inset:0;z-index:8;background:rgba(20,40,60,.55);display:none;align-items:center;justify-content:center}
 #bigc{max-width:94vw;max-height:90vh;border:4px solid #fff;border-radius:14px;background:#2f6fa8}
 #info{left:10px;top:150px;background:linear-gradient(135deg,rgba(241,234,255,.88),rgba(225,241,255,.88));border:1.5px solid #fff;border-radius:16px;padding:5px 10px;font:11px var(--uf),system-ui;color:#5a4a8c}
@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
  window.LOADSCR={set(v){target=Math.max(target,Math.min(.99,v))},done(cb){if(done)return;done=true;target=1;this._cb=cb}};
 })();
 </script>
-<canvas id="mini" class="ui" width="201" height="266"></canvas>
+<canvas id="mini" class="ui" width="240" height="240"></canvas>
 <div id="big"><canvas id="bigc" width="804" height="1064"></canvas></div>
 <div id="info" class="ui">새 맵 · 지형만 <span id="bv"></span><br><span id="pos"></span></div>
 <div id="btns" class="ui">
@@ -1995,10 +1995,19 @@ const MAPC=(()=>{const c=document.createElement('canvas');c.width=NX;c.height=NZ
  (M.BRIDGES||[]).forEach(B=>R2(B.x0,B.x1,B.z0,B.z1,"#b98353"));window.__MAPC=c;return c})();
 const mini=$('mini'),mg=mini.getContext('2d'),big=$('big'),bigc=$('bigc'),bg=bigc.getContext('2d');
 const toMap=(x,z)=>[NX-1-(x-X0)/D,NZ-1-(z-Z0)/D];
-function drawMini(){mg.drawImage(MAPC,0,0);const [u,v]=toMap(P.x,P.z);mg.fillStyle='#ff3d6e';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.arc(u,v,6,0,6.283);mg.fill();mg.stroke()}
+/* 12/3 원형 미니맵: 내 위치를 가운데에 두고 확대(반지름 약 60m), 위 = 북쪽(N), 퀘스트 목표는 주황 ! (밖이면 가장자리에 화살표). 누르면 전체 지도 */
+function drawMini(){const W2=240,C2=120,Z=4;mg.save();mg.clearRect(0,0,W2,W2);mg.beginPath();mg.arc(C2,C2,C2,0,6.283);mg.clip();mg.fillStyle='#3f8ac4';mg.fillRect(0,0,W2,W2);
+ const [u,v]=toMap(P.x,P.z);mg.imageSmoothingEnabled=false;mg.drawImage(MAPC,C2-u*Z,C2-v*Z,NX*Z,NZ*Z);
+ for(const b of (M.BLD||[])){const [bu,bv]=toMap(b[1],b[2]);const x=C2+(bu-u)*Z,y=C2+(bv-v)*Z;if(Math.hypot(x-C2,y-C2)>C2)continue;mg.fillStyle='rgba(255,246,214,.95)';mg.strokeStyle='#8a6fb8';mg.lineWidth=2;const w=b[3]/D*Z,h=b[4]/D*Z;mg.fillRect(x-w/2,y-h/2,w,h);mg.strokeRect(x-w/2,y-h/2,w,h)}
+ const QT=window.__QT;if(QT){const [qu,qv]=toMap(QT[0],QT[1]);let x=C2+(qu-u)*Z,y=C2+(qv-v)*Z;const dd=Math.hypot(x-C2,y-C2),out=dd>C2-22;if(out){x=C2+(x-C2)/dd*(C2-22);y=C2+(y-C2)/dd*(C2-22)}
+  mg.save();mg.translate(x,y);if(out){mg.rotate(Math.atan2(y-C2,x-C2));mg.fillStyle='#ff9a3c';mg.beginPath();mg.moveTo(22,0);mg.lineTo(10,-9);mg.lineTo(10,9);mg.closePath();mg.fill();mg.rotate(-Math.atan2(y-C2,x-C2))}
+  mg.fillStyle='#ff9a3c';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.arc(0,0,11,0,6.283);mg.fill();mg.stroke();mg.fillStyle='#fff';mg.font='bold 16px sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText('!',0,1);mg.restore()}
+ let ry=0;try{ry=me.rotation.y}catch(e){}mg.save();mg.translate(C2,C2);mg.rotate(Math.atan2(-Math.cos(ry),-Math.sin(ry)));mg.fillStyle='#ff3d6e';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.moveTo(13,0);mg.lineTo(-8,-9);mg.lineTo(-4,0);mg.lineTo(-8,9);mg.closePath();mg.stroke();mg.fill();mg.restore();
+ mg.restore();mg.fillStyle='rgba(74,59,128,.85)';mg.beginPath();mg.arc(C2,20,15,0,6.283);mg.fill();mg.fillStyle='#fff';mg.font='bold 17px sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText('N',C2,21)}
 function drawBig(){const S2=4;bg.imageSmoothingEnabled=false;bg.drawImage(MAPC,0,0,NX*S2,NZ*S2);bg.font='bold 22px sans-serif';bg.textAlign='center';
  M.BLD.forEach(([n,x,z])=>{const [u,v]=toMap(x,z);bg.fillStyle='rgba(255,255,255,.9)';const w=bg.measureText(n).width+12;bg.fillRect(u*S2-w/2,v*S2-30,w,26);bg.fillStyle='#334';bg.fillText(n,u*S2,v*S2-10);bg.fillStyle='#ffd25a';bg.fillRect(u*S2-4,v*S2-4,8,8)});
  const [u,v]=toMap(P.x,P.z);bg.fillStyle='#ff3d6e';bg.strokeStyle='#fff';bg.lineWidth=4;bg.beginPath();bg.arc(u*S2,v*S2,12,0,6.283);bg.fill();bg.stroke();
+ if(window.__QT){const [qu,qv]=toMap(window.__QT[0],window.__QT[1]);bg.fillStyle='#ff9a3c';bg.strokeStyle='#fff';bg.lineWidth=4;bg.beginPath();bg.arc(qu*S2,qv*S2,16,0,6.283);bg.fill();bg.stroke();bg.fillStyle='#fff';bg.textAlign='center';bg.fillText('!',qu*S2,qv*S2+8)}
  bg.fillStyle='rgba(255,255,255,.92)';bg.fillRect(8,NZ*S2-44,250,36);bg.fillStyle='#334';bg.textAlign='left';bg.fillText('아래 = 활주로(앞)',18,NZ*S2-18)}
 mini.addEventListener('pointerdown',e=>{e.preventDefault();drawBig();big.style.display='flex'});
 big.addEventListener('pointerdown',e=>{e.preventDefault();big.style.display='none'});
@@ -2164,7 +2173,7 @@ function tick(now){FOGU.fN.value=S.fog?FOG.near:1e5;FOGU.fF.value=S.fog?FOG.far:
   const CX=WALK.cx+(fk>.001?(FC.x-WALK.cx)*fk:0),CZ=WALK.cz+(fk>.001?(FC.z-WALK.cz)*fk:0),CY=WALK.cy;{/* 낚시 수면 클로즈업(욘더식): 위에서 내려다보게 */const ffT=window.__fsFocus,tp=(ffT&&ffT.on&&ffT.top&&fk>.001)?fk:0;const hr2=hr+(((ffT&&ffT.top)||hr)-hr)*tp,zo=.95-.5*tp,ly=tp?CY+lk+((ffT.ly!=null?ffT.ly:CY)-(CY+lk))*tp:CY+lk;cam.position.set(CX,CY+d*hr2,CZ-d*zo);cam.lookAt(CX,ly,CZ+6*(1-.4*(1-t))*(1-tp))}}if(window.__camPost)window.__camPost(cam);
  $('pos').textContent='x '+P.x.toFixed(0)+'  z '+P.z.toFixed(0)+'  단 '+Math.round(floor/TS);
  /* 물 시간: 눈 오면 점점 느려지다 멈춤(얼어붙음) */{const dt=Math.min(.1,now/1000-(window.__wl||now/1000));window.__wl=now/1000;WTIME.value+=dt*Math.max(.02,1-SNOWU.value*1.4)}if(TEXW.offset){const t=WTIME.value;TEXW.offset.y=-t*.35%1;TEXF.offset.y=t*1.1%1;/* 고인 물: 제자리에서 살랑 */TEXS.offset.set(Math.sin(t*.4)*.03,Math.cos(t*.33)*.03)}
- if(((now/250)|0)!==(tick.m||0)){tick.m=(now/250)|0;drawMini()}
+ if(((now/100)|0)!==(tick.m||0)){tick.m=(now/100)|0;drawMini()}
  if(window.__sky)__sky.position.set(cam.position.x,0,cam.position.z);
  try{CRAFT.step(now)}catch(e){if(!window.__ce){window.__ce=1;console.error('craft',e)}}{/* 동굴 안이면 동굴 장면을 그림 */const SC=window.__cvScene||S;if(POST&&!top)POST.render(SC,cam,now/1000);else R.render(SC,cam);if(window.__snapReq){const f=window.__snapReq;window.__snapReq=null;try{f(R.domElement.toDataURL('image/jpeg',.72))}catch(e){}}/* 일지 사진: 그린 직후 같은 프레임에서 저장 */}requestAnimationFrame(tick)}
 
@@ -3551,7 +3560,47 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   ['미니게임','mgils','🛬','안개를 뚫고','ILS 착륙 점검 통과',()=>!!BD.mg.ils],
   ['미니게임','mgmlat','📡','신호 사냥꾼','MLAT 신호 포착 통과',()=>!!BD.mg.mlat],
   ['미니게임','mgpapi','🔴','딱 맞는 각도','PAPI 접근각 점검 통과',()=>!!BD.mg.papi]];
- setTimeout(()=>{window.__MENUFN={bdOpen,albOpen,svSave,npcs:()=>NPC,bag:()=>BAG,BD,ALB,LIV}},0);/* 티켓 메뉴(v236)가 쓰는 안쪽 기능 */
+
+ /* ==== 📍 오늘의 할 일 (퀘스트) 12/3 ====
+    · 메뉴 '할 일'에서 목록 → 하나 고르면 추적: 화면 위 띠 + 목표 쪽으로 앞장서는 빛 + 미니맵·큰 지도에 주황 !
+    · 진행은 배지 카운터(BD.st)로 셈: 그날 처음 본 값에서 얼마나 늘었는지. 날이 바뀌면 다시 0부터
+    · 다 하면 '할 일 완료' + 추적 끝 */
+ const QK='qst1';let QS={};try{QS=JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){}
+ const qSave=()=>{try{localStorage.setItem(QK,JSON.stringify(QS))}catch(e){}};
+ const qBld=nm=>{const b=(M.BLD||[]).find(q=>q[0]===nm);return b?[b[1],b[2]-b[4]/2-4]:null};
+ const qNear=(arr,f)=>{let b=null,bd=1e9;for(const o of arr){const p=f(o);if(!p)continue;const d=Math.hypot(p[0]-P.x,p[1]-P.z);if(d<bd){bd=d;b=p}}return b};
+ const QD=[
+  {id:'slot',ic:'📋',t:'관제탑에서 오늘 슬롯표 받기',done:()=>{try{const C=window.CAREER,s=C.get().slot;return !!(s&&s.day===(window.__GDAY?window.__GDAY():0))}catch(e){return false}},tg:()=>qBld('관제탑')},
+  {id:'talk',ic:'💬',t:'주민 3명에게 말 걸기',k:'talk',n:3,tg:()=>qNear(NPC,n=>n.inside?null:[n.x,n.z])},
+  {id:'gather',ic:'🧺',t:'열매·버섯 5번 따기',k:'gather',n:5,tg:()=>qNear(GATH,g=>g.ready?[g.x,g.z]:null)},
+  {id:'fish',ic:'🎣',t:'물고기 1마리 낚기',k:'fish',n:1,tg:()=>qNear(PROPS,p=>p.type==='trap'?[p.x,p.z]:null)},
+  {id:'land',ic:'🛬',t:'활주로에서 착륙 구경하기',k:'land',n:1,tg:()=>{const R=M.AIR&&M.AIR.RW;return R?[(R.x0+R.x1)/2,R.z+R.w/2+14]:null}},
+  {id:'photo',ic:'📸',t:'비행기 사진 찍기',k:'photo',n:1,tg:()=>{const R=M.AIR&&M.AIR.RW;return R?[(R.x0+R.x1)/2+30,R.z+R.w/2+14]:null}},
+  {id:'cook',ic:'🍳',t:'요리·제작 1번 하기',k:'cook',n:1,tg:()=>qBld('식당')},
+  {id:'fod',ic:'🧹',t:'활주로 FOD 3개 줍기',k:'fod',n:3,show:()=>FODS.some(f=>!f.got)||((QS.base||{}).fod!=null&&bdN('fod')>(QS.base||{}).fod),tg:()=>qNear(FODS,f=>f.got?null:[f.x,f.z])},
+  {id:'lost',ic:'🎒',t:'분실물 주인 찾아 주기',k:'lost',n:1,show:()=>LF.ground.length+LF.held.length>0,tg:()=>{if(LF.held.length){const h=LF.held[0];const n=NPC.find(q=>q.k===h.o);if(n&&!n.inside)return [n.x,n.z]}return qNear(LF.ground,q=>[q.x,q.z])}},
+  {id:'cave',ic:'💎',t:'푸른 동굴에 가 보기',k:'cave',n:1,tg:()=>(typeof CG!=='undefined'&&CG.fx!=null)?[CG.fx,CG.fz]:null}];
+ const qDay=()=>window.__GDAY?window.__GDAY():0;
+ const qBase=()=>{if(QS.day!==qDay()){QS.day=qDay();QS.base={};QS.fin={};qSave()}for(const q of QD)if(q.k&&QS.base[q.k]==null){QS.base[q.k]=bdN(q.k);qSave()}};
+ const qProg=q=>{if(!q.k)return q.done()?[1,1]:[0,1];return [Math.min(q.n,bdN(q.k)-((QS.base||{})[q.k]||0)),q.n]};
+ const qList=()=>{qBase();return QD.filter(q=>!q.show||q.show()||(QS.track===q.id))};
+ {const st=document.createElement('style');st.textContent=`#qb{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:30;background:rgba(58,44,96,.78);color:#fff;font:600 13px system-ui;padding:6px 14px 6px 10px;border-radius:16px;display:none;pointer-events:auto;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);white-space:nowrap}#qb b{color:#ffc56b;margin-left:6px}#qp{position:fixed;inset:0;z-index:520;background:rgba(40,30,70,.35);display:none;align-items:center;justify-content:center}#qp .w{background:#f4eeff;border:4px solid #fff;border-radius:22px;width:min(420px,92vw);max-height:80vh;overflow:auto;padding:12px;font:13px system-ui;color:#4a3b80;box-shadow:0 8px 30px rgba(40,20,80,.35)}#qp h4{margin:2px 4px 8px;font-size:16px}#qp .r{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:8px 10px;margin:6px 0;cursor:pointer;border:2px solid transparent}#qp .r.on{border-color:#ff9a3c;background:#fff6ec}#qp .r.ok{opacity:.55}#qp .r .i{font-size:20px}#qp .r .t{flex:1}#qp .r .p{font-weight:700;color:#8a6fb8}#qp .x{float:right;border:0;background:#d9cfee;border-radius:10px;padding:4px 10px;color:#4a3b80}`;document.head.appendChild(st)}
+ const QB=document.createElement('div');QB.id='qb';document.body.appendChild(QB);const QP=document.createElement('div');QP.id='qp';document.body.appendChild(QP);
+ const qOpen=()=>{const L=qList();QP.innerHTML=`<div class="w"><button class="x">닫기</button><h4>📍 오늘의 할 일</h4>${L.map(q=>{const [a,n]=qProg(q),ok=a>=n;return `<div class="r ${QS.track===q.id?'on':''} ${ok?'ok':''}" data-q="${q.id}"><span class="i">${q.ic}</span><span class="t">${q.t}</span><span class="p">${ok?'✓':a+'/'+n}</span></div>`}).join('')}<div style="margin:6px 4px 2px;color:#8a7bb0;font-size:12px">누르면 그 할 일을 따라가요 (빛이 앞장서요). 한 번 더 누르면 그만 따라가요</div></div>`;QP.style.display='flex';
+  QP.querySelector('.x').onclick=()=>QP.style.display='none';QP.onclick=e=>{if(e.target===QP)QP.style.display='none'};QP.querySelectorAll('.r').forEach(r=>r.onclick=()=>{const id=r.dataset.q;QS.track=QS.track===id?null:id;qSave();QP.style.display='none';if(QS.track){const q=QD.find(z=>z.id===id);toast('📍 '+q.t+' — 빛을 따라가 봐요');SND.play('open',.4)}})};
+ window.__qOpen=qOpen;QB.onclick=qOpen;
+ /* 앞장서는 빛 */
+ const QL=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,240,1)');gr.addColorStop(.25,'rgba(255,226,140,.95)');gr.addColorStop(.6,'rgba(255,180,80,.35)');gr.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(1.6,1.6,1);sp.renderOrder=990;sp.visible=false;S.add(sp);return sp})();
+ const qv=new THREE.Vector3();let qFinT=0;
+ const qStep=t=>{qBase();const q=QS.track&&QD.find(z=>z.id===QS.track);window.__QT=null;
+  if(!q){QB.style.display='none';QL.visible=false;return}const [a,n]=qProg(q);QB.style.display='block';QB.innerHTML=`${q.ic} ${q.t}<b>${a>=n?'완료!':a+'/'+n}</b>`;
+  if(a>=n){QL.visible=false;if(!QS.fin[q.id]){QS.fin[q.id]=1;qSave();toast('✅ 할 일 완료: '+q.t);try{SND.play('get',.6)}catch(e){};qFinT=t}if(t-qFinT>3){QS.track=null;qSave()}return}
+  let tg=null;try{tg=q.tg()}catch(e){}if(!tg||window.__cvIn){QL.visible=false;return}window.__QT=tg;
+  const dx=tg[0]-P.x,dz=tg[1]-P.z,d=Math.hypot(dx,dz);let x,z,y;if(d>8){const k=Math.min(5,d-3)/d;x=P.x+dx*k;z=P.z+dz*k;y=P.y+3.4+Math.sin(t*3)*.25}else{x=tg[0];z=tg[1];y=groundLv(x,z)*TS+2.6+Math.sin(t*3)*.3}
+  qv.set(x,y,z);if(!QL.visible){QL.position.copy(qv);QL.visible=true}else QL.position.lerp(qv,.08);const s=1.4+Math.sin(t*6)*.15;QL.scale.set(s,s,1)};
+ (function ql(){try{qStep(performance.now()/1000)}catch(e){window.__qErr=e.message}requestAnimationFrame(ql)})();
+ setTimeout(()=>{window.__MENUFN={bdOpen,albOpen,svSave,npcs:()=>NPC,bag:()=>BAG,BD,ALB,LIV,qOpen}},0);/* 티켓 메뉴(v236)가 쓰는 안쪽 기능 */
  const bdCheck=()=>{for(const b of BADGE){if(BD.got.includes(b[1]))continue;let ok=false;try{ok=b[5]()}catch(e){}if(ok){BD.got.push(b[1]);toast(`🏅 배지: ${b[2]} ${b[3]}`);SND.play('ready',.5);XP(5,'배지')}}bdHud()};
  const bdOpen=()=>{if(document.getElementById('bdO'))return;const o=document.createElement('div');o.id='bdO';const grp=[...new Set(BADGE.map(b=>b[0]))];
   o.innerHTML=`<style>#bdO{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(32,24,60,.5);font-family:Jua,sans-serif}#bdO .c{width:min(680px,95vw);max-height:calc(100dvh - 16px);overflow:auto;background:#fffaf0;border:4px solid #f1dcff;border-radius:22px;padding:12px 14px;color:#3e3358}#bdO h3{margin:0 0 6px;text-align:center}#bdO h4{margin:8px 0 4px;color:#7a6ab8;font-size:13px}#bdO .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}#bdO .it{background:#fff;border-radius:12px;padding:5px 7px;font-size:12px;display:flex;gap:6px;align-items:center;box-shadow:0 2px 5px rgba(80,60,140,.1)}#bdO .it i{font-style:normal;font-size:22px}#bdO .it small{display:block;font:10.5px 'Gowun Dodum',sans-serif;color:#8a7aa3}#bdO .it.off{opacity:.5}#bdO .it.off i{filter:grayscale(1)}#bdO button{display:block;margin:10px auto 0;border:0;border-radius:12px;padding:8px 18px;font:15px Jua,sans-serif;background:#b48ee8;color:#fff}</style>
@@ -4105,8 +4154,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('normal',new THREE.BufferAttribute(N2,3));g.setAttribute('color',new THREE.BufferAttribute(C2,3));g.setAttribute('gem',new THREE.BufferAttribute(G2,1));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,B0+H.i,H.ni),1));CV.bm=g;
    const M=new THREE.MeshLambertMaterial({vertexColors:true,emissive:CLIN('#1a2a66')});M.onBeforeCompile=sh=>{sh.vertexShader='attribute float gem;varying float vGem;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGem=gem;');sh.fragmentShader='varying float vGem;\n'+sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive + vColor * vGem * .75;')};M.customProgramCacheKey=()=>'cvbm';CV.bmM=M}).catch(e=>{window.__cvErr='bm '+e}).finally(()=>{CV.busy=0;cvEnter()});return}
   cvFade(()=>{if(!CV.built){cvBuild();try{R.compile(CV.S,cam)}catch(e){}}cvRefresh();CV.block=cvBlocks();CV.back={x:P.x,z:P.z,y:P.y};window.__cvBack=CV.back;CV.on=true;window.__cvIn=1;window.__cvGo=cvGo;window.__cvScene=CV.S;cvSwap(true);try{CV.ex0=POST.comp.uniforms.ex.value}catch(e){}
-   P.x=CVO.x;P.z=CVO.z-46;P.y=0;P.vy=0;me.rotation.y=0;toast('💎 푸른 동굴에 들어왔어요. 반짝이는 빛을 따라가 봐요')})};
- window.__cvEnter=()=>cvEnter();/* 확인용 */
+   try{window.__cvEnterHook&&window.__cvEnterHook()}catch(e){}P.x=CVO.x;P.z=CVO.z-46;P.y=0;P.vy=0;me.rotation.y=0;toast('💎 푸른 동굴에 들어왔어요. 반짝이는 빛을 따라가 봐요')})};
+ window.__cvEnter=()=>cvEnter();window.__cvEnterHook=()=>{try{bdAdd('cave')}catch(e){}};/* 확인용 */
  const cvExit=()=>{cvFade(()=>{if(FS.st!=='idle')try{fsClear()}catch(e){}CV.on=false;window.__cvIn=0;window.__cvGo=null;window.__cvScene=null;cvSwap(false);try{if(CV.ex0!=null)POST.comp.uniforms.ex.value=CV.ex0}catch(e){}
    const b=CV.back||{x:20,z:12,y:0};P.x=b.x;P.z=b.z;P.y=b.y;P.vy=0;udWind(0);toast('바깥으로 나왔어요')})};
  const cvStep=(t,dt)=>{if(!CV.on)return;CV.U.uT.value=t;if(CV.capMs)for(const m of CV.capMs)m.emissiveIntensity=1.6+.4*Math.sin(t*1.1);if(CV.oreU)CV.oreU.value=.9+.35*Math.sin(t*2.2);if(CV.crU)CV.crU.value=.62+.2*Math.sin(t*1.6);if(CV.U.uH)CV.U.uH.value=(R.domElement.height||600)/(2*Math.tan(cam.fov*Math.PI/360));
@@ -5128,7 +5177,7 @@ window.CRAFT=CRAFT;{/* 글씨체 바꿔 보기: 왼쪽 위 좌표 상자를 누�
  const toast2=t=>{try{const e=$('ctoast');if(e){e.textContent=t;e.style.display='block';clearTimeout(window.__mt);window.__mt=setTimeout(()=>e.style.display='none',1800);return}}catch(_){}};
  const closeAll=()=>{row.classList.remove('on');tk.classList.remove('on');document.body.classList.remove('mopen')};
  const pplOpen=()=>{setp.style.display='none';const L=(F().npcs?F().npcs():[]).filter(n=>(n.hearts||0)>0||n.td>=0||n.gd>=0)/* 말 걸었거나 선물한 주민만 (아직 안 나온 주민 스포일러 방지) */.slice().sort((a,b)=>(b.hearts||0)-(a.hearts||0));const Lb=ppl.querySelector('.fw-l'),Rb=ppl.querySelector('.fw-r');const hv=n=>`${'♥'.repeat(Math.min(10,n.hearts||0))}<span style="color:#d9cfee">${'♥'.repeat(Math.max(0,10-Math.min(10,n.hearts||0)))}</span>`;const show=i=>{const n=L[i];Lb.querySelectorAll('.nm').forEach((e,j)=>e.classList.toggle('sel',j===i));Rb.innerHTML=`<h5>${n.nm}</h5><div class="sub">사는 곳: ${n.home||'-'} · 일하는 곳: ${n.work||'-'}</div><div class="h" style="font-size:calc(var(--W)*.03)">${hv(n)}</div>`};if(!L.length){Lb.innerHTML='<img src="b/ui/menu/people.webp" style="width:70%">';Rb.innerHTML='<h5>아직 이야기 나눈 주민이 없어요</h5><div class="sub">주민에게 말을 걸어 보세요!</div>'}else{Lb.innerHTML=L.map((n,i)=>`<button class="nm" data-i="${i}">${n.nm}</button>`).join('');Lb.querySelectorAll('.nm').forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0)}ppl.style.display='block'};
- const IT=[['bag','가방',()=>$('bBag')&&$('bBag').click()],
+ const IT=[['quest','할 일',()=>F().qOpen&&F().qOpen()],['bag','가방',()=>$('bBag')&&$('bBag').click()],
   ['slot','슬롯표',()=>{const C=window.CAREER;if(!C)return;if(C.slotReady())toast2('📋 오늘 슬롯표가 관제탑에 와 있어요! 관제탑 앞에서 받아 가요');else{const s=C.get().slot,d=window.__GDAY?window.__GDAY():0;toast2(s&&s.day===d?'📋 오늘 슬롯표는 이미 받았어요':'📋 슬롯표는 아침 7시부터 저녁 8시 사이에 와요')}}],
   ['people','주민',pplOpen],['badge','배지',()=>F().bdOpen&&F().bdOpen()],['book','앨범·도감',()=>F().albOpen&&F().albOpen()],
   ['map','지도 (위에서 보기)',()=>$('bTop')&&$('bTop').click()],['tower','이벤트',()=>$('bEv')&&$('bEv').click()],
