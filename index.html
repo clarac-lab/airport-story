@@ -1910,7 +1910,11 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const nG=0;
   /* 3) 버섯 고리: 숲 안쪽 트인 자리 하나 (나무 셋 이상이 12m 안에 있는 곳) */let ring=null;for(let t=0;t<4000&&!ring;t++){const x=X0+20+rr()*(NX*D-40),z=Z0+40+rr()*(NZ*D-60);if(MIz(x,z)<60)continue;if(TRq.filter(q=>Math.hypot(q[0]-x,q[1]-z)<12).length<3)continue;let good=true;for(let i=0;i<10;i++){const a=i/10*6.283;if(!ok(x+Math.cos(a)*2.4,z+Math.sin(a)*2.4)){good=false;break}}
    if(good){ring=[x,z];for(let i=0;i<10;i++){const a=i/10*6.283+(rr()-.5)*.15;one(i%3===0?'04_lavender':'03_cream_button',x+Math.cos(a)*2.4,z+Math.sin(a)*2.4,1.3+rr()*.4)}}}
-  for(const k in MI)emit(MG[k],mm,MI[k],{far:120,shadow:false});flushAO();window.__mush={trees:nT,gold:nG,ring,total:pts.length}};go()}catch(e){console.error('mush',e)}};document.head.appendChild(sc5);
+  /* 12/3 버섯 채집: 들판 버섯 5종을 하나씩 딸 수 있게 (모델 = 가방 그림과 같은 종류). 다시 나기: 게임 1~4일(설계 '매일 30% 재생' 평균) */
+  const MNM={'01_rose_spotted':'빨간 점박이버섯','02_chestnut':'밤색버섯','03_cream_button':'크림버섯','04_lavender':'라벤더버섯','05_golden_chanterelle':'금빛 꾀꼬리버섯'};
+  const mushGo=()=>{const GATH=window.__GATH;if(!GATH||window.__berry===undefined){setTimeout(mushGo,500);return}/* 열매 덤불 다음 순서로 (저장 순서 고정) */for(const k in MI){const L2=MI[k];const im=new THREE.InstancedMesh(MG[k],mm,L2.length);im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;
+   L2.forEach((a,i)=>{im.setMatrixAt(i,a[3]);const y=a[3].elements[13];GATH.push({x:a[0],z:a[1],y:y+.5,gy:y,item:MNM[k]||'버섯',gk:'mush',im,i0:i,mats:[a[3].clone()],ready:1,until:0,n:1,rad:1.25,regrow:(1+Math.random()*3)*24*60e3})});im.instanceMatrix.needsUpdate=true;S.add(im)}};mushGo();
+  flushAO();window.__mush={trees:nT,gold:nG,ring,total:pts.length}};go()}catch(e){console.error('mush',e)}};document.head.appendChild(sc5);
 }
 /* ---- 건물 자리 이름표 (버튼으로 켜고 끔) ---- */
 const LAB=new THREE.Group();LAB.visible=false;S.add(LAB);
@@ -2164,7 +2168,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   '05_research_station_open':{nm:'연구대',ic:'🔬',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.2,.1]}};
  const ICON={'사과':'🍎','딸기':'🍓','블루베리':'🫐','오렌지':'🍊','우유':'🥛','달걀':'🥚','밀':'🌾','밀가루':'🥣','버터':'🧈','치즈':'🧀','요구르트':'🍶','꿀':'🍯','커피 체리':'🍒','로스팅 원두':'🫘','생선':'🐟','허브':'🌿','토마토':'🍅','감자':'🥔','버섯':'🍄','라즈베리':'🍓',
   '식빵':'🍞','애플파이':'🥧','블루베리 머핀':'🧁','딸기 케이크':'🍰','치즈 오믈렛':'🍳','꿀 팬케이크':'🥞','버섯수프':'🍲','허브 생선구이':'🍢','토마토 파스타':'🍝','매시드포테이토':'🥔','아메리카노':'☕','카페라떼':'☕','허니라떼':'☕','사과주스':'🧃','오렌지주스':'🧃','딸기라떼':'🥤',
-  '기내식 도시락':'🍱','디저트 박스':'🎁','딸기잼':'🫙','사과잼':'🫙','건조 사과':'🍏','건조 허브':'🌿','훈제 생선':'🐠','철광석':'🪨','구리 광석':'🟠','은 광석':'⚪','금 광석':'🟡','은 주괴':'🥈','금 주괴':'🥇','철 주괴':'🔩','쇠못':'📌','공구':'🔧','돌':'🪨','돌 블록':'🧱','통나무':'🪵','목재 판자':'🪵','바구니':'🧺','숯':'⚫','연구 노트':'📒','빨간 점박이버섯':'🍄','지렁이':'🪱','작은 민물새우':'🦐','쌀':'🍚','콩':'🫘'};
+  '기내식 도시락':'🍱','디저트 박스':'🎁','딸기잼':'🫙','사과잼':'🫙','건조 사과':'🍏','건조 허브':'🌿','훈제 생선':'🐠','철광석':'🪨','구리 광석':'🟠','은 광석':'⚪','금 광석':'🟡','은 주괴':'🥈','금 주괴':'🥇','철 주괴':'🔩','쇠못':'📌','공구':'🔧','돌':'🪨','돌 블록':'🧱','통나무':'🪵','목재 판자':'🪵','바구니':'🧺','숯':'⚫','연구 노트':'📒','빨간 점박이버섯':'🍄','밤색버섯':'🍄','크림버섯':'🍄','라벤더버섯':'🍄','금빛 꾀꼬리버섯':'🍄','지렁이':'🪱','작은 민물새우':'🦐','쌀':'🍚','콩':'🫘'};
  /* 시험용 가방 (아직 채집·수확이 없어서 재료를 조금 넣어 둠) */
  const BAG=window.BAG={'곡물 미끼':5,'지렁이 미끼':3,'새우 미끼':3,'특제 혼합 미끼':2,'사과':6,'딸기':6,'블루베리':5,'오렌지':4,'우유':8,'달걀':6,'밀':8,'밀가루':3,'버터':1,'꿀':3,'커피 체리':6,'로스팅 원두':1,'생선':4,'허브':4,'토마토':4,'감자':4,'버섯':4,'철 스크랩':2,'돌':6,'통나무':6,'빨간 점박이버섯':1};
  /* 레시피: [결과, 개수, {재료:개수}, 걸리는 초] */
@@ -2486,7 +2490,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.key==='i'||e.key==='I'||e.key==='Tab'){e.preventDefault();IV.style.display==='block'?ivClose():ivOpen()}if(e.key==='Escape')ivClose()});
 
  /* ==== 열매 덤불 (블루베리·라즈베리): 기존 덤불 일부에 열매 송이를 얹음. 가까이 가서 따면 열매만 사라지고 게임 2일(실제 48분) 뒤 다시 열림 ==== */
- const GATH=[];let gnear=null;
+ const GATH=[];window.__GATH=GATH;/* 확인용 */let gnear=null;
  const GREGROW=/berry=fast/.test(location.hash)?20e3:48*60e3;
  let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
   const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
@@ -2747,7 +2751,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   for(const k in BAG)delete BAG[k];Object.assign(BAG,d.bag||{});for(const k in BAG)touch(k);
   /* v260: 저장된 자리와 상관없이 늘 관사 앞에서 시작 (동굴 입구 등에 끼어 못 나오던 문제) */P.x=window.__SPAWN[0];P.z=window.__SPAWN[1];/* 맵 밖(동굴 안 좌표 등)에 저장됐으면 마을 광장으로 (v238) */
   try{if(typeof DAY!=='undefined'&&d.t!=null)DAY.jump(d.t)}catch(e){}
-  if(d.g&&d.g.length===GATH.length)GATH.forEach((g,i)=>{g.ready=!!d.g[i][0];g.until=d.g[i][1];try{gShow(g,g.ready)}catch(e){}});
+  if(d.g&&d.g.length)GATH.forEach((g,i)=>{if(!d.g[i])return;g.ready=!!d.g[i][0];g.until=d.g[i][1];try{gShow(g,g.ready)}catch(e){}});
   if(d.m&&d.m.length===L.length)L.forEach((m,i)=>{const s=d.m[i];if(!s||s.k!==m.k)return;const R=RC[m.k]||[];
    if(s.w>0&&s.wr){const r=R.find(r=>r[0]===s.wr);if(r){m.work=s.w;m.wt=s.wt;m.wr=r;m.wn=s.wn}}
    if(s.q&&s.q.o){const r=R.find(r=>r[0]===s.q.o);if(r){m.q={st:s.q.st,t:s.q.t,T:s.q.T,n:s.q.n,r};if(m.q.st==='cook')m.q.paused=1}}});
