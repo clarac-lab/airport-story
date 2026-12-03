@@ -1294,10 +1294,13 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  const LC=h=>new THREE.Color(h).convertSRGBToLinear();
  /* 바람: 줄기 위쪽일수록 크게 흔들 + 잎은 따로 살랑 */
- const WU={uTime:{value:0},uAmp:{value:1}};window.TREE_WIND=WU;
- const windMat=(mt,leaf)=>{mt.onBeforeCompile=sh=>{sh.uniforms.uTime=WU.uTime;sh.uniforms.uAmp=WU.uAmp;sh.vertexShader='uniform float uTime;uniform float uAmp;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ const WU={uTime:{value:0},uAmp:{value:1},uShk:{value:new THREE.Vector4(0,0,0,0)}};window.TREE_WIND=WU;
+ const windMat=(mt,leaf)=>{mt.onBeforeCompile=sh=>{sh.uniforms.uTime=WU.uTime;sh.uniforms.uAmp=WU.uAmp;sh.uniforms.uShk=WU.uShk;sh.vertexShader='uniform float uTime;uniform float uAmp;uniform vec4 uShk;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   #ifdef USE_INSTANCING
   float ph=instanceMatrix[3].x*.11+instanceMatrix[3].z*.13;
+  /* 12/4 나무 흔들기: 플레이어가 친 나무 한 그루만 (uShk.xy = 그 나무 자리, z = 세기) 좌우로 부르르 */
+  float shk=uShk.z*step(length(instanceMatrix[3].xz-uShk.xy),.6)*max(0.,position.y-.6);
+  transformed.x+=sin(uTime*34.)*shk*.09;transformed.z+=cos(uTime*27.)*shk*.06;
   #else
   float ph=0.;
   #endif
@@ -1350,6 +1353,9 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  const pick=(x,z)=>{const c=cellR(x,z);if(c<.12)return 'sak';if(c<.24)return 'yel';return R()<.6?'big':'small'};
  const by={big:[],small:[],yel:[],sak:[]};
  for(const t of TREES)by[pick(t[0],t[1])].push(t);
+ /* 12/4 체리나무: 주스가게에서 가장 가까운 초록 나무 3그루를 분홍(벚꽃 잎) 나무로 바꿔 체리를 닮 */
+ {const jb=(M.BLD||[]).find(q=>q[0]==='주스가게');window.__cherryT=[];if(jb){const cand=by.big.concat(by.small).sort((a,b)=>Math.hypot(a[0]-jb[1],a[1]-jb[2])-Math.hypot(b[0]-jb[1],b[1]-jb[2])).slice(0,3);
+  for(const t of cand){for(const k of ['big','small']){const i=by[k].indexOf(t);if(i>=0)by[k].splice(i,1)}by.sak.push(t);window.__cherryT.push([t[0],t[1]])}}}
  const mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
  /* 성능: 나무·덤불을 지도 전체 한 덩어리로 그리면 화면 밖·그림자 상자 밖 것까지 매 프레임 다 그림(그림자 포함 약 100만 삼각형).
     → 48m 칸마다 따로 묶고 칸마다 경계 구를 줘서, 카메라와 그림자 카메라가 안 보이는 칸은 건너뜀. 정점 버퍼는 공유(메모리 그대로) */
@@ -2243,7 +2249,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   '04_crafting_bench_open':{nm:'제작대',ic:'🔨',mo:'hammer',kind:'craft',fx:'sparkle',fxp:[0,1.,.3]},
   'bait_bench':{nm:'미끼 제작대',ic:'🪱',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.15,.1]},
   '05_research_station_open':{nm:'연구대',ic:'🔬',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.2,.1]}};
- const ICON={'사과':'🍎','딸기':'🍓','블루베리':'🫐','오렌지':'🍊','우유':'🥛','달걀':'🥚','밀':'🌾','밀가루':'🥣','버터':'🧈','치즈':'🧀','요구르트':'🍶','꿀':'🍯','커피 체리':'🍒','로스팅 원두':'🫘','생선':'🐟','허브':'🌿','토마토':'🍅','감자':'🥔','버섯':'🍄','라즈베리':'🍓',
+ const ICON={'사과':'🍎','체리':'🍒','딸기':'🍓','블루베리':'🫐','오렌지':'🍊','우유':'🥛','달걀':'🥚','밀':'🌾','밀가루':'🥣','버터':'🧈','치즈':'🧀','요구르트':'🍶','꿀':'🍯','커피 체리':'🍒','로스팅 원두':'🫘','생선':'🐟','허브':'🌿','토마토':'🍅','감자':'🥔','버섯':'🍄','라즈베리':'🍓',
   '식빵':'🍞','애플파이':'🥧','블루베리 머핀':'🧁','딸기 케이크':'🍰','치즈 오믈렛':'🍳','꿀 팬케이크':'🥞','버섯수프':'🍲','허브 생선구이':'🍢','토마토 파스타':'🍝','매시드포테이토':'🥔','아메리카노':'☕','카페라떼':'☕','허니라떼':'☕','사과주스':'🧃','오렌지주스':'🧃','딸기라떼':'🥤',
   '기내식 도시락':'🍱','디저트 박스':'🎁','딸기잼':'🫙','사과잼':'🫙','건조 사과':'🍏','건조 허브':'🌿','훈제 생선':'🐠','철광석':'🪨','구리 광석':'🟠','은 광석':'⚪','금 광석':'🟡','은 주괴':'🥈','금 주괴':'🥇','철 주괴':'🔩','쇠못':'📌','공구':'🔧','돌':'🪨','돌 블록':'🧱','통나무':'🪵','목재 판자':'🪵','바구니':'🧺','숯':'⚫','연구 노트':'📒','황금 달걀':'🥚','빨간 점박이버섯':'🍄','밤색버섯':'🍄','크림버섯':'🍄','라벤더버섯':'🍄','금빛 꾀꼬리버섯':'🍄','지렁이':'🪱','작은 민물새우':'🦐','쌀':'🍚','콩':'🫘'};
  /* 시험용 가방 (아직 채집·수확이 없어서 재료를 조금 넣어 둠) */
@@ -2535,7 +2541,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
 
  /* ==== 인벤토리 (가방): 요리 창과 같은 공항 틀 배경. 왼쪽 분류 · 오른쪽 검색/정렬/칸/페이지 ==== */
  const CATS=[['all','전체','cat_all'],['raw','식재료','cat_raw'],['dish','요리','cat_dish'],['drink','음료','cat_drink'],['mat','제작 재료','cat_mat'],['etc','기타','cat_etc']];
- const CAT_OF={'사과':'raw','딸기':'raw','블루베리':'raw','라즈베리':'raw','오렌지':'raw','우유':'raw','달걀':'raw','밀':'raw','밀가루':'raw','버터':'raw','치즈':'raw','요구르트':'raw','꿀':'raw','커피 체리':'raw','로스팅 원두':'raw','생선':'raw','허브':'raw','토마토':'raw','감자':'raw','버섯':'raw','빨간 점박이버섯':'raw','건조 사과':'raw','건조 허브':'raw','딸기잼':'raw','사과잼':'raw',
+ const CAT_OF={'사과':'raw','딸기':'raw','블루베리':'raw','라즈베리':'raw','오렌지':'raw','체리':'raw','우유':'raw','달걀':'raw','밀':'raw','밀가루':'raw','버터':'raw','치즈':'raw','요구르트':'raw','꿀':'raw','커피 체리':'raw','로스팅 원두':'raw','생선':'raw','허브':'raw','토마토':'raw','감자':'raw','버섯':'raw','빨간 점박이버섯':'raw','건조 사과':'raw','건조 허브':'raw','딸기잼':'raw','사과잼':'raw',
   '식빵':'dish','애플파이':'dish','블루베리 머핀':'dish','딸기 케이크':'dish','치즈 오믈렛':'dish','꿀 팬케이크':'dish','버섯수프':'dish','허브 생선구이':'dish','토마토 파스타':'dish','매시드포테이토':'dish','훈제 생선':'dish','기내식 도시락':'dish','디저트 박스':'dish',
   '아메리카노':'drink','카페라떼':'drink','허니라떼':'drink','사과주스':'drink','오렌지주스':'drink','딸기라떼':'drink',
   '철광석':'mat','철 주괴':'mat','쇠못':'mat','공구':'mat','돌':'mat','돌 블록':'mat','통나무':'mat','목재 판자':'mat','숯':'mat','곡물 미끼':'etc','지렁이 미끼':'etc','새우 미끼':'etc','특제 혼합 미끼':'etc','지렁이':'mat','작은 민물새우':'mat','쌀':'raw','콩':'raw'};for(const f of FISH)CAT_OF[f[0]]='raw';for(const k of ['첫째 날개깃','덮깃','솜깃','철 스크랩','알루미늄 스크랩','구리 스크랩','은 스크랩','알루미늄 주괴','구리 주괴','구리선'])CAT_OF[k]='mat';
@@ -2569,7 +2575,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  /* ==== 열매 덤불 (블루베리·라즈베리): 기존 덤불 일부에 열매 송이를 얹음. 가까이 가서 따면 열매만 사라지고 게임 2일(실제 48분) 뒤 다시 열림 ==== */
  const GATH=[];window.__GATH=GATH;/* 확인용 */let gnear=null;
  const GREGROW=/berry=fast/.test(location.hash)?20e3:48*60e3;
- let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
+ fetch('b/fruit3.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
   const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
   const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(o.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(o.n,Float32Array),3));const c=dec(o.c,Float32Array);for(let i=0;i<c.length;i++)c[i]=Math.pow(c[i],2.2)*1.35;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(dec(o.i,o.i32?Uint32Array:Uint16Array),1));return g};
   /* 고르기: 건물에서 떨어진 덤불, 서로 22m 이상 떨어지게, 최대 14곳 (블루베리·라즈베리 번갈아) */
@@ -2589,9 +2595,11 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    im.instanceMatrix.needsUpdate=true});
   /* 과일나무: 관사 근처 초록 나무 3그루 = 사과, 온실 근처 3그루 = 오렌지. 열매를 잎 덩어리 아래쪽 가장자리에 매닮 */
   const TI=(window.__treeInfo||[]).filter(t=>t[3]==='big'||t[3]==='small');const used=new Set();
-  const near=(nm,n)=>{const b=(window.SOLID||[]).find(q=>q.nm===nm);if(!b)return [];const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;return TI.filter(t=>!used.has(t)).sort((a,c)=>Math.hypot(a[0]-cx,a[1]-cz)-Math.hypot(c[0]-cx,c[1]-cz)).slice(0,n).map(t=>{used.add(t);return t})};
+  const near=(nm,n)=>{/* 12/4: 건물 충돌 상자(늦게 생김) 대신 지도 자료의 건물 가운데 */const b=(M.BLD||[]).find(q=>q[0]===nm);if(!b)return [];const cx=b[1],cz=b[2];return TI.filter(t=>!used.has(t)).sort((a,c)=>Math.hypot(a[0]-cx,a[1]-cz)-Math.hypot(c[0]-cx,c[1]-cz)).slice(0,n).map(t=>{used.add(t);return t})};
   const BLT0=[[0,3.0,0,1.6,.9],[-1.15,2.75,0,1.05,.9],[1.15,2.75,0,1.05,.9],[0,2.75,-1.15,1.05,.9],[0,2.75,1.15,1.05,.9]];
-  [['apple','사과','관사'],['orange','오렌지','온실']].forEach(([gk,item,bn])=>{const list=near(bn,3);const F2=window.FRUIT2&&window.FRUIT2[gk];if(!list.length||!(F2||B0[gk]))return;const g=geo(F2||B0[gk]);const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.customProgramCacheKey=()=>'berry';
+  /* 12/4: 열매를 새 '매달린 열매' 모델로 (꼭지가 원점, 아래로 매달림): 사과·귤, 주스가게 옆 분홍 나무엔 체리 */const F3=window.__F3buf,F3K={apple:'apple',orange:'mandarin',cherry:'cherry'};
+  const cherryL=(window.__cherryT||[]).map(([cx,cz])=>(window.__treeInfo||[]).find(t=>t[0]===cx&&t[1]===cz)).filter(Boolean);
+  [['apple','사과','관사'],['orange','오렌지','온실'],['cherry','체리',null]].forEach(([gk,item,bn])=>{const list=bn?near(bn,3):cherryL;const F2=window.FRUIT2&&window.FRUIT2[gk];if(!list.length||!(F3||F2||B0[gk]))return;const g=F3?window.__binGeo(F3,F3K[gk],1):geo(F2||B0[gk]);const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.customProgramCacheKey=()=>'berry';
    /* 열매 (v224): 상자 에셋에서 떼어 낸 사과·오렌지. 나무마다 5알 = 따면 받는 개수.
       카메라 쪽(앞, -z)에서 보이는 잎 덩어리 겉면에만, 서로 최대한 멀리 떨어지게 골라 앞에서 볼 때 고르게 (동숲은 3알을 박는데, 우리는 골고루) */
    const FP=5;const im=new THREE.InstancedMesh(g,mt,list.length*FP);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;SCN.add(im);const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
@@ -2601,7 +2609,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
       const p=new THREE.Vector3(c.x+d.x*r*1.3,c.y+d.y*r*sy*1.3,c.z+d.z*r*1.3);/* 잎 카드가 덩어리 밖으로 0.3배쯤 나와 있어서 그 바깥에 (1.02배면 잎 속에 묻혔음) */if(C.some(([c2,r2,s2])=>c2!==c&&((p.x-c2.x)/r2)**2+((p.y-c2.y)/(r2*s2))**2+((p.z-c2.z)/r2)**2<1.4))continue;cand.push(p)}
      const pick=[];if(cand.length){/* 가장 앞·가운데 쯤에서 시작해 이미 고른 것과 가장 먼 자리를 차례로 (화면 기준: x·y 거리) */cand.sort((a,b)=>(a.z+Math.abs(a.x)*.3)-(b.z+Math.abs(b.x)*.3));pick.push(cand[Math.floor(cand.length*.15)]);
       while(pick.length<FP&&pick.length<cand.length){let best=null,bd=-1;for(const p of cand){let md=1e9;for(const q of pick)md=Math.min(md,Math.hypot(p.x-q.x,(p.y-q.y)*1.3));if(md>bd){bd=md;best=p}}pick.push(best)}}
-     const mats=[];for(let k=0;k<FP;k++){const p=pick[k%Math.max(1,pick.length)]||new THREE.Vector3(0,2.5,-1.6);const s=8.5*(.92+rnd()*.16);q4.setFromAxisAngle(up,rnd()*6.283);m4.compose(new THREE.Vector3(x+p.x*sc,gy+p.y*sc+.06*s,z+p.z*sc),q4,new THREE.Vector3(s,s,s));mats.push(m4.clone());im.setMatrixAt(ti*FP+k,m4)}
+     const mats=[];for(let k=0;k<FP;k++){const p=pick[k%Math.max(1,pick.length)]||new THREE.Vector3(0,2.5,-1.6);const s=(F3?(gk==='cherry'?1.75:1.6):8.5)*(.92+rnd()*.16);q4.setFromAxisAngle(up,rnd()*6.283);m4.compose(new THREE.Vector3(x+p.x*sc,gy+p.y*sc+(F3?.42:.06*s),z+p.z*sc),q4,new THREE.Vector3(s,s,s));mats.push(m4.clone());im.setMatrixAt(ti*FP+k,m4)}
     GATH.push({x,z,y:gy+2.2*sc,item,gk,im,i0:ti*FP,mats,ready:1,until:0,n:5,rad:3.2,regrow:/berry=fast/.test(location.hash)?20e3:72*60e3,tree:1,gy})});
    im.instanceMatrix.needsUpdate=true});
   /* 커피나무 2그루: 카페 옆 빈 땅 (건물·길·가로등·덤불·시설 자리 피함). 열매 메시만 따로 숨김 */
@@ -2632,15 +2640,19 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const Z0M=new THREE.Matrix4().makeScale(0,0,0);
  /* 과일나무를 따면 열매가 하나씩 톡톡 떨어져 땅에서 통통 튀고, 잠깐 뒤 작아지며 사라짐 */
  const FALL=[];const fP=new THREE.Vector3(),fQ=new THREE.Quaternion(),fS=new THREE.Vector3(),fM=new THREE.Matrix4(),fE=new THREE.Quaternion(),fAx=new THREE.Vector3();
- /* 딴 개수(3개)만 떨어지고 나머지는 그대로 매달려 있음. 다시 열리면 빈자리가 채워짐 */const fallStart=g=>{const ks=[...g.mats.keys()].filter(k=>!(g.gone||[]).includes(k));/* 보이는 열매 = 받는 개수(5) → 따면 다 떨어짐 (v224) */g.gone=(g.gone||[]).concat(ks);for(const k of ks){g.mats[k].decompose(fP,fQ,fS);FALL.push({g,k,p:fP.clone(),q:fQ.clone(),s:fS.x,v:new THREE.Vector3((Math.random()-.5)*2.4,Math.random()*1.5,(Math.random()-.5)*2.4),d:Math.random()*.7,t:0,land:-1,ax:new THREE.Vector3(Math.random()-.5,0,Math.random()-.5).normalize(),sp:4+Math.random()*6})}};
+ /* 딴 개수(3개)만 떨어지고 나머지는 그대로 매달려 있음. 다시 열리면 빈자리가 채워짐 */const fallStart=g=>{g.fallN=0;const ks=[...g.mats.keys()].filter(k=>!(g.gone||[]).includes(k));/* 보이는 열매 = 받는 개수(5) → 따면 다 떨어짐 (v224) */g.gone=(g.gone||[]).concat(ks);for(const k of ks){g.mats[k].decompose(fP,fQ,fS);FALL.push({g,k,p:fP.clone(),q:fQ.clone(),s:fS.x,v:new THREE.Vector3((Math.random()-.5)*2.4,Math.random()*1.5,(Math.random()-.5)*2.4),d:.15+Math.random()*.55,t:0,land:-1,ax:new THREE.Vector3(Math.random()-.5,0,Math.random()-.5).normalize(),sp:4+Math.random()*6});g.fallN++}};
  const fallStep=dt=>{if(!FALL.length)return;const ims=new Set();for(let i=FALL.length-1;i>=0;i--){const f=FALL[i];if(f.g.ready){FALL.splice(i,1);continue}f.t+=dt;if(f.t<f.d)continue;const gy=(f.g.gy!=null?f.g.gy:f.g.y-6)+.35;
    if(f.land<0){f.v.y-=22*dt;f.p.addScaledVector(f.v,dt);f.q.premultiply(fE.setFromAxisAngle(f.ax,f.sp*dt));if(f.p.y<=gy){f.p.y=gy;if(Math.abs(f.v.y)>3){f.v.y=-f.v.y*.32;f.v.x*=.55;f.v.z*=.55;f.sp*=.5}else{f.land=f.t}}}
-   let sc=f.s;if(f.land>=0){const a=f.t-f.land;if(a>1.6)sc=f.s*Math.max(0,1-(a-1.6)/.45);if(a>2.05){f.g.im.setMatrixAt(f.g.i0+f.k,Z0M);ims.add(f.g.im);FALL.splice(i,1);continue}}
+   /* 12/4: 땅에 떨어져 잠깐 있다가 → 톡 솟으며 작아져 사라짐. 마지막 열매가 사라질 때 아이콘이 가방으로 날아감 */
+   let sc=f.s;if(f.land>=0){const a=f.t-f.land;if(a>.55){const u=Math.min(1,(a-.55)/.3);sc=f.s*(1+.25*Math.sin(u*Math.PI))*(1-u*u);f.p.y=gy+Math.sin(u*Math.PI)*.6}if(a>.85){f.g.im.setMatrixAt(f.g.i0+f.k,Z0M);ims.add(f.g.im);FALL.splice(i,1);
+     for(let j=0;j<5;j++)NRM.emit({x:f.p.x,y:f.p.y+.3,z:f.p.z,vx:(Math.random()-.5)*1.6,vy:1+Math.random(),vz:(Math.random()-.5)*1.6,dr:.4,by:-3,t:0,L:.45,s0:.14,s1:.04,r:1,g:.95,b:.6,a:1});
+     if(--f.g.fallN<=0&&f.g.pend){const pd=f.g.pend;f.g.pend=null;popItem(f.p.clone(),pd[0],pd[1]);toast(`${ICON[pd[0]]||''} ${pd[0]} +${pd[1]}`)}continue}}
    fM.compose(f.p,f.q,fS.set(sc,sc,sc));f.g.im.setMatrixAt(f.g.i0+f.k,fM);ims.add(f.g.im)}for(const im of ims)im.instanceMatrix.needsUpdate=true};
+ /* 12/4 나무 흔들기: 친 나무가 0.9초 동안 부르르 (세기는 점점 약하게) */let shkT=0;const treeShake=g=>{const W=window.TREE_WIND;if(!W)return;W.uShk.value.set(g.x,g.z,1,0);const t0=performance.now();cancelAnimationFrame(shkT);const st=()=>{const a=(performance.now()-t0)/900;if(a>=1){W.uShk.value.z=0;return}W.uShk.value.z=(1-a)*(1-a)*1.0;shkT=requestAnimationFrame(st)};st()};
  const gShow=(g,on)=>{if(on)g.gone=[];for(let k=0;k<g.mats.length;k++)g.im.setMatrixAt(g.i0+k,on?g.mats[k]:Z0M);g.im.instanceMatrix.needsUpdate=true};
- const harvest=g=>{if(!g.ready)return;try{bdAdd('gather')}catch(e){}g.ready=0;g.until=Date.now()+(g.regrow||GREGROW);if(g.tree)fallStart(g);else gShow(g,false);BAG[g.item]=(BAG[g.item]||0)+g.n;touch(g.item);
-  SND.play('get',.5)||SND.pop(1);popItem(new THREE.Vector3(g.x,g.y+.5,g.z),g.item,g.n);toast(`${ICON[g.item]||''} ${g.item} +${g.n}`);
-  const col={blueberry:[.35,.4,.85],raspberry:[.95,.3,.42],apple:[.95,.25,.25],orange:[1,.6,.15],coffee:[.85,.2,.2]}[g.gk]||[1,1,1];if(g.tree)for(let i=0;i<10;i++)NRM.emit({x:g.x+(Math.random()-.5)*5,y:g.y+Math.random()*2,z:g.z+(Math.random()-.5)*5,vx:(Math.random()-.5)*.8,vy:-.5,vz:(Math.random()-.5)*.8,dr:.3,by:-2,wd:.6,t:0,L:1.6,s0:.35,s1:.3,r:.45,g:.75,b:.3,a:.9});for(let i=0;i<14;i++)NRM.emit({x:g.x+(Math.random()-.5)*1.6,y:g.y+.6,z:g.z-1+(Math.random()-.5)*.8,vx:(Math.random()-.5)*2.4,vy:1.5+Math.random()*2,vz:(Math.random()-.5)*2.4,dr:.4,by:-8,gr:g.y-1.1,t:0,L:.7+Math.random()*.4,s0:.16,s1:.1,r:col[0],g:col[1],b:col[2],a:1})};
+ const harvest=g=>{if(!g.ready)return;try{bdAdd('gather')}catch(e){}g.ready=0;g.until=Date.now()+(g.regrow||GREGROW);if(g.tree){fallStart(g);treeShake(g)}else gShow(g,false);BAG[g.item]=(BAG[g.item]||0)+g.n;touch(g.item);
+  SND.play('get',.5)||SND.pop(1);if(g.tree&&g.fallN>0){g.pend=[g.item,g.n];/* 아이콘·알림은 열매가 땅에 떨어진 뒤 가방으로 들어갈 때 */}else{popItem(new THREE.Vector3(g.x,g.y+.5,g.z),g.item,g.n);toast(`${ICON[g.item]||''} ${g.item} +${g.n}`)}
+  const col={blueberry:[.35,.4,.85],raspberry:[.95,.3,.42],apple:[.95,.25,.25],orange:[1,.6,.15],cherry:[.9,.15,.3],coffee:[.85,.2,.2]}[g.gk]||[1,1,1];if(g.tree)for(let i=0;i<10;i++)NRM.emit({x:g.x+(Math.random()-.5)*5,y:g.y+Math.random()*2,z:g.z+(Math.random()-.5)*5,vx:(Math.random()-.5)*.8,vy:-.5,vz:(Math.random()-.5)*.8,dr:.3,by:-2,wd:.6,t:0,L:1.6,s0:.35,s1:.3,r:.45,g:.75,b:.3,a:.9});for(let i=0;i<14;i++)NRM.emit({x:g.x+(Math.random()-.5)*1.6,y:g.y+.6,z:g.z-1+(Math.random()-.5)*.8,vx:(Math.random()-.5)*2.4,vy:1.5+Math.random()*2,vz:(Math.random()-.5)*2.4,dr:.4,by:-8,gr:g.y-1.1,t:0,L:.7+Math.random()*.4,s0:.16,s1:.1,r:col[0],g:col[1],b:col[2],a:1})};
 
  /* ==== 우편함(주민 집 앞) · 통발(물가 4곳): 부품을 따로 둬서 문은 y축, 깃발은 x축, 부표는 위아래로 움직일 수 있게 ==== */
  const PROPS=window.PROPS_=[];
