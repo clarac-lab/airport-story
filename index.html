@@ -1870,10 +1870,11 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
    const tackle=(x,z,ry)=>{const o={ry};put(A,BX(.55*K,.3*K,.34*K),'#3fb7a6',x,TOP+.15*K,z,o);put(A,BX(.58*K,.08*K,.37*K),'#ff8a3c',x,TOP+.33*K,z,o);put(A,BX(.24*K,.06*K,.05*K),'#4b3b38',x,TOP+.4*K,z,o)};
    const bucket=(x,z)=>{put(A,CY(.22*K,.18*K,.32*K,12),'#8fb4d6',x,TOP+.16*K,z);put(A,CY(.2*K,.2*K,.02*K,12),'#6fa8d8',x,TOP+.3*K,z);put(A,SP(.09*K),'#ff9a5a',x-.05*K,TOP+.36*K,z,{sx:1.8});put(A,SP(.08*K),'#ffc75a',x+.06*K,TOP+.37*K,z+.04*K,{sx:1.8,ry:1})};
    const rods=(x,z)=>{put(A,CY(.24*K,.24*K,.5*K,12),WD2,x,TOP+.25*K,z);put(A,CY(.25*K,.25*K,.04*K,12),'#8a5a34',x,TOP+.4*K,z);
-    for(const [dx,dz,c] of [[-.08,-.05,'#e0453b'],[.08,0,'#4a7ad6'],[0,.08,'#f2c94c']]){put(A,CY(.018*K,.025*K,1.9*K,6),'#5a3a24',x+dx*K,TOP+(.5+.95)*K,z+dz*K,{rz:dx*1.6,rx:dz*1.6});put(A,SP(.05*K),c,x+dx*K*1.3,TOP+.9*K,z+dz*K*1.3)}};
+    /* 막대 낚싯대는 빼고 꽂는 통만 (새 낚싯대는 아래에서 꽂음) */};
    const stool=(x,z)=>{put(A,CY(.24*K,.24*K,.07*K,12),'#f3c9a0',x,TOP+.42*K,z);for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]])put(A,CY(.025*K,.025*K,.4*K,5),WD,x+a*.14*K,TOP+.2*K,z+b*.14*K)};
    const bench=(x,z,w)=>{put(A,BX(w,.1*K,.34*K),WD2,x,TOP+.45*K,z);put(A,BX(w,.3*K,.06*K),WD2,x,TOP+.75*K,z-.17*K);for(const s of[-1,1])put(A,BX(.08*K,.45*K,.3*K),WD,x+s*(w/2-.15*K),TOP+.22*K,z)};
-   bench(-124,-4.9,4.2);tackle(-129.4,-5.6,.3);bucket(-128.2,-8.5);rods(-118.7,-5.4);stool(-119.8,-8.4);
+   tackle(-129.4,-5.6,.3);bucket(-128.2,-8.5);rods(-118.7,-5.4);stool(-119.8,-8.4);/* 12/3 벤치 뺌, 꽂힌 낚싯대는 새 모델로 */
+   {const bx=-118.7+OX,bz=-5.4+OZ;const go=()=>{if(!window.__mkRod)return setTimeout(go,600);[[-.18,-.12,.5,.14],[.2,.02,2.4,.1],[-.02,.2,4.3,.18]].forEach(([dx,dz,ry,tl])=>{const r=window.__mkRod();r.scale.setScalar(1.15);r.rotation.set(0,ry,0);r.rotateX(-Math.PI/2+tl);r.position.set(bx+dx*K,TOP+.32*K,bz+dz*K);S.add(r);r.userData.bend(.05,1);r.userData.tipW(new THREE.Vector3())})};go()}
    {const B2=acc();crate(B2,0,0,'#ff9a5a');const g2=toGeo(B2);emit(g2,pm,[[-118.6,-9.1,0,mtx(-118.6+OX,TOP,-9.1+OZ,0,K),K]])}
    {const B3=acc();plant(B3,0,0,1);flowers(B3,.6,.1,PK);const g3=toGeo(B3);emit(g3,pm,[[-126,-19.2,0,mtx(-126.1+OX,TOP,-19.3+OZ,0,K),K],[-122,-19.2,0,mtx(-121.9+OX,TOP,-19.3+OZ,.5,K),K]])}
    {const B4=acc();flowers(B4,0,0,'#ffd1dc');flowers(B4,.35,.25,'#ffffff');const g4=toGeo(B4);emit(g4,pm,[[-128,-21,0,mtx(-128.4+OX,0,-21.2+OZ,0,K),K],[-120,-21,0,mtx(-119.6+OX,0,-21.2+OZ,1,K),K]])}
@@ -1882,7 +1883,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
     for(let i=0;i<3;i++)put(A,new THREE.TorusGeometry(.36*K-i*.07*K,.06*K,6,14),'#f6efe2',x+1.1*K,.07*K+i*.1*K,z+.2*K,{rx:Math.PI/2});
     COLL.push({nm:'prop',x0:x+OX-1,x1:x+OX+1,z0:z+OZ-1,z1:z+OZ+1,door:[1e9,1e9]});addAO(x+OX,z+OZ,0,3,3,0)}
    emit(toGeo(A),pm,[[PC0[0],PC0[1],0,new THREE.Matrix4().makeTranslation(OX,0,OZ),1]]);
-   {const B=acc(),wy=-.68;for(const [x,z,f] of [[-138,2,1],[-134,7,0],[-108,4,1],[-104,-2,0],[-126,8,0],[-114,8,1],[-139,-3,0],[-100,3,0],[-131,-7,1],[-110,-6,0]]){const r=.9+((x*7+z*3)&3)*.12;put(B,CY(r,r,.05,14),'#5fa84a',x,wy,z);put(B,CY(r*.72,r*.72,.06,14),'#76bd5c',x,wy+.01,z);if(f){put(B,SP(.32),'#ffb3c7',x+.2,wy+.2,z,{sy:.7});put(B,SP(.16),'#ffe07a',x+.2,wy+.36,z)}}emit(toGeo(B),pm,[[PC0[0],PC0[1],0,new THREE.Matrix4(),1]],{shadow:false})}
+   {const B=acc(),wy=-.68;for(const [x,z,f] of [[-138,2,1],[-134,7,0],[-108,4,1],[-104,-2,0],[-126,8,0],[-114,8,1],[-139,-3,0],[-100,3,0],[-131,-7,1],[-110,-6,0]]){const r=.9+((x*7+z*3)&3)*.12;put(B,CY(r,r,.05,14),'#5fa84a',x,wy,z);put(B,CY(r*.72,r*.72,.06,14),'#76bd5c',x,wy+.01,z);if(f){put(B,SP(.32),'#ffb3c7',x+.2,wy+.2,z,{sy:.7});put(B,SP(.16),'#ffe07a',x+.2,wy+.36,z)}}emit(toGeo(B),pm,[[PC0[0],PC0[1],0,new THREE.Matrix4().makeTranslation(OX-4,0,OZ-4),1]],{shadow:false})}/* 12/3 연잎도 옮긴 연못으로 */
    sign(-124+OX,-23.2+OZ,'낚시터','',0);window.__pond={ok:1}}
   /* 주스가게 옆: 믹서기·착즙기 / 터미널 동쪽 옆: 기내식 포장대(게시판 반대편) */
   {const J=M.BLD.find(b=>b[0]==='주스가게');if(J)place('02_blender_juicer',J[1]+J[3]/2+6,J[2]-J[4]/2+4,Math.PI,3.15);
@@ -2822,7 +2823,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const gr=cyl(.075,.075,.78,'#d2a873');gr.position.z=-.12;g.add(gr);const cap=cyl(.088,.08,.12,'#5b3a2a');cap.position.z=-.56;g.add(cap);const fr=cyl(.062,.07,.14,'#5b3a2a');fr.position.z=.32;g.add(fr);
    /* 릴: 대 아래 받침 + 둥근 몸통(옆으로 누운 통) + 손잡이 팔과 손잡이 */
    const reel=new THREE.Group();reel.position.set(0,-.2,.05);g.add(reel);const ft=Z([new THREE.BoxGeometry(.05,.14,.2),'#7d8796']);ft.position.y=.1;reel.add(ft);
-   const sp=Z([new THREE.CylinderGeometry(.15,.15,.13,18),'#a9b6c6']);sp.rotation.z=Math.PI/2;reel.add(sp);const sp2=Z([new THREE.CylinderGeometry(.1,.1,.15,14),'#5f6b7c']);sp2.rotation.z=Math.PI/2;reel.add(sp2);
+   for(const sx of[-.065,.065]){const pl=Z([new THREE.CylinderGeometry(.16,.16,.025,20),'#a9b6c6']);pl.rotation.z=Math.PI/2;pl.position.x=sx;reel.add(pl)}const wd=Z([new THREE.CylinderGeometry(.125,.125,.11,20),'#efe6d4']);wd.rotation.z=Math.PI/2;reel.add(wd);/* 감긴 줄 */for(let k=0;k<3;k++){const gv=Z([new THREE.TorusGeometry(.126,.004,4,20),'#d9ccb4']);gv.rotation.y=Math.PI/2;gv.position.x=-.035+k*.035;reel.add(gv)}const sp2=Z([new THREE.CylinderGeometry(.04,.04,.18,10),'#5f6b7c']);sp2.rotation.z=Math.PI/2;reel.add(sp2);
    const arm=Z([new THREE.BoxGeometry(.03,.03,.17),'#7d8796']);arm.position.set(.1,0,.06);reel.add(arm);const kn=Z([new THREE.CylinderGeometry(.03,.03,.09,8),'#3f3430']);kn.rotation.z=Math.PI/2;kn.position.set(.14,0,.14);reel.add(kn);
    /* 대: 8마디 사슬 (마디 끝마다 꺾이는 축) */
    const NS=8,LS=.42,piv=[];let par=new THREE.Group();par.position.z=.38;g.add(par);const bl=evM('#b8683a');
@@ -2831,11 +2832,11 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     const nx=new THREE.Group();nx.position.z=LS;par.add(nx);piv.push(nx);par=nx}
    const tip=new THREE.Object3D();par.add(tip);g.userData.tipO=tip;
    /* 릴→고리→끝 줄 (낚싯대 안쪽 좌표로 매번 다시 그림) */
-   const LN=new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(2+g.userData.rings.length).fill(0).map(()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:'#f4efe6'}));LN.frustumCulled=false;g.add(LN);
+   const SAG=7;const LN=new THREE.Line(new THREE.BufferGeometry().setFromPoints(new Array(1+SAG+g.userData.rings.length).fill(0).map(()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:'#f4efe6'}));LN.frustumCulled=false;g.add(LN);
    let bend=.15,cur=.15;const v=new THREE.Vector3();
    g.userData.bend=(b,dt)=>{bend=b;cur+=(bend-cur)*Math.min(1,(dt||.016)*5);const w=cur>.6?Math.sin(performance.now()/90)*.02*cur:0;piv.forEach((p,i)=>{p.rotation.x=(.012+cur*.05)*(i+1)/NS*2.2+w})};
    g.userData.tipW=out=>{g.updateMatrixWorld(true);tip.getWorldPosition(out);
-    const pa=LN.geometry.attributes.position;v.set(0,-.08,.05);pa.setXYZ(0,v.x,v.y,v.z);g.userData.rings.forEach((r,i)=>{r.getWorldPosition(v);g.worldToLocal(v);pa.setXYZ(i+1,v.x,v.y,v.z)});v.copy(out);g.worldToLocal(v);pa.setXYZ(pa.count-1,v.x,v.y,v.z);pa.needsUpdate=true;return out};
+    const pa=LN.geometry.attributes.position,R=g.userData.rings;/* 릴 통 위 → 첫 고리: 아래로 늘어진 줄 (가운데가 처짐), 그 뒤는 고리를 따라 팽팽하게 */const a0x=0,a0y=-.2+.125,a0z=.05;R[0].getWorldPosition(v);g.worldToLocal(v);const sg=.16*(1-.6*cur);for(let k=0;k<SAG;k++){const t=k/SAG;pa.setXYZ(k,a0x+(v.x-a0x)*t,a0y+(v.y-a0y)*t-sg*4*t*(1-t),a0z+(v.z-a0z)*t)}R.forEach((r,i)=>{r.getWorldPosition(v);g.worldToLocal(v);pa.setXYZ(SAG+i,v.x,v.y,v.z)});v.copy(out);g.worldToLocal(v);pa.setXYZ(pa.count-1,v.x,v.y,v.z);pa.needsUpdate=true;return out};
    g.userData.bend(.15,1);return g},
   /* 찌: 위 빨강·아래 흰 공 + 가운데 띠 + 위 막대와 고리 + 아래 바늘 (물 위로는 찌만 보임) */
   bobber:()=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),evM('#f7f4ef')));g.add(evAt(new THREE.Mesh(new THREE.SphereGeometry(.205,14,10,0,Math.PI*2,0,Math.PI/2),evM('#e0434c')),0,.005,0));
@@ -2844,6 +2845,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const hk=new THREE.Group();hk.position.y=-.55;const sh=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.28,6),evM('#8f98a6'));sh.position.y=.14;hk.add(sh);const cu=new THREE.Mesh(new THREE.TorusGeometry(.07,.014,6,12,Math.PI*1.25),evM('#8f98a6'));cu.rotation.z=Math.PI*.9;hk.add(cu);
    const ln=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.38,4),evM('#f4efe6'));ln.position.y=-.36;g.add(ln);g.add(hk);return g}
  };
+ window.__mkRod=()=>XO.rod();/* 데크 장식에도 같은 낚싯대 */
  /* 할 일 종류: 버튼 글씨(단계별) · 끝났을 때 설명 */
  const KD={
   crack:{btn:['🔍 균열 살펴보기','🧱 균열 메우기'],tip:['길이 2m쯤, 깊지 않은 균열이에요. 그냥 두면 조각이 떨어져 FOD가 될 수 있어요.','보수재로 메웠어요. 굳으면 다시 매끈한 활주로!'],fx:(s,i)=>{if(i===1&&s.o)s.o.userData.m.color.set('#9a96a3')}},
