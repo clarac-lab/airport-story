@@ -37,9 +37,14 @@ def conv(f):
     if 'mesh' not in n:continue
     W=world(i);nm=n.get('name','')
     for pr in J['meshes'][n['mesh']]['primitives']:
-      A=pr['attributes'];P=acc(A['POSITION']);N=acc(A['NORMAL']);UV=acc(A['TEXCOORD_0']) if 'TEXCOORD_0' in A else None
+      A=pr['attributes'];P=acc(A['POSITION']);UV=acc(A['TEXCOORD_0']) if 'TEXCOORD_0' in A else None
       C=acc(A['COLOR_0'])[:,:3] if 'COLOR_0' in A else np.ones((len(P),3),np.float32)
-      I=acc(pr['indices']).reshape(-1).astype(np.int64)
+      I=acc(pr['indices']).reshape(-1).astype(np.int64) if 'indices' in pr else np.arange(len(P))
+      if 'NORMAL' in A:N=acc(A['NORMAL'])
+      else:
+        T=I.reshape(-1,3);fn=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]);N=np.zeros_like(P)
+        for j in range(3):np.add.at(N,T[:,j],fn)
+        N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
       col=C.copy()
       m=J['materials'][pr['material']] if 'material' in pr else {}
       pb=m.get('pbrMetallicRoughness',{});bf=np.array(pb.get('baseColorFactor',[1,1,1,1])[:3],np.float32)
