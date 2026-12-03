@@ -1607,6 +1607,11 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   fetch('b/kitchenbox.bin').then(r=>r.arrayBuffer()).then(buf=>{const g=window.__binGeo(buf,'kitchenbox',1.7);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));
    const x=b[1]+b[3]/2-1.6,z=b[2]-b[4]/2-3.2;m.position.set(x,groundLv(x,z)*TS,z);m.rotation.y=Math.PI-.35;m.castShadow=m.receiveShadow=true;S.add(m);
    (window.SOLID=window.SOLID||[]).push({nm:'prop',x0:x-1.7,x1:x+1.7,z0:z-1.5,z1:z+1.5,door:[1e9,1e9]});window.__kbox=[x,z]}).catch(e=>{window.__kbErr=''+e})};go()}
+ /* ---- 🛒 기내식 카트 (12/4, 받은 3D): 터미널 옆 기내식 포장대 오른쪽에 나란히 ---- */
+ {const go=()=>{const M2=window.__MAP;if(!M2||!M2.BLD||!window.__binGeo||!(window.SOLID||[]).length)return setTimeout(go,800);const b=M2.BLD.find(q=>q[0]==='터미널');if(!b)return;
+  fetch('b/mealcart.bin').then(r=>r.arrayBuffer()).then(buf=>{const g=window.__binGeo(buf,'mealcart',1.25);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true}));
+   const x=b[1]+b[3]/2+6.2+4.5,z=b[2]-b[4]/2+4.2;m.position.set(x,groundLv(x,z)*TS,z);m.rotation.y=Math.PI+.25;m.castShadow=m.receiveShadow=true;S.add(m);
+   (window.SOLID=window.SOLID||[]).push({nm:'prop',x0:x-1.2,x1:x+1.2,z0:z-1.2,z1:z+1.2,door:[1e9,1e9]});window.__mcart=[x,z];window.__mcartM=m}).catch(e=>{window.__mcErr=''+e})};go()}
  /* ---- 낮은 잔디 (발헤임식 '보이는 곳에만'): 풀 자리는 좌표마다 고정(해시) → 다시 와도 같은 자리에 같은 풀.
     그리는 건 카메라 화면 가운데를 중심으로 한 사각형 안만. 사각형이 움직이면 밖으로 나간 칸만 반대쪽 새 칸으로 바꿔 씀(되감기 격자).
     가장자리 8m는 풀 키가 서서히 0 → 칸이 바뀌어도 툭 튀지 않음. 동숲풍 저폴리: 잎 6가닥 삼각형 다발, 키 0.3~0.6m, 바닥 색 그대로 + 끝만 살짝 밝게 (v221) ---- */
