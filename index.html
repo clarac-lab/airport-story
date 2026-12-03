@@ -3979,7 +3979,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    sh.fragmentShader='uniform float uGl;varying float vGem;\n'+sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive + vColor * vGem * uGl;')};oreM.customProgramCacheKey=()=>'cvore';
   for(const k in G)if(!G[k].attributes.gem)G[k].setAttribute('gem',new THREE.BufferAttribute(new Float32Array(G[k].attributes.position.count),1));/* 보석 조각 표시는 변환할 때 색으로 나눠 둠(ores3d.js의 g) */
   const OGC={copper_ore:'#ffb27a',iron_ore:'#cfe6ff',silver_ore:'#f2f7ff',gold_ore:'#ffe27a'};CV.oreGlowC=OGC;
-  for(const [x,z] of [[-38,4],[-26,24],[-40,22],[-20,-14],[36,-8],[42,12],[-10,40],[34,52],[-36,48]]){const y=cvLv(x,z);const m=new THREE.Mesh(G.stone,oreM);const sc=2.5+Math.random()*.4;m.scale.setScalar(sc);m.rotation.y=Math.random()*6.28;m.position.set(x,y-.1,z);root.add(m);CV.ores.push({x,z,y,wx:CVO.x+x,wz:CVO.z+z,r:sc*.6,mesh:m,k:'stone',hits:0,gone:false,sh:0})}
+  for(const [x,z] of [[-38,4],[-26,24],[-40,22],[-20,-14],[36,-8],[42,12],[-10,40],[34,52],[-36,48]]){const y=cvLv(x,z);const m=new THREE.Mesh(G.stone,oreM);const sc=2.5+Math.random()*.4;m.scale.setScalar(sc);const r0=Math.random()*6.28;m.rotation.y=r0;m.position.set(x,y-.1,z);root.add(m);CV.ores.push({x,z,y,wx:CVO.x+x,wz:CVO.z+z,r:sc*.6,mesh:m,k:'stone',hits:0,gone:false,sh:0,r0,jit:(Math.random()-.5)*.6})}
+  /* 12/3: 광석마다 보석 박힌 면 방향(모델 기준) 계산 → 그 면이 카메라 쪽(-z)을 보게 */CV.gemA={};for(const k in G){const ga=G[k].attributes.gem,pa=G[k].attributes.position;if(!ga)continue;let ax=0,az=0,n=0,cx=0,cz=0;for(let i=0;i<pa.count;i++){cx+=pa.getX(i);cz+=pa.getZ(i);if(ga.getX(i)>.5){ax+=pa.getX(i);az+=pa.getZ(i);n++}}if(n)CV.gemA[k]=Math.atan2(ax/n-cx/pa.count,az/n-cz/pa.count)}
   /* 빛버섯 무리 */
   const capMt=new THREE.MeshLambertMaterial({color:CLIN('#4f9cff'),emissive:CLIN('#2f6fe8')}),dotMt=new THREE.MeshBasicMaterial({color:CLIN('#eafcff')}),stMt=new THREE.MeshLambertMaterial({color:CLIN('#d6ccff'),emissive:CLIN('#262c66')});
   const capG=new THREE.SphereGeometry(1,10,6,0,6.283,0,1.5708),stG=new THREE.CylinderGeometry(.22,.3,1,7),dG=new THREE.SphereGeometry(.11,5,4);
@@ -4005,7 +4006,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const CVITEM={stone:['돌',2,'돌'],copper_ore:['구리 광석',1,'구리 광석'],iron_ore:['철광석',1,'철광석'],silver_ore:['은 광석',1,'은 광석'],gold_ore:['금 광석',1,'금 광석']};
  const cvRefresh=()=>{const d=window.__GDAY?window.__GDAY():0;if(d===CV.day)return;CV.day=d;let sd=(d*7919+13)%233280;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
   const T=['stone','stone','stone','copper_ore','copper_ore','iron_ore','iron_ore','silver_ore',rnd()<.45?'gold_ore':'iron_ore'];for(let i=T.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[T[i],T[j]]=[T[j],T[i]]}
-  CV.ores.forEach((o,i)=>{o.k=T[i];o.mesh.geometry=CV.G[o.k];o.gone=false;o.hits=0;o.mesh.visible=true});CV.shr.forEach(m=>{m.gone=false;m.g.visible=true})};
+  CV.ores.forEach((o,i)=>{o.k=T[i];o.mesh.geometry=CV.G[o.k];o.mesh.rotation.y=(CV.gemA&&CV.gemA[o.k]!=null)?Math.PI-CV.gemA[o.k]+(o.jit||0):(o.r0||0);o.gone=false;o.hits=0;o.mesh.visible=true});CV.shr.forEach(m=>{m.gone=false;m.g.visible=true})};
  const cvBlocks=()=>CV.block.filter(q=>q[3]!=='o').concat(CV.ores.filter(o=>!o.gone).map(o=>[o.x,o.z,o.r+.7,'o']));
  const cvNear=()=>{let b=null,bd=1e9;for(const o of CV.ores){if(o.gone||Math.abs(P.y-o.y)>1)continue;const d=Math.hypot(P.x-o.wx,P.z-o.wz)-o.r-.7;if(d<1.6&&d<bd){bd=d;b=o;o.cvL=`⛏ ${o.k==='stone'?'바위':CVITEM[o.k][0]} 캐기 ${'●'.repeat(o.hits)}${'○'.repeat(3-o.hits)}`}}
   for(const m of CV.shr){if(m.gone||Math.abs(P.y-m.y)>1)continue;const d=Math.hypot(P.x-m.wx,P.z-m.wz)-1.4;if(d<1.4&&d<bd){bd=d;b=m;m.cvL='🍄 빛버섯 줍기'}}return b};
