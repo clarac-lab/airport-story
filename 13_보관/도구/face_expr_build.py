@@ -10,8 +10,15 @@ fm=uv[...,2]>.5;front=np.zeros((N,N),bool);front[np.clip((uv[...,1][fm]*N).astyp
 cv2.ellipse(reg,(282,560),(140,105),0,0,360,1,-1);cv2.ellipse(reg,(728,556),(140,105),0,0,360,1,-1);cv2.ellipse(reg,(510,755),(80,45),0,0,360,1,-1)
 for nm,f in [('blink','blink_clean.png'),('surprise','surprise_al.png'),('sad','sad_al.png'),('half','half_al.png')]:
   im8=cv2.imread(f);im=im8.astype(np.float32)
+  rg=reg.copy()
+  if nm=='half':  # 반감음: 입은 기본 얼굴 그대로, 눈가 피부색은 기본 얼굴에 맞춤(경계가 안 보이게)
+    rg=np.zeros((N,N),np.uint8);cv2.ellipse(rg,(282,560),(140,105),0,0,360,1,-1);cv2.ellipse(rg,(728,556),(140,105),0,0,360,1,-1)
+    bf=cv2.imread('base_front_new.png').astype(np.float32);vb=cv2.cvtColor(bf.astype(np.uint8),cv2.COLOR_BGR2HSV)[...,2];vi=cv2.cvtColor(im8,cv2.COLOR_BGR2HSV)[...,2]
+    sk=((hair(im8)==0)&(hair(bf.astype(np.uint8))==0)&(vb>170)&(vi>170)).astype(np.float32)
+    Dd=cv2.GaussianBlur((bf-im)*sk[...,None],(0,0),25);Ww=cv2.GaussianBlur(sk,(0,0),25)
+    im=np.clip(im+Dd/np.maximum(Ww,1e-3)[...,None],0,255);cv2.imwrite('half_tone.png',im.astype(np.uint8))
   hr=hair(im8) if nm=='half' else cv2.dilate(hair(ref)|hair(im8),np.ones((5,5),np.uint8))  # 반감음은 머리카락 바로 옆까지 그림대로 (눈매 끝이 지워지지 않게)
-  d=(reg>0)&(hr==0)
+  d=(rg>0)&(hr==0)
   a=cv2.GaussianBlur(cv2.erode(d.astype(np.uint8),np.ones((9,9),np.uint8)).astype(np.float32),(0,0),4)
   m=(a>0.01)&(uv[...,2]>.5)
   u=np.clip((uv[...,0][m]*N).astype(int),0,N-1);v=np.clip((uv[...,1][m]*N).astype(int),0,N-1)

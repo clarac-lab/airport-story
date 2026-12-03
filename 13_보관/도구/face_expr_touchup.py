@@ -14,3 +14,8 @@ ok=fm&(reg>0)&~hairT&tex_bad[V,U]
 acc=np.zeros((N,N,3));cnt=np.zeros((N,N));np.add.at(acc,(V[ok],U[ok]),t[ok].astype(float));np.add.at(cnt,(V[ok],U[ok]),1)
 h=cnt>0;T[h]=(acc[h]/cnt[h][:,None]).astype(np.uint8)
 cv2.imwrite(P,T,[cv2.IMWRITE_JPEG_QUALITY,95]);print(nm,'bad px',int(bad.sum()),'texels',int(h.sum()))
+# 머리카락 텍셀은 기본 얼굴 그대로 (표정 그림 때문에 머리에 얼룩이 생기지 않게)
+b=cv2.imread('/home/claude/airport-story/b/Me.jpg');h=cv2.imread(P);hs=cv2.cvtColor(b,cv2.COLOR_BGR2HSV)
+hairB=(b[...,2]>150)&(b[...,1]<95)&(b[...,0]<110)&((hs[...,0]<4)|(hs[...,0]>165))&(hs[...,2]>170)
+hairB=cv2.morphologyEx(hairB.astype(np.uint8),cv2.MORPH_OPEN,np.ones((2,2),np.uint8))>0
+fx=hairB&(np.abs(h.astype(int)-b.astype(int)).max(2)>25);h[fx]=b[fx];cv2.imwrite(P,h,[cv2.IMWRITE_JPEG_QUALITY,95])
