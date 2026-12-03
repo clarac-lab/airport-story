@@ -2832,7 +2832,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const nWater=(x,z)=>{try{const MM=window.__MAP;if(!MM||!MM.WM)return false;const i=Math.round((x-MM.X0)/MM.D),j=Math.round((z-MM.Z0)/MM.D);if(i<1||j<1||i>=MM.NX-1||j>=MM.NZ-1)return true;return !!MM.WM[j*MM.NX+i]}catch(e){return false}};
  const nOK=(x,z)=>!nSolid(x,z,.8)&&!nWater(x,z);
  const nGy=(x,z)=>{let y=groundLv(x,z)*TS;for(const d of(window.__DECKS||[]))if(Math.abs(x-d[0])<d[2]/2&&Math.abs(z-d[1])<d[3]/2)y=Math.max(y,d[4]);return y};
- const nBlock=()=>{const t=(typeof DAY!=='undefined')?DAY.t:.5;return (t<.25||t>=.88)?'night':t<.38?'home':t<.72?'work':'eve'};
+ const nBlock=o=>{let t=((typeof DAY!=='undefined')?DAY.t:.5)+(o||0);t-=Math.floor(t);return (t<.25||t>=.88)?'night':t<.38?'home':t<.72?'work':'eve'};
  const nAnchor=(n,bl)=>{const nm=bl==='work'?n.work:bl==='eve'?'식당':n.home;const b=nB(nm)||nB(n.home)||nB('관사');if(!b)return null;let ax=b.door[0],az=b.door[1]-2.5;
   if(bl==='eve'){for(let k=0;k<12;k++){const x=ax+(Math.random()-.5)*14,z=az-Math.random()*8;if(nOK(x,z)){ax=x;az=z;break}}}return [ax,az]};
  const npcTex={};const nTex=(k,v)=>{const id=k+v;if(!npcTex[id]){const t=new THREE.TextureLoader().load(window.NPCSPR[k][v]);t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.NearestFilter;npcTex[id]=t}return npcTex[id]};
@@ -2842,20 +2842,20 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const g=new THREE.Group();g.add(sp);g.add(sh);g.userData={sp,sh};return g};
  const npcSetup=()=>{if(!window.NPCSPR){if(!npcInit){npcInit=1;const sc=document.createElement('script');sc.src='b/npc.js';document.head.appendChild(sc)}return}
   if(!(window.SOLID||[]).length||NPC.length)return;const bl=nBlock();
-  for(const [k,nm,home,work] of NPCDEF){if(!window.NPCSPR[k])continue;const n={k,nm,home,work,hearts:0,td:-1,gd:-1,mode:'idle',wait:Math.random()*3,op:1,bl:null,v:'f'};
+  for(const [k,nm,home,work] of NPCDEF){if(!window.NPCSPR[k])continue;const n={k,nm,home,work,hearts:0,td:-1,gd:-1,mode:'idle',wait:Math.random()*3,op:1,bl:null,v:'f',jo:(Math.random()-.5)*.05};/* 12/3 jo: 사람마다 나오고 들어가는 시각을 ±36분 어긋나게 → 한꺼번에 몰리지 않음 */
    const a=nAnchor(n,bl);if(!a)continue;n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*4;n.z=a[1]+(Math.random()-.5)*4;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}
-   n.g=npcMesh(k);S.add(n.g);n.bl=bl;if(bl==='night'){n.inside=1;n.op=0;n.g.visible=false}NPC.push(n)}
+   n.g=npcMesh(k);S.add(n.g);const bl2=nBlock(n.jo);n.bl=bl2;if(bl2==='night'||bl2==='home'){n.inside=1;n.op=0;n.g.visible=false}NPC.push(n)}
   if(npcLoad){npcApply(npcLoad);npcLoad=null}};
  const npcApply=d=>{if(!d)return;if(d.day!=null)npcDay=d.day;for(const n of NPC){const h=d.h&&d.h[n.k];if(h){n.hearts=h[0];n.td=h[1];n.gd=h[2]}}};
  window.__SAVEX=()=>({day:npcDay,h:Object.fromEntries(NPC.map(n=>[n.k,[n.hearts,n.td,n.gd]]))});
  window.__LOADX=d=>{if(NPC.length)npcApply(d);else npcLoad=d};
- const nv=new THREE.Vector3(),cf=new THREE.Vector3();
+ window.__NPCs=()=>NPC.map(n=>[n.k,n.inside?1:0,n.bl]);/* 확인용 */const nv=new THREE.Vector3(),cf=new THREE.Vector3();
  const npcStep=(t,dt)=>{npcSetup();if(!NPC.length)return;const T=(typeof DAY!=='undefined')?DAY.t:.5;if(npcLT!==null&&npcLT>.9&&T<.1)npcDay++;npcLT=T;
   const bl=nBlock();cam.getWorldDirection(cf);cf.y=0;cf.normalize();const rx=-cf.z,rz=cf.x;
   const lit=T<.22||T>.82?.5:T<.28?.5+(T-.22)/.06*.5:T>.76?1-(T-.76)/.06*.5:1;
-  for(const n of NPC){
+  for(const n of NPC){const bl=nBlock(n.jo);/* 12/3 사람마다 시각 어긋남 */
    if(n.bl!==bl){n.bl=bl;n.mode='move'}
-   if(n.mode==='move'){n.op=Math.max(0,n.op-dt*1.6);if(n.op<=0){if(bl==='night'){n.inside=1;n.g.visible=false;n.mode='idle'}else{const a=nAnchor(n,bl);if(a){n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*3;n.z=a[1]+(Math.random()-.5)*3;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}}n.inside=0;n.g.visible=true;n.mode='idle';n.wait=1+Math.random()*2}}}
+   if(n.mode==='move'){n.op=Math.max(0,n.op-dt*1.6);if(n.op<=0){if(bl==='night'||bl==='home'){/* 12/3: 아침(출근 전)엔 각자 집 안 — 시작할 때 관사 앞에 몰려 있던 것 */n.inside=1;n.g.visible=false;n.mode='idle'}else{const a=nAnchor(n,bl);if(a){n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*3;n.z=a[1]+(Math.random()-.5)*3;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}}n.inside=0;n.g.visible=true;n.mode='idle';n.wait=1+Math.random()*2}}}
    else if(!n.inside&&n.op<1)n.op=Math.min(1,n.op+dt*1.6);
    if(n.inside)continue;
    let walking=false;
