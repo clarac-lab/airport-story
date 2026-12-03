@@ -1533,6 +1533,53 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
     else{const L=.5*sw;if(Pp.leg_F_L)Pp.leg_F_L.rotation.x=L;if(Pp.leg_B_R)Pp.leg_B_R.rotation.x=L;if(Pp.leg_F_R)Pp.leg_F_R.rotation.x=-L;if(Pp.leg_B_L)Pp.leg_B_L.rotation.x=-L}
     if(Pp.head){const peck=S2.bird?Math.max(0,Math.sin(a.ph*7))**4*.5:Math.sin(a.ph*2.2)*.08+.35;Pp.head.rotation.x=a.gz*peck;Pp.head.rotation.y=a.look+(a.st==='idle'&&!near?Math.sin(a.ph*.7)*.25*(1-a.gz):0)}
     if(Pp.tail)Pp.tail.rotation.y=Math.sin(a.ph*5)*.06}}}
+ /* ---- 🐾 공항 동물 (12/3, airport_animals v4 + extra): 정적 GLB를 부위(몸·머리·꼬리·다리 4)로 나눠 b/pets.bin에 담음 → 걷기·고개·꼬리 연출
+    · 메인: 공항 비글(탐지견, 터미널 앞) · 노랑 고양이(격납고 앞, 낮엔 거의 잠 — '볼트'/'너트') · 여우(별빛 여우 가족: 어미 + 새끼 2, 비행장 울타리 근처)
+    · 그 밖: 셰퍼드(관제탑 앞 보안 순찰) · 회색 고양이(관사) · 삼색 고양이(빵집·카페) · 토끼 2 · 너구리 · 사슴(수컷·암컷, 뒷산)
+    · 크기: 모델 키 × 1.6 (주인공 5.4 기준, 비글 약 2.4 · 사슴 약 3.8) */
+ {const PT=window.__PETS={list:[],ready:0};
+  const SPC={beagle:{spd:1.6,dog:1},shepherd:{spd:1.7,dog:1},tabby:{spd:1.1,cat:1,sleepy:.75},graycat:{spd:1.1,cat:1,sleepy:.45},calico:{spd:1.1,cat:1,sleepy:.45},
+   fox:{spd:1.5,wild:1},foxcub:{spd:1.3,wild:1,cub:1},rabbit:{spd:1.4,hop:1,wild:1},tanuki:{spd:.9,wild:1},deer:{spd:1.1,wild:1,tall:1},doe:{spd:1.1,wild:1,tall:1}};
+  const K=1.6;
+  const MM=()=>window.__MAP;
+  const walk=(x,z,lv)=>{const M2=MM();if(!M2)return false;const i=Math.round((x-M2.X0)/M2.D),j=Math.round((z-M2.Z0)/M2.D);if(i<2||j<2||i>=M2.NX-2||j>=M2.NZ-2)return false;const k=j*M2.NX+i;if(M2.WM&&M2.WM[k])return false;if(lv!=null&&groundLv(x,z)!==lv)return false;
+   for(const b of (window.SOLID||[]))if(x>b.x0-.8&&x<b.x1+.8&&z>b.z0-.8&&z<b.z1+.8)return false;return true};
+  const spot=(x,z)=>{for(let r=0;r<40;r+=1.5)for(let a=0;a<12;a++){const t=a/12*6.283,xx=x+Math.cos(t)*r,zz=z+Math.sin(t)*r;if(walk(xx,zz)){const lv=groundLv(xx,zz);let ok=1;for(let q=0;q<8;q++){const u=q/8*6.283;if(!walk(xx+Math.cos(u)*3,zz+Math.sin(u)*3,lv)){ok=0;break}}if(ok)return [xx,zz]}}return null};
+  const bfront=(nm,d)=>{const b=(MM().BLD||[]).find(q=>q[0]===nm);return b?[b[1],b[2]-b[4]/2-(d||5)]:null};
+  let MAT=null;
+  const mk=(H,buf,B0,k)=>{const E=H[k],QS=H._qs,root=new THREE.Group(),bob=new THREE.Group();root.add(bob);const P0={};
+   for(const g in E.parts){const o=E.parts[g];const q=new Int16Array(buf,B0+o.p,o.nv*3),n=new Int8Array(buf,B0+o.n,o.nv*3),c=new Uint8Array(buf,B0+o.c,o.nv*3),ix=new Uint16Array(buf,B0+o.i,o.ni);
+    const pos=new Float32Array(o.nv*3),nor=new Float32Array(o.nv*3),col=new Float32Array(o.nv*3);for(let i=0;i<o.nv*3;i++){pos[i]=q[i]/32767*QS;nor[i]=n[i]/127;col[i]=Math.pow(c[i]/255,2.2)*1.12}
+    const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));G.setAttribute('color',new THREE.BufferAttribute(col,3));G.setIndex(new THREE.BufferAttribute(ix,1));G.computeBoundingSphere();
+    const pv=new THREE.Group();pv.position.set(o.pv[0],o.pv[1],o.pv[2]);const m=new THREE.Mesh(G,MAT);m.castShadow=g==='body'||g==='head';m.receiveShadow=true;pv.add(m);bob.add(pv);P0[g]=pv}
+   root.scale.setScalar(K);return {root,bob,P:P0}};
+  const HOMES=()=>{const T=(nm,d)=>bfront(nm,d);return [
+   ['beagle',T('터미널',7)],['tabby',T('격납고',6)],['shepherd',T('관제탑',6)],['graycat',T('관사',5)],['calico',T('빵집',5)],
+   ['fox',MF(150,-6)],['foxcub',MF(150,-6)],['foxcub',MF(150,-6)],['rabbit',MF(-56,112)],['rabbit',MF(-56,112)],['tanuki',MF(112,168)],['deer',MF(70,250)],['doe',MF(70,250)]]};
+  const start=()=>{if(!MM()||!(window.SOLID||[]).length||!PT.buf)return setTimeout(start,800);
+   MAT=wetify?wetify(new THREE.MeshLambertMaterial({vertexColors:true})):new THREE.MeshLambertMaterial({vertexColors:true});MAT.customProgramCacheKey=()=>'pets';
+   const buf=PT.buf,dv=new DataView(buf),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),B0=4+hl;
+   const used={};for(const [k,h] of HOMES()){if(!h||!H[k])continue;const key=h[0].toFixed(0)+','+h[1].toFixed(0);const n=used[key]=(used[key]||0)+1;const sp=spot(h[0]+(n-1)*2.5,h[1]+((n*7)%3-1)*2);if(!sp)continue;
+    const a=mk(H,buf,B0,k);const x=sp[0],z=sp[1];a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
+    PT.list.push(Object.assign(a,{k,S2:SPC[k],hx:sp[0],hz:sp[1],lv:groundLv(x,z),x,z,h:a.root.rotation.y,tx:x,tz:z,st:'idle',w:1+Math.random()*3,ph:Math.random()*6,look:0,sl:0,wk:0}))}
+   PT.ready=1};
+  fetch('b/pets.bin').then(r=>r.arrayBuffer()).then(b=>{PT.buf=b;start()}).catch(e=>{window.__petErr='load '+e});
+  let lastT=0;const petStep=t=>{if(!PT.ready)return;const dt=Math.min(.1,Math.max(0,t-(lastT||t)));lastT=t;const night=(typeof DAY!=='undefined')&&(DAY.t<.22||DAY.t>.8);
+   for(const a of PT.list){const dP=Math.hypot(P.x-a.x,P.z-a.z);a.root.visible=dP<140&&!window.__cvIn;if(dP>90)continue;const S2=a.S2;a.ph+=dt;const near=dP<4;let mv=0;
+    /* 고양이는 낮잠: 노랑 고양이는 낮에 75% 시간 잠 */const sleepNow=S2.cat&&!near&&((Math.sin(a.ph*.05+a.hx)*.5+.5)<S2.sleepy);a.sl+=((sleepNow&&a.st==='idle'?1:0)-a.sl)*Math.min(1,dt*1.5);
+    if(near&&!S2.wild){a.st='idle';a.w=Math.max(a.w,1.5)}
+    /* 야생동물은 주인공이 다가오면 살짝 물러남 */if(near&&S2.wild&&a.st!=='flee'){const th=Math.atan2(a.x-P.x,a.z-P.z);for(let k=0;k<6;k++){const r=5+k,x=a.x+Math.sin(th)*r,z=a.z+Math.cos(th)*r;if(walk(x,z,a.lv)&&Math.hypot(x-a.hx,z-a.hz)<16){a.tx=x;a.tz=z;a.st='flee';break}}}
+    if(a.st==='idle'){a.w-=dt;if(a.w<=0&&!near&&a.sl<.1){const R=S2.wild?9:6;for(let k=0;k<6;k++){const r=2+Math.random()*R,t2=Math.random()*6.28,x=a.hx+Math.cos(t2)*r,z=a.hz+Math.sin(t2)*r;if(walk(x,z,a.lv)){a.tx=x;a.tz=z;a.st='walk';break}}if(a.st!=='walk')a.w=1+Math.random()*2}}
+    else{const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);if(d<.3){a.st='idle';a.w=(S2.cat?4:2)+Math.random()*5}else{const th=Math.atan2(dx,dz);let dh=Math.atan2(Math.sin(th-a.h),Math.cos(th-a.h));a.h+=dh*Math.min(1,dt*4);
+      if(Math.abs(dh)<.7){const v=S2.spd*(a.st==='flee'?2.2:1)*K*dt;const nx=a.x+Math.sin(a.h)*v,nz=a.z+Math.cos(a.h)*v;if(walk(nx,nz,a.lv)&&Math.hypot(P.x-nx,P.z-nz)>2){a.x=nx;a.z=nz;mv=1}else{a.st='idle';a.w=1}}}}
+    let lk=0;if(near&&!S2.wild){const th=Math.atan2(P.x-a.x,P.z-a.z);lk=Math.atan2(Math.sin(th-a.h),Math.cos(th-a.h));lk=Math.max(-.8,Math.min(.8,lk))}a.look+=(lk-a.look)*Math.min(1,dt*4);
+    a.wk+=((mv?1:0)-a.wk)*Math.min(1,dt*6);const w=a.ph*9*S2.spd,sw=mv?Math.sin(w):0,Pp=a.P;
+    a.root.position.set(a.x,groundLv(a.x,a.z)*TS-a.sl*.4*K,a.z);a.root.rotation.y=a.h;
+    const hop=S2.hop?a.wk*Math.abs(Math.sin(w*.8))*.35:a.wk*Math.abs(Math.sin(w))*.05;a.bob.position.y=hop;a.bob.rotation.z=a.wk*Math.sin(w)*.035;a.bob.rotation.x=S2.hop?-a.wk*Math.sin(w*.8)*.12:0;
+    const L=(S2.hop?.25:.55)*sw;if(Pp.legFL)Pp.legFL.rotation.x=L;if(Pp.legBR)Pp.legBR.rotation.x=L;if(Pp.legFR)Pp.legFR.rotation.x=-L;if(Pp.legBL)Pp.legBL.rotation.x=-L;
+    if(Pp.head){Pp.head.rotation.x=a.sl*.35+(a.st==='idle'&&!near&&!S2.cat?Math.max(0,Math.sin(a.ph*.6))*.25:0)+(S2.dog&&!mv?Math.sin(a.ph*1.7)*.04:0);Pp.head.rotation.y=a.look+(a.st==='idle'&&!near&&a.sl<.5?Math.sin(a.ph*.5+a.hx)*.35:0);Pp.head.rotation.z=near&&S2.dog?Math.sin(a.ph*1.3)*.12:0}
+    if(Pp.tail){const wag=S2.dog?(near?.7:mv?.35:.15)*Math.sin(a.ph*(near?16:9)):S2.cat?Math.sin(a.ph*1.6)*.25*(1-a.sl*.7):Math.sin(a.ph*3)*.12;Pp.tail.rotation.y=wag}}};
+  const prevAni=window.__aniStep;window.__aniStep=t=>{if(prevAni)prevAni(t);try{petStep(t)}catch(e){window.__petErr=e.message}}}
  /* ---- 낮은 잔디 (발헤임식 '보이는 곳에만'): 풀 자리는 좌표마다 고정(해시) → 다시 와도 같은 자리에 같은 풀.
     그리는 건 카메라 화면 가운데를 중심으로 한 사각형 안만. 사각형이 움직이면 밖으로 나간 칸만 반대쪽 새 칸으로 바꿔 씀(되감기 격자).
     가장자리 8m는 풀 키가 서서히 0 → 칸이 바뀌어도 툭 튀지 않음. 동숲풍 저폴리: 잎 6가닥 삼각형 다발, 키 0.3~0.6m, 바닥 색 그대로 + 끝만 살짝 밝게 (v221) ---- */
