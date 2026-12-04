@@ -2898,7 +2898,40 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  /* 나중에 3D 모델로 바꿀 자리: 지금은 도트 판(Sprite) */
  const npcMesh=k=>{const m=new THREE.SpriteMaterial({map:nTex(k,'f'),transparent:true,alphaTest:.3});const sp=new THREE.Sprite(m);sp.center.set(.5,0);
   const sh=new THREE.Mesh(new THREE.CircleGeometry(1.1,16),new THREE.MeshBasicMaterial({color:0x20182a,transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;
-  const g=new THREE.Group();g.add(sp);g.add(sh);g.userData={sp,sh};return g};
+  const g=new THREE.Group();g.add(sp);g.add(sh);g.userData={sp,sh};if(N3D[k])n3dLoad(k).then(d=>{try{n3dMake(g,d)}catch(e){console.error('n3d',k,e)}}).catch(e=>console.warn('n3d',k,e));return g};
+ /* 12/4 주민 3D: 믹사모로 리깅한 FBX를 tools/fbx_to_skn.py로 바꾼 b/n3d_<키>.js(메시·뼈·대기/걷기 동작) + b/n3d_<키>.webp.
+    목록(N3D)에 있는 주민만 도트 판 대신 3D로 나옴 (불러오기 전·실패하면 도트 그대로). 움직이면 걷기, 멈추면 대기 동작을 섞어 바꿈.
+    키: 주인공과 같은 5.4 (믹사모 모델 키 1.6) · 정면 +z · 뼈는 평평하게(모델 좌표 그대로) 저장해 부모 관계 계산 없이 바로 재생 */
+ const N3D={astro2:1,ian:1},n3dP={},N3H=5.4/1.6;
+ const sknParse=buf=>{const dv=new DataView(buf),nv=dv.getUint32(4,true),ni=dv.getUint32(8,true),nb=dv.getUint32(12,true),nc=dv.getUint32(16,true);let o=20;const f=new Float32Array(buf.slice(o,o+24));o+=24;const al=()=>{o+=(4-o%4)%4};
+  const qp=new Int16Array(buf.slice(o,o+nv*6));o+=nv*6;al();const qn=new Int8Array(buf,o,nv*4);o+=nv*4;const qu=new Uint16Array(buf.slice(o,o+nv*4));o+=nv*4;const si=new Uint8Array(buf,o,nv*4);o+=nv*4;const sw=new Uint8Array(buf,o,nv*4);o+=nv*4;
+  const big=nv>=65536,I=big?new Uint32Array(buf.slice(o,o+ni*4)):new Uint16Array(buf.slice(o,o+ni*2));o+=ni*(big?4:2);al();
+  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),SI=new Uint16Array(nv*4),SW=new Float32Array(nv*4);
+  for(let i=0;i<nv;i++){for(let a=0;a<3;a++){P[i*3+a]=(qp[i*3+a]+32768)/65535*(f[3+a]-f[a])+f[a];N[i*3+a]=qn[i*4+a]/127}U[i*2]=qu[i*2]/65535;U[i*2+1]=qu[i*2+1]/65535;for(let a=0;a<4;a++){SI[i*4+a]=si[i*4+a];SW[i*4+a]=sw[i*4+a]/255}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(SI,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingBox();g.computeBoundingSphere();
+  const bi=[];for(let b=0;b<nb;b++){bi.push(new THREE.Matrix4().fromArray(new Float32Array(buf.slice(o,o+64))));o+=64}
+  const ck={},td=new TextDecoder();for(let c=0;c<nc;c++){const l=dv.getUint32(o,true);o+=4;const nm=td.decode(new Uint8Array(buf,o,l));o+=l;al();const nf=dv.getUint32(o,true),fps=dv.getFloat32(o+4,true);o+=8;const A=new Float32Array(buf.slice(o,o+nf*nb*28));o+=nf*nb*28;
+   const tr=[],tm=new Float32Array(nf);for(let i=0;i<nf;i++)tm[i]=i/fps;for(let b=0;b<nb;b++){const pp=new Float32Array(nf*3),qq=new Float32Array(nf*4);for(let i=0;i<nf;i++){const q=(i*nb+b)*7;pp.set(A.subarray(q,q+3),i*3);qq.set(A.subarray(q+3,q+7),i*4)}tr.push(new THREE.VectorKeyframeTrack('b'+b+'.position',tm,pp),new THREE.QuaternionKeyframeTrack('b'+b+'.quaternion',tm,qq))}
+   ck[nm]=new THREE.AnimationClip(nm,(nf-1)/fps,tr)}
+  return {g,bi,nb,ck}};
+ const n3dLoad=k=>n3dP[k]||(n3dP[k]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='b/n3d_'+k+'.js';sc.onload=()=>{try{const r=atob(window.SKNS[k]);delete window.SKNS[k];sc.remove();const u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);const d=sknParse(u.buffer);d.tx=new THREE.TextureLoader().load('b/n3d_'+k+'.webp');d.tx.encoding=THREE.sRGBEncoding;d.tx.anisotropy=4;res(d)}catch(e){rej(e)}};sc.onerror=()=>rej(Error('load n3d '+k));document.head.appendChild(sc)}));
+ const n3dMake=(g,d)=>{const mt=new THREE.MeshStandardMaterial({map:d.tx,roughness:.78,metalness:0,skinning:true});mt.color.setRGB(.93,.93,.93);try{if(typeof snowify==='function')snowify(mt,.6,.55,.9);if(typeof wetify==='function')wetify(mt,.4)}catch(e){}
+  {const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=1.18;reflectedLight.directSpecular*=.5;{float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+.45*fcv*fcv;}')};mt.customProgramCacheKey=()=>'n3d1'}/* 주인공과 같은 무광·클레이 명암 */
+  const arm=new THREE.Group(),bones=[];for(let b=0;b<d.nb;b++){const bn=new THREE.Bone();bn.name='b'+b;arm.add(bn);bones.push(bn)}
+  const sm=new THREE.SkinnedMesh(d.g,mt);sm.add(arm);sm.bind(new THREE.Skeleton(bones,d.bi),new THREE.Matrix4());sm.castShadow=true;
+  const root=new THREE.Group();root.add(sm);root.scale.setScalar(N3H);
+  const mx=new THREE.AnimationMixer(sm),ac={};for(const c in d.ck){ac[c]=mx.clipAction(d.ck[c]);ac[c].play();ac[c].setEffectiveWeight(c==='idle'?1:0)}
+  if(ac.idle)ac.idle.time=Math.random()*d.ck.idle.duration;if(ac.walk)ac.walk.timeScale=.9;mx.update(0);
+  g.add(root);g.userData.m3={root,sm,mt,mx,ac,w:0,hd:Math.random()*6.28};g.userData.sp.visible=false};
+ const n3dStep=(n,M,dt)=>{const sp=n.g.userData.sp,by=sp.position.y;sp.position.y=0;/* 몸짓(통통 뛰기)은 도트 판 높이로 들어옴 → 3D 몸에 옮김 */
+  const px=M.px===undefined?n.x:M.px,pz=M.pz===undefined?n.z:M.pz,ddx=n.x-px,ddz=n.z-pz,dd=Math.hypot(ddx,ddz);M.px=n.x;M.pz=n.z;
+  const mv=dd>.004&&dd<2;/* 순간이동(집 안팎·이야기 자리)은 걷기로 안 침 */M.mvT=mv?.15:Math.max(0,(M.mvT||0)-dt);const wk=M.mvT>0;
+  let tg=null;if(mv)tg=Math.atan2(ddx,ddz);else if(n.mode==='talk')tg=Math.atan2(P.x-n.x,P.z-n.z);else if(n.ep&&n.hd!==undefined)tg=n.hd;
+  if(tg!==null){let a=tg-M.hd;a=Math.atan2(Math.sin(a),Math.cos(a));M.hd+=a*Math.min(1,dt*10)}
+  M.root.rotation.y=M.hd;M.root.position.y=wk?0:by;
+  M.w+=((wk?1:0)-M.w)*Math.min(1,dt*8);if(M.ac.idle)M.ac.idle.setEffectiveWeight(1-M.w);if(M.ac.walk)M.ac.walk.setEffectiveWeight(M.w);M.mx.update(dt);
+  const tr=n.op<.999;if(M.mt.transparent!==tr){M.mt.transparent=tr;M.mt.needsUpdate=true}M.mt.opacity=n.op};
+ window.__n3d=()=>NPC.filter(n=>n.g.userData.m3).map(n=>[n.k,+n.g.userData.m3.w.toFixed(2),n.mode,+n.x.toFixed(1),+n.z.toFixed(1),n.inside?1:0]);/* 확인용 */
  const npcSetup=()=>{if(!window.NPCSPR){if(!npcInit){npcInit=1;const sc=document.createElement('script');sc.src='b/npc.js';document.head.appendChild(sc)}return}
   if(!(window.SOLID||[]).length||NPC.length>=NPCDEF.length)return;if(NPC.length&&(npcSetup.c=(npcSetup.c||0)+1)%90)return;/* 12/4 건물이 늦게 불러와져 집·일터를 못 찾은 주민은 나중에 다시 (예전엔 처음 한 번만 → 3명만 나옴) */const bl=nBlock();
   for(const [k,nm,home,work] of NPCDEF){if(!window.NPCSPR[k]||NPC.some(q=>q.k===k))continue;const n={k,nm,home,work,hearts:0,hp:0,td:-1,gd:-1,gw:[-1,0],ts:[],mode:'idle',wait:Math.random()*3,op:1,bl:null,v:'f',jo:(Math.random()-.5)*.05};/* 12/3 jo: 사람마다 나오고 들어가는 시각을 ±36분 어긋나게 → 한꺼번에 몰리지 않음 */
@@ -2921,7 +2954,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    if(n.mode==='talk'){n.wait-=dt;if(n.wait<=0)n.mode='idle';n.v='f'}
    else if(n.mode==='idle'){n.wait-=dt;if(n.wait<=0){for(let k=0;k<8;k++){const x=n.ax+(Math.random()-.5)*12,z=n.az+(Math.random()-.5)*10;const h=canGo(x,z),h0=canGo(n.x,n.z);if(nOK(x,z)&&h!==null&&h0!==null&&Math.abs(h-h0)<.5){n.tx=x;n.tz=z;n.mode='walk';break}}/* 같은 단 안에서만 목적지 고름 */if(n.mode!=='walk')n.wait=2}n.v='f'}
    else if(n.mode==='walk'){const dx=n.tx-n.x,dz=n.tz-n.z,d=Math.hypot(dx,dz);if(d<.3){n.mode='idle';n.wait=2+Math.random()*5}else{const sp=2.4*dt,nx=n.x+dx/d*sp,nz=n.z+dz/d*sp;const hN=canGo(nx,nz),hC=canGo(n.x,n.z);/* 절벽을 뚫고 오르내리지 않게 (계단·완만한 곳만) */if(!nOK(nx,nz)||hN===null||(hC!==null&&Math.abs(hN-hC)>.4)){n.mode='idle';n.wait=1.5}else{n.x=nx;n.z=nz;walking=true;const ux=dx/d,uz=dz/d,fa=ux*cf.x+uz*cf.z,sa=ux*rx+uz*rz;n.v=fa>.55?'b':fa<-.55?'f':sa>0?'r':'l'}}}
-   /* 단 가장자리에 걸쳐도 몸이 절벽 속에 묻히지 않게: 발 둘레 중 가장 높은 땅 */const hy=canGo(n.x,n.z),y=Math.max(nGy(n.x,n.z),hy===null?-1e9:hy);n.g.position.set(n.x,y,n.z);const sp=n.g.userData.sp,m=sp.material;
+   /* 단 가장자리에 걸쳐도 몸이 절벽 속에 묻히지 않게: 발 둘레 중 가장 높은 땅 */const hy=canGo(n.x,n.z),y=Math.max(nGy(n.x,n.z),hy===null?-1e9:hy);n.g.position.set(n.x,y,n.z);if(n.g.userData.m3){n3dStep(n,n.g.userData.m3,dt);n.g.userData.sh.material.opacity=.28*n.op;continue}const sp=n.g.userData.sp,m=sp.material;
    if(m.map!==nTex(n.k,n.v)){m.map=nTex(n.k,n.v);m.needsUpdate=true}
    const img=m.map.image;const ar=img&&img.width?img.width/img.height:.5;sp.scale.set(NH*ar*(img&&img.height?img.height/128:1),NH*(img&&img.height?img.height/128:1),1);
    sp.position.y=walking?Math.abs(Math.sin(t*9+n.x))*.18:0;m.opacity=n.op;m.color.setScalar(lit);n.g.userData.sh.material.opacity=.28*n.op}
@@ -3082,7 +3115,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const posOf=k=>{const n=actNPC(k);if(n)return [n.x,n.z];const a=EP.ext[k];if(a){const r=a.pet||a.root.position;return [r.x,r.z]}return null};
  const viewTo=(dx,dz)=>{cam.getWorldDirection(EPV);const fx=EPV.x,fz=EPV.z,fl=Math.hypot(fx,fz)||1;const f0=fx/fl,f1=fz/fl,rx=-f1,rz=f0;const sr=dx*rx+dz*rz,sf=dx*f0+dz*f1;return Math.abs(sr)>Math.abs(sf)*.8?(sr>0?'r':'l'):(sf>0?'b':'f')};
  const epFace=(k,t)=>{const p=posOf(k);if(!p)return;let q=null;if(t==='^sky'){const n=actNPC(k);if(n)n.v='b';return}if(t==='prop'){q=[p[0],p[1]-3]}else q=posOf(t);if(!q)return;const dx=q[0]-p[0],dz=q[1]-p[1];
-  const n=actNPC(k);if(n){n.v=viewTo(dx,dz);return}const a=EP.ext[k];if(a){const h=Math.atan2(dx,dz);if(a.pet)a.pet.h=h;else a.root.rotation.y=h}};
+  const n=actNPC(k);if(n){n.v=viewTo(dx,dz);n.hd=Math.atan2(dx,dz);return}const a=EP.ext[k];if(a){const h=Math.atan2(dx,dz);if(a.pet)a.pet.h=h;else a.root.rotation.y=h}};
  const MV=[];const epMove=(k,t)=>{const C=EP.cur;const p=posOf(k);if(!p||!C)return;let q=null;const other=C.hum.find(x=>x!==k)||C.hum[0];
   if(t==='near')q=posOf(other);else if(t&&t.startsWith('near_'))q=posOf(t.slice(5));else if(t==='camera_foreground')q=[C.c[0],C.c[1]-4.2];else if(t==='neutral_rest')q=[C.c[0]+.4,C.c[1]+3];else q=posOf(t);if(!q)return;
   let tx=q[0],tz=q[1];if(t==='near'||(t&&t.startsWith('near_'))){const dx=p[0]-q[0],dz=p[1]-q[1],d=Math.hypot(dx,dz)||1;tx=q[0]+dx/d*1.9;tz=q[1]+dz/d*1.9}
