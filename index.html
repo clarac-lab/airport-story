@@ -551,7 +551,7 @@ const SNOW=(()=>{
    sun.intensity*=1-(.3+.4*H)*this.f;HEMI.color.lerp(tc.set('#e4eeff'),.4*f);HEMI.groundColor.lerp(tc.set('#c8d4e2'),.6*this.cover);
    if(SKY.U){SKY.U.uTop.value.lerp(tc.setRGB(.42,.5,.6).multiplyScalar(kb),.8*this.f);SKY.U.uMid.value.lerp(tc.setRGB(.62,.7,.78).multiplyScalar(kb),.8*this.f);SKY.U.uHor.value.lerp(tc.setRGB(.78,.84,.9).multiplyScalar(kb),.8*this.f);SKY.U.uCl.value.lerp(tc.setRGB(.85,.88,.92).multiplyScalar(kb),.6*this.f);SKY.U.uRain.value=Math.max(SKY.U.uRain.value,.7*this.f)}
    if(POST&&POST.comp)POST.comp.uniforms.gv.value*=1-.6*this.f}}})();
-/* ---- 하루의 빛 (발헤임식): 시간 = 0 자정 · .25 해 뜸 · .5 정오 · .75 해 짐. 한 바퀴 24분.
+/* ---- 하루의 빛 (발헤임식): 시간 = 0 자정 · .25 해 뜸 · .5 정오 · .75 해 짐. 한 바퀴 30분(12/4, 예전 24분).
    해 색·세기, 하늘빛/땅빛, 안개 색, 하늘 그라데이션을 시간 키마다 정해 두고 그 사이를 부드럽게 섞음.
    해는 동쪽(화면 왼쪽)에서 떠서 머리 위를 지나 서쪽으로 지고, 밤엔 차가운 달빛이 반대편에서 비춤 ---- */
 const DAY=(()=>{const L=c=>new THREE.Color(c).convertSRGBToLinear(),H=c=>new THREE.Color(c);
@@ -568,7 +568,7 @@ const DAY=(()=>{const L=c=>new THREE.Color(c).convertSRGBToLinear(),H=c=>new THR
   [0.73,'#ff9a52',1.75,'#7c82d0','#6a5678',.52,'#c99aae','#3e4a9c','#c77aa6','#ff9e66','#ffc2a0',1.7],
   [0.79,'#a9c6ff',.26,'#3f4f80','#1c1b2a',.42,'#0f2433','#030a17','#08182b','#123049','#1a2236',2.6],
   [1.00,'#a9c6ff',.26,'#3f4f80','#1c1b2a',.42,'#0f2433','#030a17','#08182b','#123049','#1a2236',2.6]].map(k=>{const dk=k[0]>=.33&&k[0]<=.67;return [k[0],H(k[1]),k[2]*(dk?LOOK.sun:1),H(k[3]),H(k[4]),k[5]*(dk?LOOK.hemi:1),H(k[6]),L(k[7]),L(k[8]),L(k[9]),H(k[10]),k[11]]});
- const LEN=24*60;let T0=.36;try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('tod'))T0=+h.get('tod')}catch(e){}
+ const LEN=30*60/* 12/4 하루 = 실제 30분 (게임 1시간 = 실제 1분 15초) */;let T0=.36;try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('tod'))T0=+h.get('tod')}catch(e){}
  const tc=new THREE.Color(),v=new THREE.Vector3(),sv=new THREE.Vector3();
  const lerpC=(o,a,b,f)=>o.copy(a).lerp(b,f);
  let acc=T0,last=null;return {t:T0,fast:false,jump(tt){acc=Math.floor(acc)+tt+(tt<acc%1?1:0)},step(sec,cam){const dsec=last===null?0:Math.min(.1,sec-last);last=sec;acc+=dsec/(this.fast?60:LEN);const t=acc%1;this.t=t;{const el=document.getElementById('clock');if(el){const m=Math.floor(t*24*60);el.textContent=(m/60|0).toString().padStart(2,'0')+':'+(m%60).toString().padStart(2,'0')}}let i=0;while(i<K.length-2&&K[i+1][0]<=t)i++;const A=K[i],B=K[i+1];let f=(t-A[0])/((B[0]-A[0])||1);f=f*f*(3-2*f);
@@ -1992,7 +1992,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   /* 12/3 버섯 채집: 들판 버섯 5종을 하나씩 딸 수 있게 (모델 = 가방 그림과 같은 종류). 다시 나기: 게임 1~4일(설계 '매일 30% 재생' 평균) */
   const MNM={'01_rose_spotted':'빨간 점박이버섯','02_chestnut':'밤색버섯','03_cream_button':'크림버섯','04_lavender':'라벤더버섯','05_golden_chanterelle':'금빛 꾀꼬리버섯'};
   const mushGo=()=>{const GATH=window.__GATH;if(!GATH||window.__berry===undefined){setTimeout(mushGo,500);return}/* 열매 덤불 다음 순서로 (저장 순서 고정) */for(const k in MI){const L2=MI[k];const im=new THREE.InstancedMesh(MG[k],mm,L2.length);im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;
-   L2.forEach((a,i)=>{im.setMatrixAt(i,a[3]);const y=a[3].elements[13];GATH.push({x:a[0],z:a[1],y:y+.5,gy:y,item:MNM[k]||'버섯',gk:'mush',im,i0:i,mats:[a[3].clone()],ready:1,until:0,n:1,rad:1.25,regrow:(1+Math.random()*3)*24*60e3})});im.instanceMatrix.needsUpdate=true;S.add(im)}};mushGo();
+   L2.forEach((a,i)=>{im.setMatrixAt(i,a[3]);const y=a[3].elements[13];GATH.push({x:a[0],z:a[1],y:y+.5,gy:y,item:MNM[k]||'버섯',gk:'mush',im,i0:i,mats:[a[3].clone()],ready:1,until:0,n:1,rad:1.25,regrow:(1+Math.random()*3)*24*75e3})});im.instanceMatrix.needsUpdate=true;S.add(im)}};mushGo();
   flushAO();window.__mush={trees:nT,gold:nG,ring,total:pts.length}};go()}catch(e){console.error('mush',e)}};document.head.appendChild(sc5);
 }
 /* ---- 건물 자리 이름표 (버튼으로 켜고 끔) ---- */
@@ -2590,7 +2590,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
 
  /* ==== 열매 덤불 (블루베리·라즈베리): 기존 덤불 일부에 열매 송이를 얹음. 가까이 가서 따면 열매만 사라지고 게임 2일(실제 48분) 뒤 다시 열림 ==== */
  const GATH=[];window.__GATH=GATH;/* 확인용 */let gnear=null;
- const GREGROW=/berry=fast/.test(location.hash)?20e3:48*60e3;
+ const GREGROW=/berry=fast/.test(location.hash)?20e3:48*75e3;
  fetch('b/fruit3.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
   const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
   const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(o.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(o.n,Float32Array),3));const c=dec(o.c,Float32Array);for(let i=0;i<c.length;i++)c[i]=Math.pow(c[i],2.2)*1.35;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(dec(o.i,o.i32?Uint32Array:Uint16Array),1));return g};
@@ -2626,7 +2626,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
      const pick=[];if(cand.length){/* 가장 앞·가운데 쯤에서 시작해 이미 고른 것과 가장 먼 자리를 차례로 (화면 기준: x·y 거리) */cand.sort((a,b)=>(a.z+Math.abs(a.x)*.3)-(b.z+Math.abs(b.x)*.3));pick.push(cand[Math.floor(cand.length*.15)]);
       while(pick.length<FP&&pick.length<cand.length){let best=null,bd=-1;for(const p of cand){let md=1e9;for(const q of pick)md=Math.min(md,Math.hypot(p.x-q.x,(p.y-q.y)*1.3));if(md>bd){bd=md;best=p}}pick.push(best)}}
      const mats=[];for(let k=0;k<FP;k++){const p=pick[k%Math.max(1,pick.length)]||new THREE.Vector3(0,2.5,-1.6);const s=(F3?(gk==='cherry'?1.75:1.6):8.5)*(.92+rnd()*.16);q4.setFromAxisAngle(up,rnd()*6.283);m4.compose(new THREE.Vector3(x+p.x*sc,gy+p.y*sc+(F3?.42:.06*s),z+p.z*sc),q4,new THREE.Vector3(s,s,s));mats.push(m4.clone());im.setMatrixAt(ti*FP+k,m4)}
-    GATH.push({x,z,y:gy+2.2*sc,item,gk,im,i0:ti*FP,mats,ready:1,until:0,n:5,rad:3.2,regrow:/berry=fast/.test(location.hash)?20e3:72*60e3,tree:1,gy})});
+    GATH.push({x,z,y:gy+2.2*sc,item,gk,im,i0:ti*FP,mats,ready:1,until:0,n:5,rad:3.2,regrow:/berry=fast/.test(location.hash)?20e3:72*75e3,tree:1,gy})});
    im.instanceMatrix.needsUpdate=true});
   /* 커피나무 2그루: 카페 옆 빈 땅 (건물·길·가로등·덤불·시설 자리 피함). 열매 메시만 따로 숨김 */
   {const CF=window.COFFEE,cafe=(window.SOLID||[]).find(q=>q.nm==='카페');if(CF&&cafe){const PCx=window.__PC,LP=window.__lampPts||[],SH=window.__shrubPts||[];
@@ -2650,7 +2650,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    spots.forEach(([x,z],i)=>{const gy=groundLv(x,z)*TS-.05,sc=8/Math.max(4,CKB.top||5.5);const tq=new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283);const m4=new THREE.Matrix4().compose(new THREE.Vector3(x,gy,z),tq,new THREE.Vector3(sc,sc,sc));ti.setMatrixAt(i,m4);ci.setMatrixAt(i,m4);
     const mats=[];for(let k=0;k<FPc;k++){const bl=CBL[k%5],a=k*2.399963+rnd()*.5,ph=-.5+rnd()*1.1,r=bl[3]*1.02;lv.set(bl[0]+Math.cos(ph)*Math.cos(a)*r,bl[1]+Math.sin(ph)*bl[4]*r,bl[2]+Math.cos(ph)*Math.sin(a)*r).applyQuaternion(tq);
      const s=sc*(.9+rnd()*.25);const mm=new THREE.Matrix4().compose(new THREE.Vector3(x+lv.x*sc,gy+lv.y*sc,z+lv.z*sc),new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283),new THREE.Vector3(s,s,s));mats.push(mm);fi.setMatrixAt(i*FPc+k,mm)}
-    (window.SOLID=window.SOLID||[]).push({nm:'prop',x0:x-.7,x1:x+.7,z0:z-.7,z1:z+.7,door:[1e9,1e9]});GATH.push({x,z,y:gy+3*sc,item:'커피 체리',gk:'coffee',im:fi,i0:i*FPc,mats,ready:1,until:0,n:3,rad:2.4,regrow:/berry=fast/.test(location.hash)?20e3:72*60e3,tree:1,gy})});
+    (window.SOLID=window.SOLID||[]).push({nm:'prop',x0:x-.7,x1:x+.7,z0:z-.7,z1:z+.7,door:[1e9,1e9]});GATH.push({x,z,y:gy+3*sc,item:'커피 체리',gk:'coffee',im:fi,i0:i*FPc,mats,ready:1,until:0,n:3,rad:2.4,regrow:/berry=fast/.test(location.hash)?20e3:72*75e3,tree:1,gy})});
    ti.instanceMatrix.needsUpdate=fi.instanceMatrix.needsUpdate=ci.instanceMatrix.needsUpdate=true;window.__coffee=spots}}
   window.__berry=GATH.length;return true};
  const Z0M=new THREE.Matrix4().makeScale(0,0,0);
@@ -2748,7 +2748,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const trapClose=()=>{TWN.style.display='none';tcur=null};
  TWN.addEventListener('click',e=>{const sl=e.target.closest('[data-s]');if(sl&&TWN._det){TWN._det(+sl.dataset.s);return}const t=e.target.closest('[data-b],[data-x]');if(!t||!tcur)return;if(t.dataset.x){trapClose();return}const bi=+t.dataset.b,[b,,h]=BAIT[bi];if(!(BAG[b]>0)){SND.play('no',.6)||SND.no();toast('미끼가 없어요');try{window.__face&&window.__face('sad',1300)}catch(e){}return}
   BAG[b]--;const L=odds(tcur.id,bi);let r=Math.random(),fish=L[0][0];for(const [f,w] of L){r-=w;if(r<=0){fish=f;break}}
-  const p=tcur;p.st='set';p.fish=fish;p.until=Date.now()+(TRAPFAST?15e3:h*60e3);p.bait=b;trapClose();SND.play('start',.5);
+  const p=tcur;p.st='set';p.fish=fish;p.until=Date.now()+(TRAPFAST?15e3:h*75e3);p.bait=b;trapClose();SND.play('start',.5);
   for(let i=0;i<14;i++)NRM.emit({x:p.bx,y:p.wy+.1,z:p.bz,vx:(Math.random()-.5)*2,vy:1+Math.random()*1.5,vz:(Math.random()-.5)*2,dr:.4,by:-8,gr:p.wy,t:0,L:.6,s0:.14,s1:.08,r:.8,g:.92,b:1,a:.9});toast(`🪤 ${b}를 넣었어요`)});
  const trapCollect=p=>{if(p.anim)return;p.anim={t:0};SND.play('tap',.5);setTimeout(()=>{const f=p.fish;BAG[f]=(BAG[f]||0)+1;touch(f);const cm=12+Math.round(Math.random()*30);SND.play('get',.6)||SND.done();popItem(new THREE.Vector3(p.bx,p.wy+1.6,p.bz),f,1);toast(`🐟 ${f}를 잡았어요! ${cm}cm`);try{bdAdd('trap');bdAdd('fish');BD.fk[f]=1}catch(e){}p.st=null;p.fish=null},900)};
  const trapStep=(t,dt)=>{for(const p of PROPS){if(p.type!=='trap')continue;if(p.bx===undefined){const w=new THREE.Vector3();p.basket.getWorldPosition(w);const b2=new THREE.Box3().setFromObject(p.basket);p.bx=(b2.min.x+b2.max.x)/2;p.bz=(b2.min.z+b2.max.z)/2;p.wy=p.g.position.y+.25*2.6;p.b0y=p.basket.position.y}
@@ -4699,9 +4699,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     · 같은 작물·단계는 InstancedMesh 하나(모양·재질 공유), 충돌체 없음, 80m 밖은 흔들림 멈춤
     · 저장: 칸 ID별 작물·자란 정도·물·마지막 계산 시각 (__SAVEX) */
  const FM={on:0,plots:[],st:{},gift:0,gift2:0,gx:{}/* 거대 작물: 작물별 {f:발견,n:누적 수확} */};window.__FARM=FM;
- {const _sx=window.__SAVEX,_lx=window.__LOADX;window.__SAVEX=()=>Object.assign(_sx?_sx():{},{farm:{v:1,gift:FM.gift,gift2:FM.gift2,st:FM.st,gx:FM.gx}});window.__LOADX=d=>{if(_lx)_lx(d);if(d&&d.farm&&d.farm.v===1){FM.st=d.farm.st||{};FM.gift=d.farm.gift||0;FM.gift2=d.farm.gift2||0;FM.gx=d.farm.gx||{};FM.dirty=1}}}
+ {const _sx=window.__SAVEX,_lx=window.__LOADX;window.__SAVEX=()=>Object.assign(_sx?_sx():{},{farm:{v:1,tv:2,gift:FM.gift,gift2:FM.gift2,st:FM.st,gx:FM.gx}});window.__LOADX=d=>{if(_lx)_lx(d);if(d&&d.farm&&d.farm.v===1){FM.st=d.farm.st||{};FM.gift=d.farm.gift||0;FM.gift2=d.farm.gift2||0;FM.gx=d.farm.gx||{};if(!d.farm.tv){for(const k in FM.st){const q=FM.st[k];if(q&&q.g)q.g*=1.25}}FM.tv=2;FM.dirty=1}}}/* 12/4 하루 24→30분: 예전 저장의 자란 정도(%)가 그대로 이어지게 1.25배 */
  const FAST=/farm=fast/.test(location.hash),TEST=/farmtest/.test(location.hash);
- const CROPS={/* 씨앗, 수확물, 개수, 물 준 정상 상태로 다 자라는 게임 시간(= 실제 분, 게임 24시간 = 실제 24분), 흔들림. 12/3 확정표: 밀·허브 24h, 나머지 48h */
+ const CROPS={/* 씨앗, 수확물, 개수, 물 준 정상 상태로 다 자라는 게임 시간(게임 시간, 게임 1시간 = 실제 75초 · 게임 24시간 = 실제 30분), 흔들림. 12/3 확정표: 밀·허브 24h, 나머지 48h */
   wheat:{seed:'밀 씨앗',item:'밀',n:3,min:24,sw:.07,nm:'밀'},rice:{seed:'벼 씨앗',item:'쌀',n:3,min:48,sw:.06,nm:'벼',paddy:1},potato:{seed:'감자 씨앗',item:'감자',n:3,min:48,sw:.025,nm:'감자'},
   tomato:{seed:'토마토 씨앗',item:'토마토',n:3,min:48,sw:.025,nm:'토마토'},bean:{seed:'콩 씨앗',item:'콩',n:3,min:48,sw:.03,nm:'콩'},strawberry:{seed:'딸기 씨앗',item:'딸기',n:3,min:48,sw:.02,nm:'딸기'},herb:{seed:'허브 씨앗',item:'허브',n:3,min:24,sw:.03,nm:'허브'},
   /* 12/4 신규 5종 (b/crops2.bin, 받은 v2 모델 크기 그대로). 성장: 당근·양파 2일, 양배추·옥수수 3일, 호박 4일 */
@@ -4718,7 +4718,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const FS2=3.1;/* 1m = 3.1 */const PITCH=1.5*FS2+.55;/* 밭 사이 0.55 틈 → 잎이 옆 칸을 덜 침범 */const PT=1.5*FS2;/* 논은 틈 없이 붙임 */
  window.__FARMR=null;const FIELD={x0:MF(-37.7,15.3)[0],z0:MF(-37.7,15.3)[1],nx:TEST?6:4,nz:TEST?5:4},PADDY={x0:MF(-60.7,15.8)[0],z0:MF(-60.7,15.8)[1],nx:TEST?5:2,nz:TEST?4:3};/* 밭은 아래 단(0), 논은 왼쪽 위 단(1) — 들판 가운데 낮은 절벽을 피해 한 단씩 */
  window.__FARMR=[[FIELD.x0-2.4,FIELD.x0+(FIELD.nx-1)*PITCH+2.4,FIELD.z0-2.4,FIELD.z0+(FIELD.nz-1)*PITCH+2.4],[PADDY.x0-2.4,PADDY.x0+(PADDY.nx-1)*PT+2.4,PADDY.z0-2.4,PADDY.z0+(PADDY.nz-1)*PT+2.4]];/* 동물 무리 자리 피하기용 */
- const fmDayMs=()=>FAST?60e3:24*60e3;const FMHR=FAST?1e3:60e3;/* 게임 1시간 = 실제 1분 */
+ const fmDayMs=()=>FAST?60e3:24*75e3;const FMHR=FAST?1e3:75e3;/* 12/4 게임 1시간 = 실제 75초 (하루 30분) */
  /* 날씨: 'rain'(150%) · 'storm'(폭우·눈보라 100%) · 'snow'(50%) · null. 셋 다 밭 전체 자동 급수 */
  const fmWx=()=>{try{const sn=typeof SNOW!=='undefined'?SNOW:null;if(sn&&(sn.target>.5||(sn.f||0)>.3))return (sn.heavy||0)>.75?'storm':'snow';if(WX.target>.5||(WX.r||0)>.3)return WX.heavy?'storm':'rain'}catch(e){}return null};
  const fmRain=()=>!!fmWx();
@@ -4726,7 +4726,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const fmWet=(p,s,now)=>p.paddy||(!p.gh&&fmRain())||((s&&s.wu)||0)>now;
  const fmDay=()=>{const d=window.__GDAY?window.__GDAY():1,t=(typeof DAY!=='undefined'&&DAY.t!=null)?DAY.t:.5;return t<.25?d-1:d};
  const plotS=id=>FM.st[id]||(FM.st[id]={});
- const prog=p=>{const s=FM.st[p.id];if(!s||!s.c)return -1;return Math.min(1,s.g/(CROPS[s.c].min*(FAST?1e3:60e3)))};
+ const prog=p=>{const s=FM.st[p.id];if(!s||!s.c)return -1;return Math.min(1,s.g/(CROPS[s.c].min*FMHR))};
  const fmTick=now=>{for(const p of FM.plots){const s=FM.st[p.id];if(!s||!s.c){continue}const dt=Math.max(0,Math.min(now-(s.lt||now),7*864e5));s.lt=now;s.g=(s.g||0)+dt*fmRate(p,s,now)}};/* 구간마다 그때 속도로 누적 (성장도는 절대 초기화 안 함). 시들거나 죽지 않음, 다 자라면 그대로 */
  const fmBuild=(buf0,buf2)=>{const G={};for(const buf of [buf0,buf2]){if(!buf)continue;const dv=new DataView(buf),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),B0=4+hl;
   for(const k in H){const o=H[k],g=new THREE.BufferGeometry();const q=new Int16Array(buf,B0+o.p,o.nv*3),n=new Int8Array(buf,B0+o.n,o.nv*3),c=new Uint8Array(buf,B0+o.c,o.nv*3);const P=new Float32Array(o.nv*3),N=new Float32Array(o.nv*3),C=new Float32Array(o.nv*3);
@@ -4819,7 +4819,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   SND.play('get',.6)||SND.done();popItem(new THREE.Vector3(p.x,p.y+2.2,p.z),it,n);toast(`${ICON[it]||'🧺'} ${it} +${n}`);
   for(let i=0;i<16;i++)ADD.emit({x:p.x+(Math.random()-.5)*3,y:p.y+1.5,z:p.z+(Math.random()-.5)*3,vx:(Math.random()-.5)*3,vy:1.5+Math.random()*2,vz:(Math.random()-.5)*3,dr:1,by:-3,t:0,L:.8,s0:.3,s1:.06,r:1,g:.85,b:.35,a:1})};
  window.__giantDexH=()=>{const L=Object.keys(CROPS);const nf=L.filter(c=>FM.gx[c]&&FM.gx[c].f).length;return `<h3 style="margin-top:14px">🌟 거대 작물 도감 ${nf}/${L.length}</h3><div class="g">`+L.map(c=>{const g=FM.gx[c];return g&&g.f?`<div class="it"><div style="font-size:30px">${ICON[CROPS[c].item]||'🌱'}</div>거대 ${CROPS[c].nm}<br><small>수확 ${g.n}번</small></div>`:`<div class="it off"><div style="font-size:30px">❔</div>???</div>`}).join('')+'</div>'};
- window.__fm={lv:(x,z)=>groundLv(x,z),sow:(id,c)=>{const p=FM.plots.find(q=>q.id===id);if(p)fmSow(p,c)},set:(id,pr)=>{const s=FM.st[id];if(s){s.g=pr*CROPS[s.c].min*(FAST?1e3:60e3);s.lt=Date.now();FM.dirty=1}},harvest:id=>{const p=FM.plots.find(q=>q.id===id);if(p)fmHarvest(p)},water:id=>{const p=FM.plots.find(q=>q.id===id);if(p)fmWater(p)},info:id=>{const p=FM.plots.find(q=>q.id===id);if(p)fmInfo(p)},giant:(id,on)=>{const s=FM.st[id];if(s){s.gd=1;s.gi=on?1:0;FM.dirty=1}},FM,CROPS};/* 확인용 */
+ window.__fm={lv:(x,z)=>groundLv(x,z),sow:(id,c)=>{const p=FM.plots.find(q=>q.id===id);if(p)fmSow(p,c)},set:(id,pr)=>{const s=FM.st[id];if(s){s.g=pr*CROPS[s.c].min*FMHR;s.lt=Date.now();FM.dirty=1}},harvest:id=>{const p=FM.plots.find(q=>q.id===id);if(p)fmHarvest(p)},water:id=>{const p=FM.plots.find(q=>q.id===id);if(p)fmWater(p)},info:id=>{const p=FM.plots.find(q=>q.id===id);if(p)fmInfo(p)},giant:(id,on)=>{const s=FM.st[id];if(s){s.gd=1;s.gi=on?1:0;FM.dirty=1}},FM,CROPS};/* 확인용 */
  /* ==== 🌱 온실 3D 농사 '온실 모드' (12/4) ====
     · 온실은 iframe(2D) 대신 본 게임 렌더러에서 장면만 바꿔 그림 (동굴처럼). 다른 실내 20곳은 그대로 iframe
     · 배경 = 원본 도트 그림(pix/green*.webp) 그대로 화면 맨 뒤에. 바닥 색·무늬는 그림 그대로 → 3D 바닥은 보이지 않는 그림자 받이만
