@@ -4414,12 +4414,12 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     12/4 3차: 젤다 하늘섬 모티브 — 큰 시작 섬 + 호수, 섬 끝에서 구름바다로 떨어지는 폭포, 여러 갈래 바위 뿌리, 떠다니는 돌 조각, 먼 배경 섬 */
  const SKI=[
   {nm:'시작',b:0,s:[0,-84,66,48,13,.05],t:[[18,-62,34,20,9,2],[30,-54,12,8,6,4],[-38,-100,15,10,7,1],[-34,-62,13,9,6,1]],st:[[0,7,-8],[1,5,0],[2,6,0],[3,6,0]],w:[[8,-56,10,7,2,0]],dp:44},
-  {nm:'꽃',b:2,s:[-150,-10,54,40,12,.05],t:[[-158,10,30,18,9,2],[-150,16,10,7,6,3],[-118,-22,13,10,6,1],[-180,-20,12,9,6,1]],st:[[0,7,6],[1,5,0],[2,6,0],[3,6,0]],w:[],dp:40},
+  {nm:'꽃',b:1,s:[-150,-10,54,40,12,.05],t:[[-158,10,30,18,9,2],[-150,16,10,7,6,3],[-118,-22,13,10,6,1],[-180,-20,12,9,6,1]],st:[[0,7,6],[1,5,0],[2,6,0],[3,6,0]],w:[],dp:40},
   {nm:'광석',b:4,s:[140,0,48,36,11,.06],t:[[146,14,28,17,8,2],[152,22,12,8,6,4],[116,-8,10,8,6,1]],st:[[0,7,-6],[1,5,0],[2,6,0]],w:[],dp:46},
   {nm:'폭포',b:6,s:[-66,130,52,34,11,.05],t:[[-62,108,34,16,9,2],[-96,140,11,8,6,1],[-36,146,10,7,6,1]],st:[[0,7,-18],[1,6,0],[2,6,0]],w:[[-58,100,12,11,2,1]],dp:42},
   {nm:'전망',b:10,s:[92,150,32,24,8,.06],t:[[94,156,18,12,7,2],[98,162,7,4,5,3]],st:[[0,6,-6],[1,4,0]],w:[],dp:48}];
  /* 디딤돌 줄: [섬 A, 섬 B] → 가장 가까운 가장자리 사이에 높이를 나눠 자동 배치 / 바람 기둥: [섬 A → 섬 B] */
- const SKCH=[[0,1],[3,4]],SKUP=[[0,2],[1,3],[2,4]];
+ const SKCH=[[0,1]],SKUP=[[0,2],[1,3],[2,4],[3,4]];/* 폭포→전망은 디딤돌 대신 바람 기둥 */
  let SKST=[],SKUD=[];
  const SKG=[];/* 섬별 격자 */
  const skMkGrid=(I)=>{const [cx,cz,rx,rz,n,amp]=I.s,X0=Math.floor(cx-rx-3),Z0=Math.floor(cz-rz-3),NX=Math.ceil(rx*2+6),NZ=Math.ceil(rz*2+6);
@@ -4436,7 +4436,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   return {I,cx,cz,X0,Z0,NX,NZ,F,L,LMX,y0:I.b*SKRH,R,rm:Math.max(rx,rz)+4,dp:I.dp,inPond}};
  const skRimR=(g,a)=>{const N=g.R.length,f=((a/(Math.PI*2))%1+1)%1*N,i=Math.floor(f)%N,u=f-Math.floor(f);return g.R[i]*(1-u)+g.R[(i+1)%N]*u};
  const skBil=(g,A,x,z)=>{const fx=x-g.X0,fz=z-g.Z0,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=g.NX-1||j>=g.NZ-1)return 0;const u=fx-i,w=fz-j,N=g.NX;return A[j*N+i]*(1-u)*(1-w)+A[j*N+i+1]*u*(1-w)+A[(j+1)*N+i]*(1-u)*w+A[(j+1)*N+i+1]*u*w};
- const skH=(x,z)=>{for(const g of SKG){if(Math.abs(x-g.cx)>g.rm||Math.abs(z-g.cz)>g.rm)continue;if(g.st){const d=Math.hypot(x-g.cx,z-g.cz);if(d<=g.r)return g.y0;continue}
+ const skH=(x,z)=>{for(const g of SKG){if(Math.abs(x-g.cx)>g.rm||Math.abs(z-g.cz)>g.rm)continue;if(g.st){const d=Math.hypot(x-g.cx,z-g.cz);if(d<=skRimR(g,Math.atan2(z-g.cz,x-g.cx))*.96)return g.y0;continue}
    for(const r of g.I.r)if(x>=r.x0&&x<=r.x1&&z>=r.lo&&z<=r.hi)return g.y0+(r.a+(r.b-r.a)*Math.max(0,Math.min(1,(z-r.zf)/(r.ze-r.zf))))*SKRH;
    if(skBil(g,g.F[0],x,z)>.5){const p=g.inPond(x,z);if(p)return g.y0+p[4]*SKRH-.95;/* 연못: 발목까지 잠김 */}
    for(let t=g.LMX;t>=0;t--)if(skBil(g,g.F[t],x,z)>.5)return g.y0+t*SKRH}return null};
@@ -4445,12 +4445,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const skNearRim=(A,B)=>{let best=null;for(let i=0;i<96;i++){const a=i/96*Math.PI*2,pa=[A.cx+Math.cos(a)*A.R[i],A.cz+Math.sin(a)*A.R[i]];for(let j=0;j<96;j++){const b=j/96*Math.PI*2,pb=[B.cx+Math.cos(b)*B.R[j],B.cz+Math.sin(b)*B.R[j]];const d=Math.hypot(pa[0]-pb[0],pa[1]-pb[1]);if(!best||d<best.d)best={d,pa,pb}}}return best};
  const skBuild=()=>{for(const I of SKI)SKG.push(skMkGrid(I));
   /* 디딤돌: 가장자리 사이 10칸 간격 · 한 칸에 0.7레벨(약 2.3)까지 높아짐 → 점프로 오를 수 있음 */
-  SKST=[];for(const [ia,ib] of SKCH){const A=SKG[ia],B=SKG[ib],nr=skNearRim(A,B),la=A.I.b,lb=B.I.b;const m=Math.max(Math.ceil(nr.d/9.5)-1,Math.ceil(Math.abs(lb-la)/.65)-1,1);
-   const dx=nr.pb[0]-nr.pa[0],dz=nr.pb[1]-nr.pa[1],dl=Math.hypot(dx,dz)||1,sx=-dz/dl,sz=dx/dl;const pa=[nr.pa[0]-dx/dl*1.5,nr.pa[1]-dz/dl*1.5],pb=[nr.pb[0]+dx/dl*1.5,nr.pb[1]+dz/dl*1.5];
-   for(let k=1;k<=m;k++){const u=k/(m+1),w=Math.sin(k*2.1+ia)*2.6;SKST.push([pa[0]+(pb[0]-pa[0])*u+sx*w,pa[1]+(pb[1]-pa[1])*u+sz*w,3.4+.8*Math.abs(Math.sin(k*1.3+ib)),la+(lb-la)*u])}}
-  /* 섬 둘레를 맴도는 작은 떠 있는 섬(밟을 수 있음) */
-  for(const [ii,a,f,dl] of [[0,2.4,1.22,.6],[0,4.1,1.2,-1],[1,3.6,1.2,.8],[2,5.6,1.2,1.2],[3,1.2,1.22,-.8],[4,4.6,1.3,-1.5]]){const g=SKG[ii],r=skRimR(g,a)*f;SKST.push([g.cx+Math.cos(a)*r,g.cz+Math.sin(a)*r,3.2,g.I.b+dl])}
-  for(const [cx,cz,r,lv] of SKST){const R=[];for(let k=0;k<96;k++){const a=k/96*Math.PI*2;R.push(r*(1+.08*Math.sin(3*a+cx)+.05*Math.sin(5*a+cz)))}SKG.push({st:1,cx,cz,r:r*.95,y0:lv*SKRH,R,rm:r+2,dp:r*2})}
+  /* 디딤섬: 자잘한 돌 여러 개 대신 중간 크기 섬 몇 개. 한 섬에 0.65레벨(약 2.1)까지 높아짐 → 점프로 오를 수 있음, 섬 사이 틈은 3~4 */
+  SKST=[];for(const [ia,ib] of SKCH){const A=SKG[ia],B=SKG[ib],nr=skNearRim(A,B),la=A.I.b,lb=B.I.b;const m=Math.max(1,Math.ceil(Math.abs(lb-la)/.65)-1),r=Math.max(5.5,Math.min(18,(nr.d-(m+1)*3.4)/(2*m)));
+   const dx=nr.pb[0]-nr.pa[0],dz=nr.pb[1]-nr.pa[1],dl=Math.hypot(dx,dz)||1,sx=-dz/dl,sz=dx/dl,gap=(nr.d-2*r*m)/(m+1);
+   for(let k=1;k<=m;k++){const along=gap*k+r*(2*k-1),w=(k%2?1:-1)*2.5;SKST.push([nr.pa[0]+dx/dl*along+sx*w,nr.pa[1]+dz/dl*along+sz*w,r,la+(lb-la)*k/(m+1)])}}
+  /* 홀로 떠 있는 작은 섬(나중에 나무 한 그루 자리) — 서로 멀리 떨어뜨려 하나씩 */
+  for(const [ii,a,f,dl,r] of [[0,5.2,1.32,.5,8],[1,3.4,1.3,1,7],[2,.2,1.32,-1,8.5],[4,1.3,1.45,-2,7]]){const g=SKG[ii],rr=skRimR(g,a)*f;SKST.push([g.cx+Math.cos(a)*rr,g.cz+Math.sin(a)*rr,r,g.I.b+dl])}
+  for(const [cx,cz,r,lv] of SKST){const R=[];for(let k=0;k<96;k++){const a=k/96*Math.PI*2;R.push(r*(1+.13*Math.sin(2*a+cx)+.07*Math.sin(5*a+cz)))}SKG.push({st:1,cx,cz,r:r*.82,R,y0:lv*SKRH,rm:r*1.25+2,dp:r*2.2})}
   /* 바람 기둥: A 섬 가장자리 안쪽, B 섬 쪽. 높이는 B까지 활공으로 닿게 */
   SKUD=[];for(const [ia,ib] of SKUP){const A=SKG[ia],B=SKG[ib],an=Math.atan2(B.cz-A.cz,B.cx-A.cx),r=skRimR(A,an)-9;let x=A.cx+Math.cos(an)*r,z=A.cz+Math.sin(an)*r;const y=skH(x,z)??A.y0;const db=Math.hypot(B.cx-x,B.cz-z)-skRimR(B,an+Math.PI);SKUD.push({x,z,y,tx:B.cx,tz:B.cz,rh:Math.max(26,B.y0-y+12+db/3.2)})}
   const S2=new THREE.Scene();SKY.S=S2;S2.background=lin('#bfe2ff');S2.fog=new THREE.Fog(lin("#e2f2ff"),300,980);
@@ -4503,23 +4504,48 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
       ring(ox,oz,RR,[[.98,-SKRH-g.dp*.1,RCK2],[.85,-SKRH-sd*.35,RK3],[.6,-SKRH-sd*.62,RK3],[.3,-SKRH-sd*.86,RK4],[0,-SKRH-sd,RK4]],q*3.1+g.cz)}}
     if(g.st){const tb=tp.length/3;for(const f of [0,.5,1])for(let k=0;k<N;k++){const a=k/N*Math.PI*2,x=g.cx+Math.cos(a)*g.R[k]*f,z=g.cz+Math.sin(a)*g.R[k]*f,c=gCol(x,z);pushV(tp,tn,tcl,tu,x,y,z,0,1,0,c,x/5,z/5)}for(let q=0;q<2;q++)for(let k=0;k<N;k++){const a=tb+q*N+k,b=tb+q*N+(k+1)%N,c=a+N,d=b+N;ti.push(a,c,b,b,c,d)}}}
    mk(rp,rn,rc,ru,new THREE.MeshLambertMaterial({vertexColors:true,map:CTX,side:THREE.DoubleSide}),ri);if(tp.length)mk(tp,tn,tcl,tu,new THREE.MeshLambertMaterial({vertexColors:true,map:GTX,side:THREE.DoubleSide}),ti)}
-  /* 연못 수면 + 섬 끝에서 구름바다로 떨어지는 폭포 */
-  SKY.WU={uT:{value:0}};SKY.falls=[];
-  {const wm=new THREE.MeshLambertMaterial({color:lin('#8fd3ee'),emissive:lin('#2d5f78'),transparent:true,opacity:.86,depthWrite:false});
-   const fm=new THREE.ShaderMaterial({uniforms:SKY.WU,transparent:true,depthWrite:false,side:THREE.DoubleSide,
-    vertexShader:'varying vec2 vU;varying float vY;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vY=w.y;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:'uniform float uT;varying vec2 vU;varying float vY;void main(){float s=fract(vU.y*.06-uT*.8+sin(vU.x*9.)*.15);float st=.5+.5*sin(vU.x*31.+vU.y*.35-uT*2.);vec3 c=mix(vec3(.58,.84,.97),vec3(1.),.25+.45*smoothstep(.55,1.,st)+.3*smoothstep(.8,1.,s));float e=smoothstep(0.,.14,vU.x)*smoothstep(1.,.86,vU.x);float a=.88*e*smoothstep(-50.,-30.,vY)*(.8+.2*s);gl_FragColor=vec4(c,a);}'});
-   for(const g of SKG){if(g.st)continue;for(const q of g.I.w){const yw=g.y0+q[4]*SKRH-.45,P2=[],out=[];
-     for(let k=0;k<64;k++){const a=k/64*Math.PI*2;let x=q[0]+Math.cos(a)*q[2]*1.05,z=q[1]+Math.sin(a)*q[3]*1.05;const ia=Math.atan2(z-g.cz,x-g.cx),rr=skRimR(g,ia)-.4,d=Math.hypot(x-g.cx,z-g.cz);if(d>rr){x=g.cx+Math.cos(ia)*rr;z=g.cz+Math.sin(ia)*rr;out.push([x,z])}P2.push([x,z])}
-     const sh=new THREE.Shape(P2.map(p=>new THREE.Vector2(p[0],-p[1])));const wg=new THREE.ShapeGeometry(sh);wg.rotateX(-Math.PI/2);const w=new THREE.Mesh(wg,wm);w.position.y=yw;w.renderOrder=2;root.add(w);
+  /* 연못 수면 + 섬 끝에서 구름바다로 떨어지는 폭포 (12/4: 본맵 물·폭포와 같은 셰이더·색 — 선명한 파랑) */
+  SKY.falls=[];
+  {const FM=(()=>{try{return new THREE.ShaderMaterial({uniforms:{uLit:WLIT,uT:WTIME,cB:{value:lin('#3a76ac')},cL:{value:lin('#8ec8ec')},cW:{value:lin('#ffffff')}},side:THREE.DoubleSide,transparent:true,
+    vertexShader:`attribute float aE;attribute float aL;attribute vec2 aN;uniform float uT;varying vec2 vU;varying float vE;varying float vL;varying float vYw;
+     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+     void main(){vU=uv;vE=aE;vL=aL;float t=uv.y;float n=vn(vec2(uv.x*3.,aL*.12-uT*1.6));vec3 p=position;p.xz+=aN*(n-.5)*.5*smoothstep(.05,.3,t);vec4 w=modelMatrix*vec4(p,1.);vYw=w.y;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`uniform vec3 uLit;uniform float uT;uniform vec3 cB;uniform vec3 cL;uniform vec3 cW;varying vec2 vU;varying float vE;varying float vL;varying float vYw;
+     float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+     float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+     float fbm(vec2 p){return vn(p)*.55+vn(p*2.1+3.7)*.3+vn(p*4.3+9.1)*.15;}
+     void main(){float t=vU.y;
+      /* 본맵 폭포와 같은 세로 결 두 겹 (길이 기준이라 길게 떨어져도 결 굵기가 같음) */
+      float n1=fbm(vec2(vU.x*5.,vL*.16-uT*1.6)),n2=fbm(vec2(vU.x*9.+11.,vL*.27-uT*2.6));float n=n1*.6+n2*.4;
+      float bot=smoothstep(-28.,-44.,vYw);/* 구름바다 가까이는 하얗게 부서짐 */
+      float m=n+bot*.5+(1.-smoothstep(0.,.7,vE))*.3;
+      vec3 col=mix(cB,cL,smoothstep(.5,.66,m));col=mix(col,cW,smoothstep(.72,.82,m));
+      col=mix(col,vec3(.82,.93,1.),smoothstep(.035,.008,t)*.55*smoothstep(.0,.004,t));/* 위 물마루: 매끈하게 하늘빛 */
+      float sp=vn(vec2(vU.x*28.,vL*.9-uT*5.));col+=vec3(.5)*smoothstep(.93,.99,sp)*smoothstep(.02,.06,t);
+      if(vE<.16&&n<(.16-vE)*3.)discard;if(bot>.2&&n<(bot-.2)*1.1)discard;
+      col*=uLit;gl_FragColor=linearToOutputTexel(vec4(col,.97));}`})}catch(e){return new THREE.MeshLambertMaterial({color:lin('#4f86b2'),side:THREE.DoubleSide})}})();
+   const WMk=()=>{try{const m=window.__WMAT(0);return m}catch(e){return new THREE.MeshPhongMaterial({color:lin('#4f86b2'),transparent:true,opacity:.9})}};
+   for(const g of SKG){if(g.st)continue;for(const q of g.I.w){const yw=g.y0+q[4]*SKRH-.45,NP=96,RR=[],out=[];
+     /* 연못 테두리(섬 밖으로 나가는 곳은 섬 가장자리에서 자름) */
+     for(let k=0;k<NP;k++){const a=k/NP*Math.PI*2;let x=q[0]+Math.cos(a)*q[2]*1.04,z=q[1]+Math.sin(a)*q[3]*1.04;const ia=Math.atan2(z-g.cz,x-g.cx),rr=skRimR(g,ia)-.3,d=Math.hypot(x-g.cx,z-g.cz);if(d>rr){x=g.cx+Math.cos(ia)*rr;z=g.cz+Math.sin(ia)*rr;out.push([x,z])}RR.push([x-q[0],z-q[1]])}
+     /* 수면: 본맵 물 셰이더(가장자리 밝은 파랑 → 가운데 깊은 파랑, 물빛 무늬·잔물결·햇빛 반짝임) */
+     {const P2=[],U2=[],D2=[],F2=[],R2=[],I2=[];const FR=[0,.45,.75,.92,1];for(const f of FR)for(let k=0;k<NP;k++){const x=q[0]+RR[k][0]*f,z=q[1]+RR[k][1]*f;P2.push(x,yw,z);U2.push(x/7,z/7);D2.push((1-f)*4.2+.3);F2.push(0);R2.push(0,0)}
+      for(let a=0;a<FR.length-1;a++)for(let k=0;k<NP;k++){const i0=a*NP+k,i1=a*NP+(k+1)%NP;I2.push(i0,i0+NP,i1,i1,i0+NP,i1+NP)}
+      const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));wg.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2));wg.setAttribute('aD',new THREE.Float32BufferAttribute(D2,1));wg.setAttribute('aF',new THREE.Float32BufferAttribute(F2,1));wg.setAttribute('aDir',new THREE.Float32BufferAttribute(R2,2));wg.setIndex(I2);
+      const w=new THREE.Mesh(wg,WMk());w.renderOrder=2;w.frustumCulled=false;root.add(w)}
      if(!q[5]||out.length<2)continue;
-     /* 폭포 띠: 가장자리에서 바깥으로 조금 나가며 점점 빨라지게 떨어짐 → 구름바다 아래로 */
-     const m0=out[Math.floor(out.length/2)],an=Math.atan2(m0[1]-g.cz,m0[0]-g.cx),ox=Math.cos(an),oz=Math.sin(an),Wd=Math.max(5,Math.min(10,Math.hypot(out[0][0]-out[out.length-1][0],out[0][1]-out[out.length-1][1])*.7));
-     const fp=[],fu=[],fi=[];const T=Math.sqrt((yw+52)/7),NS=44;let arc=0,px=0,py=0;
-     for(let i=0;i<=NS;i++){const t=i/NS*T,h=2.4*t+.6*Math.min(t,.8),dy=7*t*t,x=m0[0]+ox*h,z=m0[1]+oz*h,y=yw-dy,wd=Wd*(1+.35*i/NS);if(i)arc+=Math.hypot(h-px,dy-py);px=h;py=dy;
-      fp.push(x-oz*wd/2,y,z+ox*wd/2,x+oz*wd/2,y,z-ox*wd/2);fu.push(0,arc,1,arc);if(i<NS){const b=i*2;fi.push(b,b+1,b+2,b+1,b+3,b+2)}}
-     const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.setIndex(fi);const f=new THREE.Mesh(fg,fm);f.renderOrder=3;f.frustumCulled=false;root.add(f);
-     const bx=m0[0]+ox*(2.4*T+.5),bz=m0[1]+oz*(2.4*T+.5);SKY.falls.push({x:SKO.x+m0[0]+ox,z:SKO.z+m0[1]+oz,y:yw,bx:SKO.x+bx,bz:SKO.z+bz,ox,oz,w:Wd})}}}
+     /* 폭포: 연못 안쪽 물마루에서 둥글게 넘어가 → 거의 수직으로 떨어지며 살짝 벌어짐 → 구름바다 속으로. 앞뒤 두 겹(두께) */
+     const m0=out[Math.floor(out.length/2)],an=Math.atan2(m0[1]-g.cz,m0[0]-g.cx),ox=Math.cos(an),oz=Math.sin(an),sx=-oz,sz=ox;
+     const W=Math.max(5,Math.min(11,Math.hypot(out[0][0]-out[out.length-1][0],out[0][1]-out[out.length-1][1])*.85)),H=yw+52;
+     const prof=[[-1.4,0],[-.6,.07],[-.05,.12],[.3,-.08],[.48,-.5],[.58,-1.3],[.66,-3]];for(let i=1;i<=14;i++){const d=3+(H-3)*Math.pow(i/14,1.15);prof.push([.66+1.6*(d/H)+.4*Math.pow(d/H,2),-d])}
+     const NSx=18,NPr=prof.length,V=[],U=[],E=[],Lh=[],Nn=[],I=[];const acc=[0];for(let i=1;i<NPr;i++)acc.push(acc[i-1]+Math.hypot(prof[i][0]-prof[i-1][0],prof[i][1]-prof[i-1][1]));const TL=acc[NPr-1];
+     for(const off of [0,-.35])for(let iy=0;iy<NPr;iy++)for(let ix=0;ix<=NSx;ix++){const u=ix/NSx,t=acc[iy]/TL,dn=-prof[iy][1],wd=W*(1+.4*Math.min(1,dn/H)),lat=(u-.5)*wd,bow=.25*Math.sin(u*Math.PI),fo=prof[iy][0]+bow*Math.min(1,dn/3)+off;
+      V.push(m0[0]+ox*fo+sx*lat,yw+prof[iy][1],m0[1]+oz*fo+sz*lat);U.push(u,t);E.push(Math.min(1,Math.min(u,1-u)*6));Lh.push(acc[iy]);Nn.push(ox,oz)}
+     const RW=NSx+1;for(const base of [0,NPr*RW])for(let iy=0;iy<NPr-1;iy++)for(let ix=0;ix<NSx;ix++){const a=base+iy*RW+ix,b=a+1,c=a+RW,d=c+1;I.push(a,c,b,b,c,d)}
+     const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(V,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));fg.setAttribute('aE',new THREE.Float32BufferAttribute(E,1));fg.setAttribute('aL',new THREE.Float32BufferAttribute(Lh,1));fg.setAttribute('aN',new THREE.Float32BufferAttribute(Nn,2));fg.setIndex(I);
+     const f=new THREE.Mesh(fg,FM);f.renderOrder=3;f.frustumCulled=false;root.add(f);
+     const bo=prof[NPr-1][0];SKY.falls.push({x:SKO.x+m0[0]+ox*.4,z:SKO.z+m0[1]+oz*.4,y:yw,bx:SKO.x+m0[0]+ox*bo,bz:SKO.z+m0[1]+oz*bo,ox,oz,w:W})}}}
   /* 떠다니는 돌 조각: 섬 아래·둘레에서 천천히 오르내림 */
   {const D=[];let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
    for(const g of SKG){if(g.st)continue;for(let k=0;k<11;k++){const a=rnd()*6.283,r=skRimR(g,a)*(.7+rnd()*.65),y=g.y0-SKRH-2-rnd()*g.dp*.55;D.push([g.cx+Math.cos(a)*r,y,g.cz+Math.sin(a)*r,.8+rnd()*2.6,rnd()*6.28,rnd()])}}
@@ -4552,7 +4578,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  window.__skNear=()=>{if(!SKY.on)return null;const s=SKG[0];return (P.z-SKO.z<s.cz-s.I.s[3]*.7&&Math.abs(P.x-SKO.x-s.cx)<14&&P.y<2)?{cvL:'🚪 하늘섬에서 나가기',act:()=>skExit()}:null};
  const skStep=(t,dt)=>{if(!SKY.on)return;try{POST.comp.uniforms.gv.value=0}catch(e){}
   try{SKY.hm.color.copy(HEMI.color).lerp(SKY.cS||(SKY.cS=lin('#ffffff')),.5);SKY.hm.groundColor.copy(HEMI.groundColor).lerp(SKY.cG||(SKY.cG=lin('#a9c9f0')),.6);SKY.hm.intensity=HEMI.intensity*1.1;SKY.dl.color.copy(sun.color).lerp(SKY.cD||(SKY.cD=lin('#fff3e0')),.5);SKY.dl.intensity=sun.intensity*.95}catch(e){}
-  SKY.U.uT.value=t;SKY.WU.uT.value=t;try{SKY.dl.target.position.set(P.x,P.y,P.z+12);SKY.dl.position.set(P.x-60,P.y+170,P.z-90)}catch(e){}
+  SKY.U.uT.value=t;try{SKY.dl.target.position.set(P.x,P.y,P.z+12);SKY.dl.position.set(P.x-60,P.y+170,P.z-90)}catch(e){}
   if(SKY.deb){const {im,D,o}=SKY.deb;for(let i=0;i<D.length;i++){const d=D[i];o.position.set(SKO.x+d[0],d[1]+Math.sin(t*.45+d[4])*.9,SKO.z+d[2]);o.rotation.set(d[4],t*.06*(d[5]-.5)+d[4],d[5]*2);o.scale.set(d[3],d[3]*.75,d[3]);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.instanceMatrix.needsUpdate=true}
   for(const f of SKY.falls)if(Math.hypot(P.x-f.x,P.z-f.z)<160){if(Math.random()<dt*14){const u=(Math.random()-.5)*f.w;ADD.emit({x:f.x-f.oz*u,y:f.y-.3,z:f.z+f.ox*u,vx:f.ox*2,vy:1+Math.random(),vz:f.oz*2,dr:.3,by:-6,t:0,L:.9,s0:.45,s1:.15,r:.9,g:.97,b:1,a:.7,lit:1})}
    if(Math.random()<dt*6){const a=Math.random()*6.28,r=Math.random()*f.w;NRM.emit({x:f.bx+Math.cos(a)*r,y:-45,z:f.bz+Math.sin(a)*r,vx:Math.cos(a)*2,vy:2+Math.random()*2,vz:Math.sin(a)*2,dr:.6,by:-.5,gr:-999,t:0,L:2.2,s0:2.5,s1:5,r:1,g:1,b:1,a:.55})}}if(SKY.ct){SKY.ct.offset.x=t*.004;SKY.ct.offset.y=t*.0025}for(const g of SKY.clouds){g.position.x+=g.userData.v*dt;if(g.position.x>SKO.x+300)g.position.x-=600}
