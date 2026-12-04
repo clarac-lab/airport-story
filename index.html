@@ -2892,7 +2892,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const nOK=(x,z)=>!nSolid(x,z,.8)&&!nWater(x,z);
  const nGy=(x,z)=>{let y=groundLv(x,z)*TS;for(const d of(window.__DECKS||[]))if(Math.abs(x-d[0])<d[2]/2&&Math.abs(z-d[1])<d[3]/2)y=Math.max(y,d[4]);return y};
  const nBlock=o=>{let t=((typeof DAY!=='undefined')?DAY.t:.5)+(o||0);t-=Math.floor(t);return (t<.25||t>=.88)?'night':t<.38?'home':t<.72?'work':'eve'};
- const nAnchor=(n,bl)=>{const nm=bl==='work'?n.work:bl==='eve'?'식당':n.home;const b=nB(nm)||nB(n.home)||nB('관사');if(!b)return null;let ax=b.door[0],az=b.door[1]-2.5;
+ const nAnchor=(n,bl,strict)=>{const nm=bl==='work'?n.work:bl==='eve'?'식당':n.home;const b=nB(nm)||(strict?null:(nB(n.home)||nB('관사')));if(!b)return null;/* 12/4 strict: 처음 나올 땐 자기 집·일터 건물이 불러와질 때까지 기다림 (예전엔 못 찾으면 관사 앞으로 → 다 같이 바글바글) */let ax=b.door[0],az=b.door[1]-2.5;
   if(bl==='eve'){for(let k=0;k<12;k++){const x=ax+(Math.random()-.5)*14,z=az-Math.random()*8;if(nOK(x,z)){ax=x;az=z;break}}}return [ax,az]};
  const npcTex={};const nTex=(k,v)=>{const id=k+v;if(!npcTex[id]){const t=new THREE.TextureLoader().load(window.NPCSPR[k][v]);t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.NearestFilter;npcTex[id]=t}return npcTex[id]};
  /* 나중에 3D 모델로 바꿀 자리: 지금은 도트 판(Sprite) */
@@ -2935,13 +2935,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const npcSetup=()=>{if(!window.NPCSPR){if(!npcInit){npcInit=1;const sc=document.createElement('script');sc.src='b/npc.js';document.head.appendChild(sc)}return}
   if(!(window.SOLID||[]).length||NPC.length>=NPCDEF.length)return;if(NPC.length&&(npcSetup.c=(npcSetup.c||0)+1)%90)return;/* 12/4 건물이 늦게 불러와져 집·일터를 못 찾은 주민은 나중에 다시 (예전엔 처음 한 번만 → 3명만 나옴) */const bl=nBlock();
   for(const [k,nm,home,work] of NPCDEF){if(!window.NPCSPR[k]||NPC.some(q=>q.k===k))continue;const n={k,nm,home,work,hearts:0,hp:0,td:-1,gd:-1,gw:[-1,0],ts:[],mode:'idle',wait:Math.random()*3,op:1,bl:null,v:'f',jo:(Math.random()-.5)*.05};/* 12/3 jo: 사람마다 나오고 들어가는 시각을 ±36분 어긋나게 → 한꺼번에 몰리지 않음 */
-   const a=nAnchor(n,bl);if(!a)continue;n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*4;n.z=a[1]+(Math.random()-.5)*4;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}
-   n.g=npcMesh(k);S.add(n.g);const bl2=nBlock(n.jo);n.bl=bl2;if(bl2==='night'||bl2==='home'){n.inside=1;n.op=0;n.g.visible=false}NPC.push(n)}
+   const bl2=nBlock(n.jo),ins=bl2==='night'||bl2==='home',a=nAnchor(n,bl2,!ins&&(npcSetup.c||0)<90*40);if(!a)continue;n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*4;n.z=a[1]+(Math.random()-.5)*4;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}
+   n.g=npcMesh(k);S.add(n.g);n.bl=bl2;if(ins){n.inside=1;n.op=0;n.g.visible=false}else n.op=0;NPC.push(n)}/* 집 안 시간이면 집 안에서 시작, 아니면 자기 일터·식당 앞에서 서서히 나타남 (건물 못 찾으면 최대 약 1분 기다림) */
   if(npcLoad){npcApply(npcLoad);if(NPC.length>=NPCDEF.length)npcLoad=null}};
  const npcApply=d=>{if(!d)return;if(d.day!=null)npcDay=d.day;for(const n of NPC){const h=d.h&&d.h[n.k];if(h){n.td=h[1];n.gd=h[2];/* 12/4 하트 → 점수(예전 저장: 하트×250) */hSet(n,h[3]!=null?h[3]:(h[0]||0)*HP.heart);if(h[4])n.gw=h[4];if(h[5])n.ts=h[5]}}};
  window.__SAVEX=()=>({day:npcDay,h:Object.fromEntries(NPC.map(n=>[n.k,[n.hearts,n.td,n.gd,n.hp,n.gw,n.ts]]))});
  window.__LOADX=d=>{if(NPC.length)npcApply(d);else npcLoad=d};
- window.__NPCs=()=>NPC.map(n=>[n.k,n.inside?1:0,n.bl]);/* 확인용 */const nv=new THREE.Vector3(),cf=new THREE.Vector3();
+ window.__NPCs=()=>NPC.map(n=>[n.k,n.inside?1:0,n.bl,Math.round(n.x),Math.round(n.z)]);/* 확인용 */const nv=new THREE.Vector3(),cf=new THREE.Vector3();
  const npcStep=(t,dt)=>{npcSetup();if(!NPC.length)return;const T=(typeof DAY!=='undefined')?DAY.t:.5;if(npcLT!==null&&npcLT>.9&&T<.1){npcDay++;hDecay()}npcLT=T;dlgLoad();
   const bl=nBlock();cam.getWorldDirection(cf);cf.y=0;cf.normalize();const rx=-cf.z,rz=cf.x;
   const lit=T<.22||T>.82?.5:T<.28?.5+(T-.22)/.06*.5:T>.76?1-(T-.76)/.06*.5:1;
