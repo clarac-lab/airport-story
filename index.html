@@ -2898,7 +2898,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   return true};
  const svStep=(t,dt,ready)=>{
   if(!svDone){if(!ready)return;svDone=true;if(/reset/.test(location.hash)){try{localStorage.removeItem(SVK)}catch(e){}toast('🆕 새로 시작해요');return}
-   if(svLoad())toast('💾 이어서 해요 · 가방·위치·시간을 불러왔어요');return}
+   if(svLoad())toast('💾 이어서 해요 · 가방·위치·시간을 불러왔어요');
+   /* 12/4 테스트 선물(한 번만): 미끼 종류별 30개, 씨앗 종류별 20개까지 채워 줌 */try{if(localStorage.getItem('gift1204b')!=='1'){localStorage.setItem('gift1204b','1');for(const k of ['곡물 미끼','지렁이 미끼','새우 미끼','특제 혼합 미끼'])BAG[k]=Math.max(BAG[k]||0,30);for(const k of ['감자 씨앗','당근 씨앗','딸기 씨앗','밀 씨앗','벼 씨앗','양배추 씨앗','양파 씨앗','옥수수 씨앗','콩 씨앗','토마토 씨앗','허브 씨앗','호박 씨앗'])BAG[k]=Math.max(BAG[k]||0,20);for(const k in BAG)touch(k);setTimeout(()=>toast('🎁 테스트 선물: 미끼 30개씩 · 씨앗 20개씩'),1800);svSave()}}catch(e){}
+   return}
   const now=Date.now();if(now-svT>10000){svT=now;svSave()}};
  addEventListener('pagehide',svSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)svSave()});
  window.__SAVE={save:svSave,get:svGet,clear:()=>{try{localStorage.removeItem(SVK)}catch(e){}}};
@@ -3454,9 +3456,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   for(const k of ['rod','bob','line'])if(FS[k]){fsS().remove(FS[k]);FS[k]=null}if(NF.ring)NF.ring.visible=false;if(NF.ar){NF.ar.visible=false;NF.glow.visible=false}if(NF.wa)NF.wa.visible=false;if(NF.bang)NF.bang.visible=false;if(FS.fishM)FS.fishM.visible=false;NFC.classList.remove('on');
   if(window.__fsFocus){window.__fsFocus.on=0;window.__fsFocus.off=0;window.__fsFocus.top=0}window.__fishLock=0;FCX.style.display='none';FS.st='idle';FS.e=null;FS.fishM=null;if(msg)toast(msg)};
  const fsClear=()=>{if(FS.cave)return fsClear0();fsCancel()};
- const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 누른 채 끌어서 던지기',aim:'🎯 원하는 곳에서 손을 떼요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 당기는 중…',reveal:'✨ (누르면 넘기기)'}[FS.st]||'🎣 낚시하기');
+ const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 누른 채 스틱으로 조준',aim:'🎯 원하는 곳에서 손을 떼요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 당기는 중…',reveal:'✨ (누르면 넘기기)'}[FS.st]||'🎣 낚시하기');
  const fsCast=bi=>{FS.cave=0;/* 12/3: 동굴도 새 낚시 */const w=FS.pend&&FS.pend.w;if(!w)return;nfLoad();Object.assign(FS,{st:'ready',bi,px:P.x,pz:P.z,a:w.a,aimD:6,aimT:0});window.__fishLock=1;FCX.style.display='block';
-  FS.rod=XO.rod();fsS().add(FS.rod);FS.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:24},()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:'#f6f3ff'}));FS.line.frustumCulled=false;FS.line.visible=false;fsS().add(FS.line);SND.play('open',.4);toast(bi>=0?`🪱 ${BAIT[bi][0]}를 달았어요. 버튼을 누른 채 던질 곳까지 끌어다 놓아요`:'🎣 버튼을 누른 채 던질 곳까지 끌어다 놓아요 (미끼 없이)')};
+  FS.rod=XO.rod();fsS().add(FS.rod);FS.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:24},()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:'#f6f3ff'}));FS.line.frustumCulled=false;FS.line.visible=false;fsS().add(FS.line);SND.play('open',.4);toast(bi>=0?`🪱 ${BAIT[bi][0]}를 달았어요. 버튼을 누른 채 왼쪽 스틱으로 동그라미를 옮기고 떼요`:'🎣 버튼을 누른 채 왼쪽 스틱으로 동그라미를 옮기고 떼요 (미끼 없이)')};
  const fsAct=()=>{if(FS.cave)return fsAct0();if(performance.now()-(FS.stkT||0)<400)return;/* 버튼을 끌어서 쓴 뒤 떼는 클릭은 무시 */if(FS.st==='idle'){fsOpen();return}if(FS.st==='wait'){toast('🎣 아직이에요. 찌가 쑥 잠기면 눌러요');return}if(FS.st==='bite'){nfFightStart();return}if(FS.st==='reveal'&&FS.rv&&FS.rv.ph==='show'){FS.rv.skip=1}};
  const fsOpen=()=>{FS.cave=0;return fsOpen0()};
  /* 길게 누르기: 버튼(B) · E/F 키 */
@@ -3527,11 +3529,11 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    {let ar=NF.bar;const on=!FS.cave&&FS.st==='wait'&&FS.bob&&isFinite(FS.wx);if(!ar&&on){ar=NF.bar=new THREE.Group();const tx3=new THREE.TextureLoader().load('b/ui/fa_idle.webp');tx3.encoding=THREE.sRGBEncoding;const mt=new THREE.MeshBasicMaterial({map:tx3,transparent:true,depthWrite:false,depthTest:false,opacity:.75});for(let k=0;k<4;k++){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),mt);q.rotation.set(-Math.PI/2,0,0);const h=new THREE.Group();h.rotation.y=k*Math.PI/2;q.position.set(0,0,-1.5);q.rotation.z=0;h.add(q);ar.add(h)}ar.renderOrder=9;ar.userData.mt=mt;NF.barUsed=0}
     if(ar){if(!on)ar.visible=false;else{if(ar.parent!==fsS())fsS().add(ar);const I=window.__inW;if(I&&I[2]>.3)NF.barUsed=Math.min(1,(NF.barUsed||0)+dt*.6);ar.visible=true;ar.position.set(FS.wx,nfSurf(FS.wx,FS.wz)+.12,FS.wz);ar.children.forEach(h=>h.children[0].renderOrder=9);const pu=Math.sin(t*4)*.5+.5;ar.children.forEach(h=>{h.children[0].position.z=-1.35-.35*pu});ar.userData.mt.opacity=(.45+.35*pu)*(1-.75*NF.barUsed)}}}
    /* 12/4 낚시 튜토리얼: 처음 한 마리 낚을 때까지 화면 위에 단계 안내 */{let tu=NF.tut;let done=0;try{done=localStorage.getItem('fishTut1')==='1'}catch(e){}
-    if(!tu){tu=NF.tut=document.createElement('div');tu.id='fstut';document.body.appendChild(tu);const st3=document.createElement('style');st3.textContent='#fstut{--w:min(78vw,360px);position:fixed;z-index:7;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%);display:none;width:var(--w);aspect-ratio:720/302;background:url(b/ui/tut_win.webp) center/100% 100% no-repeat;font-family:Jua,system-ui,sans-serif;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(70,50,140,.25))}#fstut .tt{position:absolute;left:33%;width:34%;top:17.5%;height:8%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.031);color:#fff;text-shadow:0 1px 2px rgba(70,60,160,.55);white-space:nowrap}#fstut .bd{position:absolute;left:9%;right:9%;top:31%;bottom:27%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(var(--w)*.046);line-height:1.3;color:#4a3b80;word-break:keep-all}#fstut .dots{position:absolute;left:0;right:0;bottom:15%;text-align:center;font-size:calc(var(--w)*.026);color:#a99ad8;letter-spacing:3px}#fstut button{position:absolute;right:7%;top:28%;border:0;border-radius:999px;padding:2px 9px;font:calc(var(--w)*.026) Jua,system-ui;background:rgba(160,145,230,.25);color:#6a5aa8;pointer-events:auto}';document.head.appendChild(st3);tu.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){try{localStorage.setItem('fishTut1','1')}catch(er){}tu.style.display='none'}});['pointerdown','touchstart'].forEach(ev=>tu.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
+    if(!tu){tu=NF.tut=document.createElement('div');tu.id='fstut';document.body.appendChild(tu);const st3=document.createElement('style');st3.textContent='#fstut{position:fixed;z-index:7;left:50%;bottom:calc(3px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;max-width:94vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 8px;border-radius:999px;background:rgba(40,30,80,.38);font:600 10.5px Jua,system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none;line-height:1.5}#fstut b{color:#ffe7a8;font-weight:600;margin-right:4px}#fstut button{margin-left:6px;border:0;background:none;color:#cfc4ff;font:600 10px Jua,system-ui;text-decoration:underline;padding:0;pointer-events:auto}';document.head.appendChild(st3);tu.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){try{localStorage.setItem('fishTut1','1')}catch(er){}tu.style.display='none'}});['pointerdown','touchstart'].forEach(ev=>tu.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
     const S7=[['ready','① 오른쪽 🎣 버튼을 꾹 누르고 있어요'],['aim0','② 누른 채로 왼쪽 🕹 스틱을 움직여 동그라미를 옮겨요'],['aim1','③ 원하는 곳에서 오른쪽 버튼을 떼요 → 찌가 날아가요'],['wait','④ 왼쪽 🕹 스틱으로 찌를 물고기 그림자 앞에 갖다 대요'],['bite','⑤ 찌가 쑥 잠겼어요! 지금 오른쪽 🎣 버튼을 눌러요'],['fight','⑥ 왼쪽 🕹 스틱을 화살표 쪽으로 밀어 버텨요']];
     const key=FS.st==='aim'?(FS.aimMv?'aim1':'aim0'):FS.st;const k=S7.findIndex(q=>q[0]===key);
     if(FS.st==='reveal'&&!done){try{localStorage.setItem('fishTut1','1')}catch(e){}tu.style.display='none';toast('🎉 낚시 배우기 끝! 이제 혼자서도 낚을 수 있어요')}
-    if(done||FS.cave||k<0){tu.style.display='none'}else{tu.style.display='block';const h2=`<div class="tt">낚시 배우기 ${k+1}/6</div><button>건너뛰기</button><div class="bd">${S7[k][1]}</div><div class="dots">${S7.map((q,i)=>i<=k?'●':'○').join('')}</div>`;/* 12/4 튜토창 그림(b/ui/tut_win.webp) */if(tu._h!==h2){tu._h=h2;tu.innerHTML=h2}}}
+    if(done||FS.cave||k<0){tu.style.display='none'}else{tu.style.display='block';const h2=`<b>낚시 배우기 ${k+1}/6</b>${S7[k][1].replace(/^[①②③④⑤⑥]\s*/,'')}<button>건너뛰기</button>`;/* 12/4 찌를 가려서 창 대신 맨 아래 작은 한 줄 */if(tu._h!==h2){tu._h=h2;tu.innerHTML=h2}}}
    if(!txt){hn.style.display='none'}else{hn.style.display='block';if(hn._t!==txt){hn._t=txt;hn.innerHTML=txt}hn.className=FS.st==='fight'?(NF.fcol||''):''}}
   if(FS.cave||FS.st==='idle')return;
   /* 낚싯대·줄 */const c=Math.cos(FS.a),s=Math.sin(FS.a),gy=Math.max(evGy(P.x,P.z),P.y||0);/* 12/3: 데크 위면 발 높이 기준 (물 위 데크에서 낚싯대가 물속으로 내려가던 것) */try{me.rotation.y=Math.atan2(c,s)}catch(e){}const E2=FS.e;const pull=FS.st==='fight'||FS.st==='reveal';nfHand(gy,c,s,pull);const tip=FS.tip||(FS.tip=new THREE.Vector3());if(FS.rod.userData.tipW){const ph=E2&&E2.ph;FS.rod.userData.bend(FS.st==='fight'?1:FS.st==='reveal'?.55:ph==='bite'?.5:ph==='nibble'?.32:FS.st==='wait'?.22:.12,dt);FS.rod.userData.tipW(tip)}else{FS.rod.updateMatrixWorld(true);tip.set(0,0,3.6);FS.rod.localToWorld(tip)}
@@ -4263,125 +4265,127 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    SW.pos[i*3]=q.cx+Math.cos(q.a)*q.r;SW.pos[i*3+1]=q.y;SW.pos[i*3+2]=q.cz+Math.sin(q.a)*q.r;SW.al[i]=Math.sin(Math.min(1,u)*Math.PI)*(q.sp?.95*(.5+.5*Math.sin(q.life*30+i)):.55);SW.sz[i]=q.sp?.16:.36+u*.25}
   if(any){SW.g.attributes.position.needsUpdate=true;SW.g.attributes.al.needsUpdate=true;SW.g.attributes.sz.needsUpdate=true}};
  const flyGo=(st)=>{FLY.st=st;FLY.t=0};
- /* ==== 활공 (12월 1일 개편 2차: 카메라 시선 기반 동적 활공 — 마인크래프트 겉날개·저스트 코즈 윙슈트 방식, 분위기는 헬로키티 아일랜드처럼 부드럽게) ====
-    · 공중에선 마우스(모바일: 오른쪽 화면 끌기)로 카메라 Pitch·Yaw를 돌림. WASD·조이스틱은 카메라가 보는 쪽 기준으로 즉시 반응
-    · 상태: NORMAL(지상) → PREP(웅크림) → UPDRAFT(상승기류) → GLIDE(시선 각도로 하강 조절) ⇄ FALL(활공 해제, 중력 낙하) → 착지(연출 후 바로 NORMAL)
-    · 중립 Pitch = 원래 쿼터뷰 하향각(GLD.neutral). 그 각도가 '정면' → 아무 조작 없으면 완만한 활공
-    · 하강 배율(기본 하강 속도 기준): 0°=1.0 · 15°=1.3 · 30°=1.9 · 45°=2.6 · 60°=3.5 · 75°=4.5, 위를 보면 0.6까지. 단조 3차 보간이라 계단 없음. 최소 하강 속도가 있어 무한 체공 없음
-    · 수평: 달리기 × 1.5. 중간 각도(35° 근처)에서 추가 가속, 55°→85°로 갈수록 수평 이동량 줄임. 목표보다 빠르면 천천히 줄어 다이브 속도가 관성으로 남음
-    · 점프: 공중에서 누르면 활공 시작 · 활공 중 누르면 활공 해제(낙하) · 낙하 중 누르면 다시 활공. 급강하 버튼 없음(시선만)
-    · 모든 값은 window.GLD에서 따로 조절 */
- const GLD=window.GLD={
-  speedMul:1.5,ratio:3.5,/* 수평 = 달리기×1.5, 기본 하강 = 기본 수평÷활공비 */
-  sinkTab:[[-30,.6],[0,1],[15,1.3],[30,1.9],[45,2.6],[60,3.5],[75,4.5]],/* [중립보다 아래로 본 각도(도), 하강 배율] */
-  minSink:2.6,/* 최소 하강 (m/s) */
-  sinkUp:4,sinkDown:2.2,/* 하강이 빨라질 때·느려질 때 따라가는 빠르기 (1/s) — 느려질 땐 천천히(관성) */
-  diveBoost:.45,diveBoostAt:35,diveBoostW:20,/* 중간 각도 추가 가속 (최대 +45%, 35° 근처) */
-  vertFrom:55,vertTo:85,vertMin:.3,/* 55°~85°: 수평 이동량을 30%까지 줄임 */
-  accel:22,decel:5,turnRate:7.5,drag:.9,/* 수평 가속 · 목표보다 빠를 때 감속 · 선회(rad/s, 크기 유지) · 입력 없을 때 감속(1/s) */
-  fallG:32,fallMax:40,fallCtrl:12,/* 낙하 */
-  rise:17,riseAcc:26,riseH:30,/* 상승기류 */
-  neutral:24,pitchMin:-30,pitchMax:75,mouseSens:.16,touchSens:.28,/* 시선: 중립 하향각, 범위(중립 기준), 감도(도/픽셀) */
-  pitch:12,pitchK:.55,fallPitch:-6,bank:13,bankK:.09,bodyTurn:12,/* 몸: 앞 기울기 = 12°+시선×0.55, 좌우 Banking */
-  camFov:6,camLead:.35,camFollow:10,camDist:52,/* 카메라 */
-  startAbove:2.2};
- /* 단조 3차 보간 (Fritsch–Carlson) */
- const sinkMul=window.__sinkMul=(()=>{const T=GLD.sinkTab,n=T.length,x=T.map(t=>t[0]),y=T.map(t=>t[1]),h=[],d=[],m=new Array(n).fill(0);
-  for(let i=0;i<n-1;i++){h.push(x[i+1]-x[i]);d.push((y[i+1]-y[i])/h[i])}m[0]=d[0];m[n-1]=d[n-2];
-  for(let i=1;i<n-1;i++){if(d[i-1]*d[i]<=0){m[i]=0;continue}const w1=2*h[i]+h[i-1],w2=h[i]+2*h[i-1];m[i]=(w1+w2)/(w1/d[i-1]+w2/d[i])}
-  return a=>{if(a<=x[0])return y[0];if(a>=x[n-1])return y[n-1];let i=0;while(a>x[i+1])i++;const t=(a-x[i])/h[i],t2=t*t,t3=t2*t;return (2*t3-3*t2+1)*y[i]+(t3-2*t2+t)*h[i]*m[i]+(-2*t3+3*t2)*y[i+1]+(t3-t2)*h[i]*m[i+1]}})();
- /* 시선 각도별 수평 배율: 중간 각도 가속 × 거의 수직이면 줄임 */
- const horizMul=a=>{const u=Math.max(0,Math.min(1,a/10)),b=1+GLD.diveBoost*Math.exp(-Math.pow((a-GLD.diveBoostAt)/GLD.diveBoostW,2))*u*u*(3-2*u);const v=a<=GLD.vertFrom?1:Math.max(GLD.vertMin,1-(1-GLD.vertMin)*(a-GLD.vertFrom)/(GLD.vertTo-GLD.vertFrom));return b*v};
- const FLY=window.FLY={st:'NORMAL',t:0,c:null,vx:0,vz:0,vy:0,y0:0,yt:0,roll:0,head:0,cw:0,cy:0,turn:0,yaw:0,pit:0};
- const FLYK={prep:.28};
- const AIR=st=>st==='GLIDE'||st==='FALL';
- const glideStart=(vx,vz,vy)=>{FLY.vx=vx;FLY.vz=vz;FLY.vy=vy;flyGo('GLIDE');FLY.head=Math.hypot(vx,vz)>.5?Math.atan2(vx,vz):me.rotation.y};
- /* 시선 돌리기: PC 마우스 움직임(버튼 없이) · 모바일 오른쪽 화면 끌기. 공중에서만 */
- const look=(dx,dy,k)=>{if(FLY.st==='NORMAL'||FLY.st==='PREP')return;FLY.yaw-=dx*k*Math.PI/180;FLY.pit=Math.max(GLD.pitchMin,Math.min(GLD.pitchMax,FLY.pit+dy*k))};
+ /* ==== 🪂 공중 이동 (12/4 전면 개편 — 지상 보행과 완전히 분리) ====
+    상태: NORMAL(=GROUND) → UPDRAFT(=LAUNCH) → TRANS(=GLIDE_TRANSITION) → GLIDE → LANDING → NORMAL
+    · LAUNCH: 초기 수직 속도 32, 중력 17 → 약 1.9초에 30 상승. 빠르게 솟다 꼭대기에서 자연 감속, 멈춤 시간 없음. 상승 중에도 방향 입력으로 수평 이동
+    · TRANS: 최고점 직전(수직 속도 7 이하)부터 수평 속력을 확보하며 최고점을 넘어가면 GLIDE
+    · GLIDE: 수평 속력 s · 진행 방향 h · 수직 속도 vy를 따로 관리. 기본 18 / 최대 26 / 기본 하강 4. 하강이 빠를수록 빨라짐. 입력 없으면 지금 방향으로 계속
+    · 선회: 입력(카메라 기준) = 목표 방향. 몸이 먼저 기울고(Roll 최대 22°) 기운 만큼 돎(최대 200°/초) → 곡선 선회, 반대 입력도 U자. 기본 자세 앞으로 12°
+    · 급강하: Shift / 모바일 ⬇ 버튼 (조이스틱과 별개)
+    · LANDING: 지면(물이면 헤엄 높이)까지 4 이내면 하강을 짧게 줄여 착지. 물 위에서 고도 고정·튕김 없음 → 물에 닿으면 기존 헤엄으로
+    · 1/240초 고정 간격(누적기)으로 계산 → 30·60·120fps 같은 궤적. 기울기는 모델에만(충돌은 점 P), 카메라엔 Roll 안 넘김, 속도 따라 FOV +5~10°
+    · 모든 값은 window.GLD (이동감 설정 메뉴에서 실시간 조절) */
+ const GLD=window.GLD={launchV:32,launchG:17,riseH:30,airAcc:10,airMax:9,transV:7,transAcc:20,
+  v:18,vmax:26,sink:4,sinkResp:2.2,speedK:1,accUp:7,accDn:3,diveSink:15,diveResp:3,
+  turn:200,roll:22,rollFull:60,rollK:7,pitch:12,divePitch:20,
+  flareH:4,flareMin:3,
+  fovMin:5,fovMax:10,neutral:24,pitchMin:-30,pitchMax:75,mouseSens:.16,touchSens:.28,camLead:.35,camFollow:10,camDist:52,
+  trail:1,startAbove:2.2};
+ const FLY=window.FLY={st:'NORMAL',t:0,c:null,bn:null,x:0,y:0,z:0,vx:0,vz:0,vy:0,s:0,h:0,bk:0,roll:0,cw:0,cy:0,yaw:0,pit:0,acc:0,dive:0,diveK:0,diveB:0,pt:0,gap:99,fa:0};
+ window.__UD=UD;window.__flyEnv={fl:(x,z)=>flFloor(x,z),P,WALK,canGo:(x,z)=>canGo(x,z),gl:(x,z)=>groundLv(x,z)*TS};/* 시험용 */
+ const FAIR=st=>st==='TRANS'||st==='GLIDE'||st==='LANDING';
+ const fwa=a=>Math.atan2(Math.sin(a),Math.cos(a));
+ const flFloor=(x,z)=>{const g=canGoP(x,z);return g===null?groundLv(x,z)*TS:g};
+ const flOk=(x,z,y)=>{const MM=window.__MAP;if(window.__skIn){const h=canGo(x,z);return h!==null&&h<=y+.35}
+  if(MM&&!(x>MM.X0+6&&z>MM.Z0+6&&x<MM.X0+(MM.NX-4)*MM.D&&z<MM.Z0+(MM.NZ-4)*MM.D))return false;
+  const gy=groundLv(x,z)*TS,up=y-gy;if(up>16)return true;const h=canGo(x,z);if(h===null){if(nWater(x,z))return true;return up>7&&!nSolid(x,z,.5)||up>11}return h<=y+.35};
+ /* 한 걸음(1/240초) 계산: 상태 F를 바꿈. 착지하면 'land' */
+ const airSub=(F,dt,I)=>{const D=Math.PI/180,G=GLD;F.t+=dt;const st=F.st;
+  if(st==='UPDRAFT'){F.vy-=G.launchG*dt;
+   let tx=F.vx,tz=F.vz,acc=0;if(F.bn){tx=F.bn.vx;tz=F.bn.vz;acc=G.airAcc}else if(I.m>.05){tx=I.x*G.airMax*I.m;tz=I.z*G.airMax*I.m;acc=G.airAcc}
+   const dx=tx-F.vx,dz=tz-F.vz,dl=Math.hypot(dx,dz),a=acc*dt;if(dl<=a){F.vx=tx;F.vz=tz}else{F.vx+=dx/dl*a;F.vz+=dz/dl*a}
+   const hs=Math.hypot(F.vx,F.vz);if(hs>.5)F.h=Math.atan2(F.vx,F.vz);else if(I.m>.05)F.h=Math.atan2(I.x,I.z);
+   if(F.vy<=G.transV){F.st='TRANS';F.t=0;F.s=hs;if(hs<.5&&I.m<=.05&&F.c&&F.c.lx!=null)F.h=Math.atan2(F.c.lx-F.c.x,F.c.lz-F.c.z);F.bn=null}}
+  else{/* TRANS · GLIDE · LANDING */
+   if(st==='TRANS'){F.vy-=G.launchG*Math.max(0,Math.min(1,(F.vy+G.sink)/(G.transV+G.sink)))*dt;if(F.vy<=0){F.st='GLIDE';F.t=0}}
+   else{const dv=F.dive?G.diveSink:G.sink,r=F.dive?G.diveResp:G.sinkResp;F.vy+=(-dv-F.vy)*(1-Math.exp(-r*dt))}
+   /* 속력: 하강이 빠를수록 빨라짐 */const sT=st==='TRANS'?G.v:Math.max(G.v,Math.min(G.vmax,G.v+G.speedK*(-F.vy-G.sink)));const ac=st==='TRANS'?G.transAcc:(sT>F.s?G.accUp:G.accDn);F.s+=Math.max(-ac*dt,Math.min(ac*dt,sT-F.s));
+   /* 선회: 몸 기울기(bk, -1~1)가 먼저 따라가고, 기운 만큼 진행 방향이 돎 */
+   let bT=0,d=0;if(I.m>.05){d=fwa(Math.atan2(I.x,I.z)-F.h);if(Math.abs(d)>170*D&&Math.abs(F.bk)>.1)d=Math.sign(F.bk)*Math.abs(d);bT=Math.max(-1,Math.min(1,d/(G.rollFull*D)))*Math.min(1,I.m*1.5)}
+   F.bk+=(bT-F.bk)*(1-Math.exp(-G.rollK*dt));let dh=G.turn*D*F.bk*dt;if(I.m>.05&&Math.sign(dh)===Math.sign(d)&&Math.abs(dh)>Math.abs(d))dh=d;F.h=fwa(F.h+dh);
+   F.vx=Math.sin(F.h)*F.s;F.vz=Math.cos(F.h)*F.s;
+   /* 착지 준비: 실제 지면(물이면 헤엄 높이)과의 차이 */
+   F.gap=F.y-flFloor(F.x,F.z);if(F.vy<0&&F.st!=='TRANS'){if(F.gap<G.flareH){F.st='LANDING';const cap=-(G.flareMin+Math.max(0,F.gap)*Math.max(0,G.diveSink-G.flareMin)/G.flareH);if(F.vy<cap)F.vy=cap}else if(F.st==='LANDING')F.st='GLIDE'}}
+  /* 수평 이동 + 벽 */
+  const nx=F.x+F.vx*dt,nz=F.z+F.vz*dt;
+  if(flOk(nx,nz,F.y)){F.x=nx;F.z=nz}
+  else{if(flOk(nx,F.z,F.y)){F.x=nx;F.vz*=.5}else if(flOk(F.x,nz,F.y)){F.z=nz;F.vx*=.5}else{F.vx*=.3;F.vz*=.3;/* 정면으로 막힘: 가까운 열린 쪽으로 방향을 틀어 벽을 따라 미끄러짐(벽에 붙어 멈춰 있지 않게) */if(F.st!=='UPDRAFT'){for(const a of [.5,-.5,1,-1,1.5,-1.5,2,-2,2.6,-2.6]){const hh=F.h+a;if(flOk(F.x+Math.sin(hh)*.8,F.z+Math.cos(hh)*.8,F.y)){F.h=fwa(hh);F.s=Math.max(F.s*.5,4);F.fr=1;break}}if(!F.fr)F.s*=.3;F.fr=0;F.vx=Math.sin(F.h)*F.s;F.vz=Math.cos(F.h)*F.s}}
+   if(F.st!=='UPDRAFT'&&Math.abs(F.vx)+Math.abs(F.vz)>0){F.s=Math.hypot(F.vx,F.vz);if(F.s>.5)F.h=Math.atan2(F.vx,F.vz)}}
+  F.y+=F.vy*dt;const fl=flFloor(F.x,F.z);if(F.y<=fl){F.y=fl;if(F.vy<=0)return 'land';F.vy=Math.max(F.vy,0)}return null};
+ const flyLand=()=>{const hard=FLY.vy<-10,run=(MOVE&&MOVE.speed)||11.25,sp=Math.hypot(FLY.vx,FLY.vz),hd=sp>.5?Math.atan2(FLY.vx,FLY.vz):FLY.h,inp=(window.__inW||[0,0,0])[2]>.05;
+  /* 착지 후 입력이 있으면 그 속도 그대로 지상 이동으로 이어짐 (지상 가속이 입력 방향으로 이어서 돌려 줌) */const k=Math.min(run,sp)*(inp?1:.6);WALK.vx=Math.sin(hd)*k;WALK.vz=Math.cos(hd)*k;
+  P.vy=0;P.ground=true;FLY.land=hard?2:1;FLY.lt=0;FLY.st='NORMAL';FLY.t=0;me.rotation.y=hd;const c=FLY.c;FLY.vx=FLY.vz=FLY.vy=0;FLY.s=0;FLY.acc=0;FLY.bk=0;FLY.c=null;FLY.bn=null;UD.cd=1.2;
+  const fl=P.y;for(let i=0;i<(hard?14:8);i++)NRM.emit({x:P.x+(Math.random()-.5)*2,y:fl+.2,z:P.z+(Math.random()-.5)*2,vx:(Math.random()-.5)*3,vy:.6+Math.random(),vz:(Math.random()-.5)*3,dr:.6,by:-3,gr:fl,t:0,L:.7,s0:.3,s1:.5,r:.95,g:.93,b:.88,a:.5});SND.play('tap',.5);
+  if(c){try{bdAdd('updraft')}catch(e){}XP(3,'상승기류 비행')}};
+ /* 시선 돌리기(카메라만): PC 마우스 움직임 · 모바일 오른쪽 화면 끌기. 공중에서만. 하강엔 영향 없음 */
+ const look=(dx,dy,k)=>{if(FLY.st==='NORMAL')return;FLY.yaw-=dx*k*Math.PI/180;FLY.pit=Math.max(GLD.pitchMin,Math.min(GLD.pitchMax,FLY.pit+dy*k))};
  addEventListener('mousemove',e=>{if(e.movementX||e.movementY)look(e.movementX||0,e.movementY||0,GLD.mouseSens)});
  {let tid=null,tx=0,ty=0;addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||FLY.st==='NORMAL')return;if(e.clientX<innerWidth*.45||(e.target&&e.target.closest&&e.target.closest('button,#jump,#stick,#szone,.rb')))return;tid=e.pointerId;tx=e.clientX;ty=e.clientY},{passive:true});
   addEventListener('pointermove',e=>{if(e.pointerId!==tid)return;look(e.clientX-tx,e.clientY-ty,GLD.touchSens);tx=e.clientX;ty=e.clientY},{passive:true});
   const up=e=>{if(e.pointerId===tid)tid=null};addEventListener('pointerup',up);addEventListener('pointercancel',up)}
- /* 점프 단추·스페이스 */
- window.__glideDown=()=>{const st=FLY.st;if(st==='PREP'||st==='UPDRAFT')return true;
-  if(st==='GLIDE'){flyGo('FALL');return true}if(st==='FALL'){flyGo('GLIDE');SND.play('tap',.25);return true}
-  if(!P.ground&&!PL.ride&&(!window.__cvIn||window.__skIn)){const fl=(canGo(P.x,P.z)??groundLv(P.x,P.z)*TS);if(P.y-fl>GLD.startAbove){FLY.c=null;FLY.yaw=0;FLY.pit=0;glideStart(WALK.vx,WALK.vz,Math.min(P.vy,0));WALK.vx=WALK.vz=0;SND.play('tap',.25);return true}}return false};
+ /* 급강하: Shift (누르고 있는 동안) */
+ addEventListener('keydown',e=>{if(e.key==='Shift')FLY.diveK=1},true);addEventListener('keyup',e=>{if(e.key==='Shift')FLY.diveK=0},true);addEventListener('blur',()=>{FLY.diveK=0;FLY.diveB=0});
+ /* 점프: 공중(절벽에서 뛰어내림 등)에서 누르면 활공 시작. 날고 있을 땐 무시 */
+ window.__glideDown=()=>{const st=FLY.st;if(st!=='NORMAL')return true;
+  if(!P.ground&&!PL.ride&&(!window.__cvIn||window.__skIn)){const fl=flFloor(P.x,P.z);if(P.y-fl>GLD.startAbove){FLY.c=null;FLY.bn=null;FLY.yaw=0;FLY.pit=0;FLY.vx=WALK.vx;FLY.vz=WALK.vz;FLY.vy=P.vy;FLY.s=Math.hypot(WALK.vx,WALK.vz);FLY.h=FLY.s>.5?Math.atan2(WALK.vx,WALK.vz):me.rotation.y;FLY.bk=0;FLY.acc=0;flyGo(P.vy>0?'TRANS':'GLIDE');WALK.vx=WALK.vz=0;SND.play('tap',.25);return true}}return false};
  window.__glideUp=()=>{};
- /* 가로 이동 */
- window.__flyMove=(dt,il,wx,wz)=>{if(FLY.st==='NORMAL')return false;const c=FLY.c,st=FLY.st;
-  if(st==='PREP'&&c){P.x+=(c.x-P.x)*Math.min(1,dt*3);P.z+=(c.z-P.z)*Math.min(1,dt*3);return true}
-  const run=(MOVE&&MOVE.speed)||11.25,gs=run*GLD.speedMul,inp=il>.05;let ix=0,iz=0;
-  if(inp){/* 입력을 카메라 Yaw 기준으로 (W = 카메라가 보는 쪽) */const l=Math.hypot(wx,wz)||1,a=wx/l,b=wz/l,cy=Math.cos(FLY.yaw),sy=Math.sin(FLY.yaw);ix=a*cy+b*sy;iz=-a*sy+b*cy}const mag=Math.min(1,il);
-  let vx=FLY.vx,vz=FLY.vz;
-  if(st==='UPDRAFT'){const bn=FLY.bn,tx=ix*gs*.55*mag+(bn?bn.vx:0),tz=iz*gs*.55*mag+(bn?bn.vz:0),k=Math.min(1,dt*3);vx+=(tx-vx)*k;vz+=(tz-vz)*k}
-  else if(st==='GLIDE'){let s=Math.hypot(vx,vz),h=s>.3?Math.atan2(vx,vz):(inp?Math.atan2(ix,iz):FLY.head);const hm=horizMul(FLY.pit);
-   if(inp){const th=Math.atan2(ix,iz),d=Math.atan2(Math.sin(th-h),Math.cos(th-h)),mx=GLD.turnRate*dt;h+=Math.max(-mx,Math.min(mx,d));
-    const vt=gs*mag*hm;s+=s<vt?Math.min(vt-s,GLD.accel*dt):-Math.min(s-vt,GLD.decel*dt)}
-   else{/* 입력 없음: 천천히 줄어듦. 아래를 보고 있으면 시선 방향(카메라 앞)으로 조금 끌려감 */s*=Math.exp(-GLD.drag*dt);if(FLY.pit>10){const fx=Math.sin(FLY.yaw),fz=Math.cos(FLY.yaw),vt=gs*.5*hm*Math.min(1,(FLY.pit-10)/30);vx=Math.sin(h)*s;vz=Math.cos(h)*s;vx+=(fx*vt-vx)*Math.min(1,dt*1.2);vz+=(fz*vt-vz)*Math.min(1,dt*1.2);s=Math.hypot(vx,vz);h=s>.3?Math.atan2(vx,vz):h}}
-   vx=Math.sin(h)*s;vz=Math.cos(h)*s}
-  else if(st==='FALL'){if(inp){vx+=ix*GLD.fallCtrl*mag*dt;vz+=iz*GLD.fallCtrl*mag*dt}const k=Math.exp(-.6*dt);vx*=k;vz*=k}
-  const wet=canGo(P.x,P.z)===null&&nWater(P.x,P.z);
-  /* 물 위에서 낮게 떠 있으면(물에 빠지지 않게 버티는 중) 가장 가까운 물가로 바람이 실어 감 → 물 위에서 멈춰 떠 있지 않음 */
-  if(wet&&st!=='UPDRAFT'&&P.y-groundLv(P.x,P.z)*TS<9){const nw=performance.now();if(!FLY.sh||nw-FLY.sht>700||Math.hypot(FLY.sh[0]-P.x,FLY.sh[1]-P.z)<1){FLY.sht=nw;FLY.sh=null;for(let r=4;r<=60&&!FLY.sh;r+=4)for(let k=0;k<16;k++){const an=k/16*6.283,x=P.x+Math.cos(an)*r,z=P.z+Math.sin(an)*r;if(canGo(x,z)!==null&&!nWater(x,z)){FLY.sh=[x,z];break}}}
-   if(FLY.sh){const ax=FLY.sh[0]-P.x,az=FLY.sh[1]-P.z,ad=Math.hypot(ax,az)||1,s0=Math.hypot(vx,vz),stuck=s0<4,k2=Math.min(1,dt*(inp&&!stuck?.8:2));vx+=(ax/ad*9-vx)*k2;vz+=(az/ad*9-vz)*k2}}
-  FLY.vx=vx;FLY.vz=vz;
-  const MM=window.__MAP,inMap=(x,z)=>!MM||(x>MM.X0+6&&z>MM.Z0+6&&x<MM.X0+(MM.NX-4)*MM.D&&z<MM.Z0+(MM.NZ-4)*MM.D);
-  const nx=P.x+vx*dt,nz=P.z+vz*dt,ok=(x,z)=>{if(window.__skIn){const h=canGo(x,z);return h!==null&&h<=P.y+.35}/* 하늘섬: 섬 옆면만 막힘 */if(!inMap(x,z))return false;const gy=groundLv(x,z)*TS,up=P.y-gy;if(up>16)return true;const h=canGo(x,z);if(h===null){if(nWater(x,z))return true;return up>7&&!nSolid(x,z,.5)||up>11}return h<=P.y+.35};
-  if(ok(nx,nz)){P.x=nx;P.z=nz}else if(ok(nx,P.z)){P.x=nx;FLY.vz*=.5}else if(ok(P.x,nz)){P.z=nz;FLY.vx*=.5}else{FLY.vx*=.3;FLY.vz*=.3}
-  const sp=Math.hypot(FLY.vx,FLY.vz);if(sp>.6){const h=Math.atan2(FLY.vx,FLY.vz),dh=Math.atan2(Math.sin(h-FLY.head),Math.cos(h-FLY.head)),st2=dh*(1-Math.exp(-GLD.bodyTurn*dt));FLY.head+=st2;FLY.turn=st2/Math.max(dt,1e-3)}else FLY.turn*=Math.exp(-6*dt);
-  me.rotation.y=FLY.head;return true};
- /* 세로 이동 */
- window.__flyHook=(dt,floor)=>{if(FLY.st==='NORMAL')return false;FLY.t+=dt;const c=FLY.c,st=FLY.st;
-  if(st==='PREP'){P.vy=0;P.ground=true;if(FLY.t>=FLYK.prep){flyGo('UPDRAFT');FLY.vy=4;SND.play('start',.5)}return true}
-  if(st==='UPDRAFT'&&FLY.bn){FLY.vy-=22*dt;if(FLY.vy<3){glideStart(FLY.vx,FLY.vz,FLY.vy);FLY.bn=null}}/* 구름 튕김: 빠르게 솟았다가 꼭대기에서 느려지며 활공 */
-  else if(st==='UPDRAFT'){const left=FLY.yt-P.y,tv=GLD.rise*Math.max(0,Math.min(1,left/8));FLY.vy+=Math.max(-GLD.riseAcc*dt,Math.min(GLD.riseAcc*dt,tv-FLY.vy));
-   const out=c&&Math.hypot(P.x-c.x,P.z-c.z)>c.R*2.2&&P.y>FLY.y0+4;
-   if(left<1.2||FLY.vy<1.2&&FLY.t>.6||out){if(Math.hypot(FLY.vx,FLY.vz)<2&&c){const dx=c.lx-c.x,dz=c.lz-c.z,d=Math.hypot(dx,dz)||1;FLY.vx=dx/d*6;FLY.vz=dz/d*6}glideStart(FLY.vx,FLY.vz,FLY.vy);if(!FLY.tip){FLY.tip=1;toast('🪶 활공! WASD·조이스틱으로 방향, 마우스(모바일은 오른쪽 화면 끌기)로 아래를 보면 빠르게 내려가요 · 점프 = 활공 풀기')}}}
-  else if(st==='GLIDE'){const run=(MOVE&&MOVE.speed)||11.25,base=run*GLD.speedMul/GLD.ratio,tv=-Math.max(GLD.minSink,base*sinkMul(FLY.pit));const r=tv<FLY.vy?GLD.sinkUp:GLD.sinkDown;FLY.vy+=(tv-FLY.vy)*Math.min(1,dt*r)}
-  else if(st==='FALL'){FLY.vy=Math.max(-GLD.fallMax,FLY.vy-GLD.fallG*dt)}
-  const wet=canGo(P.x,P.z)===null&&nWater(P.x,P.z);
-  if(wet&&AIR(FLY.st)){const wl=c?Math.min(floor,c.y):floor;if(P.y+FLY.vy*dt-wl<4){FLY.vy=Math.max(FLY.vy,(4-(P.y-wl))*2);if(FLY.st==='FALL')flyGo('GLIDE')}}
-  P.y+=FLY.vy*dt;P.vy=FLY.vy;P.ground=false;
-  if(P.y<=floor&&!wet){const sp=Math.hypot(FLY.vx,FLY.vz),k=Math.min(1,(MOVE.speed||11.25)/Math.max(1,sp)),hard=FLY.vy<-12;
-   P.y=floor;P.vy=0;P.ground=true;FLY.land=hard?2:1;FLY.lt=0;FLY.st='NORMAL';WALK.vx=FLY.vx*k*.8;WALK.vz=FLY.vz*k*.8;FLY.vx=FLY.vz=0;FLY.vy=0;UD.cd=1.2;me.rotation.y=FLY.head;
-   for(let i=0;i<(hard?14:8);i++)NRM.emit({x:P.x+(Math.random()-.5)*2,y:floor+.2,z:P.z+(Math.random()-.5)*2,vx:(Math.random()-.5)*3,vy:.6+Math.random(),vz:(Math.random()-.5)*3,dr:.6,by:-3,gr:floor,t:0,L:.7,s0:.3,s1:.5,r:.95,g:.93,b:.88,a:.5});SND.play('tap',.5);
-   if(c){try{bdAdd('updraft')}catch(e){}XP(3,'상승기류 비행')}FLY.c=null}
-  return true};
- /* 바람 줄기: 몸 옆을 스쳐 가는 가느다란 반투명 선. 빠를수록 길고 진해짐 (번쩍임 없음) */
- const WS=(()=>{const N=14,g=new THREE.BufferGeometry(),pos=new Float32Array(N*6),col=new Float32Array(N*6);g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
-  const m=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.45,depthWrite:false,blending:THREE.AdditiveBlending});const L=new THREE.LineSegments(g,m);L.frustumCulled=false;L.visible=false;L.renderOrder=3;S.add(L);
-  const Q=[];for(let i=0;i<N;i++)Q.push({u:Math.random(),ox:0,oy:0,len:2});return {L,g,pos,col,Q,N,a:0}})();
- const wsStep=dt=>{const sp=Math.hypot(FLY.vx,FLY.vz,FLY.vy),on=FLY.st==='GLIDE'||FLY.st==='FALL';const tgt=on?Math.min(1,.25+sp/30):0;WS.a+=(tgt-WS.a)*Math.min(1,dt*4);if(WS.a<.02){WS.L.visible=false;return}WS.L.visible=true;
-  const s1=sp||1,dx=FLY.vx/s1,dy=FLY.vy/s1,dz=FLY.vz/s1,hl=Math.hypot(dx,dz)||1,rx=dz/hl,rz=-dx/hl;
-  for(let i=0;i<WS.N;i++){const q=WS.Q[i];q.u+=dt*s1/14;if(q.u>=1){q.u-=1;const sg=Math.random()<.5?-1:1;q.ox=sg*(1.2+Math.random()*2.2);q.oy=.5+Math.random()*4.5;q.len=1.4+Math.random()*2}
-   const f=(1-q.u)*10-4,cx=P.x+rx*q.ox+dx*f,cy=P.y+q.oy+dy*f,cz=P.z+rz*q.ox+dz*f,L2=q.len*Math.min(2.2,.4+s1/14);
-   WS.pos.set([cx,cy,cz,cx-dx*L2,cy-dy*L2,cz-dz*L2],i*6);const a=Math.sin(q.u*Math.PI)*WS.a;WS.col.set([.9*a,.96*a,a,0,0,0],i*6)}
-  WS.g.attributes.position.needsUpdate=true;WS.g.attributes.color.needsUpdate=true};
- /* 카메라: 지상은 그대로. 공중에선 Yaw·Pitch로 캐릭터 둘레를 돎(중립 = 원래 쿼터뷰 하향각). 높이는 빠르게 따라가고 진행 방향 앞을 조금 더 보여 줌, 시야 살짝 넓힘. 착지하면 원래 카메라로 부드럽게 */
+ /* 매 프레임: 고정 간격으로 나눠 계산 (가로·세로 함께) */
+ window.__flyMove=(dt,il,wx,wz)=>{if(FLY.st==='NORMAL')return false;if(FLY.st==='PREP'||FLY.st==='FALL')FLY.st='GLIDE';
+  let ix=0,iz=0;if(il>.05){/* 입력을 카메라 Yaw 기준으로 */const l=Math.hypot(wx,wz)||1,a=wx/l,b=wz/l,cy=Math.cos(FLY.yaw),sy=Math.sin(FLY.yaw);ix=a*cy+b*sy;iz=-a*sy+b*cy}
+  const I={x:ix,z:iz,m:Math.min(1,il)};FLY.dive=(FLY.diveK||FLY.diveB)&&FLY.st!=='UPDRAFT'?1:0;
+  FLY.x=P.x;FLY.y=P.y;FLY.z=P.z;FLY.acc+=dt;const H=1/240;let res=null,n=0;while(FLY.acc>=H-1e-9&&n<60){FLY.acc-=H;n++;res=airSub(FLY,H,I);if(res)break}
+  P.x=FLY.x;P.y=FLY.y;P.z=FLY.z;P.vy=FLY.vy;P.ground=false;
+  if(res==='land'){flyLand();return false}
+  me.rotation.y=FLY.h;return true};
+ window.__flyHook=(dt,floor)=>FLY.st!=='NORMAL';
+ /* 시험용: 같은 출발점에서 fps만 바꿔 궤적 비교 (실제 지형 사용, 화면엔 영향 없음) */
+ window.__flySim=o=>{const F={st:o.st||'UPDRAFT',t:0,c:null,bn:null,x:o.x,y:o.y,z:o.z,vx:o.vx||0,vz:o.vz||0,vy:o.vy!=null?o.vy:GLD.launchV,s:o.s||0,h:o.h||0,bk:0,acc:0,dive:0,gap:99};const out=[];let T=0,nx=0,mxB=0,fi=0;const dt=1/o.fps,H=1/240;
+  while(T<o.T-1e-9){T=fi/o.fps;const ip=(o.inp&&o.inp(T+1e-9))||{x:0,z:0,m:0};fi++;F.dive=ip.d&&F.st!=='UPDRAFT'?1:0;F.acc+=dt;let r=null;while(F.acc>=H-1e-9){F.acc-=H;r=airSub(F,H,ip);if(r)break}T=fi/o.fps;mxB=Math.max(mxB,Math.abs(F.bk));
+   if(T>=nx-1e-6){out.push([+T.toFixed(2),+F.x.toFixed(2),+F.y.toFixed(2),+F.z.toFixed(2),F.st,+F.s.toFixed(2),+F.vy.toFixed(2),+(F.h*180/Math.PI).toFixed(1),+(F.bk*GLD.roll).toFixed(1)]);nx+=o.every||.25}
+   if(r){out.push(['land',+T.toFixed(3),+F.x.toFixed(2),+F.y.toFixed(2),+F.z.toFixed(2),F.st,+F.vy.toFixed(2)]);break}}out.maxRoll=+(mxB*GLD.roll).toFixed(1);return out};
+ /* 바람 궤적: 양팔 끝 뒤로 은은한 반투명 띠 2줄. 빠를수록·급강하일수록 진해짐 (속도선·흔들림 없음) */
+ const TR=(()=>{const N=36,K=2,g=new THREE.BufferGeometry(),pos=new Float32Array(K*N*2*3),al=new Float32Array(K*N*2),idx=[];for(let k=0;k<K;k++)for(let i=0;i<N-1;i++){const b=(k*N+i)*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}
+  g.setIndex(idx);g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('al',new THREE.BufferAttribute(al,1));
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute float al;varying float vA;void main(){vA=al;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float vA;void main(){gl_FragColor=vec4(.93,.97,1.,vA);}'});
+  const M2=new THREE.Mesh(g,m);M2.frustumCulled=false;M2.renderOrder=3;M2.visible=false;S.add(M2);return {M:M2,g,pos,al,N,K,a:0,H:[],lt:0}})();
+ const trStep=(t,dt)=>{const air=FAIR(FLY.st),G=GLD;const sp=(FLY.s-G.v)/Math.max(1,G.vmax-G.v);const tg=air?Math.max(0,Math.min(.55,.16+.28*Math.max(0,sp)+(FLY.dive?.1:0)))*G.trail:0;TR.a+=(tg-TR.a)*Math.min(1,dt*3);
+  if(TR.a<.01&&!air){if(TR.M.visible){TR.M.visible=false;TR.H.length=0}return}TR.M.visible=true;
+  if(air&&t-TR.lt>=1/50){TR.lt=t;const fx=Math.sin(FLY.h),fz=Math.cos(FLY.h),rx=-fz,rz=fx,rl=FLY.roll||0;TR.H.unshift({x:P.x-fx*.6,y:P.y+2.9,z:P.z-fz*.6,rx,rz,sr:Math.sin(rl),t});if(TR.H.length>TR.N)TR.H.length=TR.N}
+  const L=TR.N/50;for(let k=0;k<TR.K;k++){const sg=k?1:-1;for(let i=0;i<TR.N;i++){const q=TR.H[Math.min(i,TR.H.length-1)],o=(k*TR.N+i)*2;if(!q){TR.al[o]=TR.al[o+1]=0;continue}
+    const u=Math.min(1,(t-q.t)/L),w=.2*(1-u),cx=q.x+q.rx*sg*1.35,cy=q.y-sg*q.sr*1.35,cz=q.z+q.rz*sg*1.35;
+    TR.pos.set([cx-q.rx*w,cy,cz-q.rz*w,cx+q.rx*w,cy,cz+q.rz*w],o*3);const a=i>=TR.H.length?0:TR.a*Math.pow(1-u,1.5)*Math.min(1,i/2);TR.al[o]=TR.al[o+1]=a}}
+  TR.g.attributes.position.needsUpdate=true;TR.g.attributes.al.needsUpdate=true};
+ /* 카메라: 지상은 그대로. 공중에선 Yaw·Pitch로 캐릭터 둘레를 돎(Roll은 안 넘김 — 위쪽은 항상 하늘). 높이는 부드럽게, 진행 방향 앞을 조금 더, 속도 따라 FOV +5~10° */
  const fcP=new THREE.Vector3(),fcT=new THREE.Vector3(),fcQ=new THREE.Quaternion(),fcM=new THREE.Matrix4(),fcUp=new THREE.Vector3(0,1,0);
  window.__camPost=c=>{const flying=FLY.st!=='NORMAL';const now=performance.now()/1000,dt=Math.min(.1,FLY.cl?now-FLY.cl:0);FLY.cl=now;
-  FLY.cw+=((flying?1:0)-FLY.cw)*(1-Math.exp(-dt*(flying?3:2)));window.__fovAdd=GLD.camFov*FLY.cw;
+  FLY.cw+=((flying?1:0)-FLY.cw)*(1-Math.exp(-dt*(flying?3:2)));
+  const G=GLD,u=Math.max(0,Math.min(1,(FLY.s-G.v)/Math.max(1,G.vmax-G.v))),ft=flying?(FAIR(FLY.st)?G.fovMin+(G.fovMax-G.fovMin)*u:G.fovMin):0;FLY.fa+=(ft-FLY.fa)*(1-Math.exp(-dt*2.5));window.__fovAdd=FLY.fa*FLY.cw;
   if(!flying){FLY.yaw*=Math.exp(-dt*2.5);FLY.pit*=Math.exp(-dt*2.5)}
-  if(FLY.cw<.002){FLY.cy=P.y;FLY.lx=0;FLY.lz=0;FLY.yaw=0;FLY.pit=0;if(Math.abs(c.fov-40)>.01&&!(window.CNP&&CNP.on)){c.fov=40;c.updateProjectionMatrix()}return}
-  FLY.cy+=(P.y-FLY.cy)*(1-Math.exp(-dt*GLD.camFollow));const lk=1-Math.exp(-dt*3);FLY.lx=(FLY.lx||0)+(FLY.vx*GLD.camLead-(FLY.lx||0))*lk;FLY.lz=(FLY.lz||0)+(FLY.vz*GLD.camLead-(FLY.lz||0))*lk;
-  const ph=Math.max(-5,Math.min(85,GLD.neutral+FLY.pit))*Math.PI/180,fx=Math.sin(FLY.yaw),fz=Math.cos(FLY.yaw),D=GLD.camDist;
+  if(FLY.cw<.002){FLY.cy=P.y;FLY.lx=0;FLY.lz=0;FLY.yaw=0;FLY.pit=0;FLY.fa=0;if(Math.abs(c.fov-40)>.01&&!(window.CNP&&CNP.on)){c.fov=40;c.updateProjectionMatrix()}return}
+  FLY.cy+=(P.y-FLY.cy)*(1-Math.exp(-dt*G.camFollow));const lk=1-Math.exp(-dt*3);FLY.lx=(FLY.lx||0)+(FLY.vx*G.camLead-(FLY.lx||0))*lk;FLY.lz=(FLY.lz||0)+(FLY.vz*G.camLead-(FLY.lz||0))*lk;
+  const ph=Math.max(-5,Math.min(85,G.neutral+FLY.pit))*Math.PI/180,fx=Math.sin(FLY.yaw),fz=Math.cos(FLY.yaw),D=G.camDist;
   fcT.set(P.x+FLY.lx,FLY.cy+1.5,P.z+FLY.lz);fcP.set(fcT.x-fx*Math.cos(ph)*D,fcT.y+Math.sin(ph)*D,fcT.z-fz*Math.cos(ph)*D);fcM.lookAt(fcP,fcT,fcUp);fcQ.setFromRotationMatrix(fcM);
   c.position.lerp(fcP,FLY.cw);c.quaternion.slerp(fcQ,FLY.cw);const f=40+window.__fovAdd;if(Math.abs(c.fov-f)>.01&&!(window.CNP&&CNP.on)){c.fov=f;c.updateProjectionMatrix()}};
- const flyStep=(t,dt)=>{swStep(dt);wsStep(dt);
-  if(FLY.st==='NORMAL'&&UD.cd<=0&&!PIX.el&&!PL.ride)for(const c of (window.__skIn?(window.__skUD||[]):UD.list)){if(Math.hypot(P.x-c.x,P.z-c.z)<c.R*1.15&&P.y<c.y+3){FLY.c=c;FLY.y0=P.y;FLY.yt=c.y+(c.rh||GLD.riseH);FLY.vx=FLY.vz=0;FLY.vy=0;FLY.yaw=0;FLY.pit=0;flyGo('PREP');udWind(.09);toast(window.__skIn?'🌪 바람 기둥! 위로 올라가요 · 꼭대기에서 활공':'🌪 상승기류! 아래에서 팬이 바람을 위로 밀어 올려요');break}}
-  for(const c of UD.list){const near=Math.hypot(P.x-c.x,P.z-c.z)<70;if(!near)continue;const rate=(FLY.c===c&&(FLY.st==='PREP'||FLY.st==='UPDRAFT'))?70:9;c.acc=(c.acc||0)+dt*rate;while(c.acc>=1){c.acc--;swEmit(c.x,c.y+1.2+Math.random()*2,c.z,c.R,Math.random()<.25)}}
-  if(FLY.st==='PREP'||FLY.st==='UPDRAFT'){if(Math.random()<dt*20)swEmit(P.x,P.y-1,P.z,2.6,1)}
-  /* 자세: 걷기 흔들림 없음. 앞 기울기 = 시선 각도 + 실제 하강각, 선회 = Banking */
-  const st=FLY.st,D=Math.PI/180;const bk=st==='GLIDE'?Math.max(-GLD.bank*D,Math.min(GLD.bank*D,-(FLY.turn||0)*GLD.bankK)):0;FLY.roll+=(bk-FLY.roll)*Math.min(1,dt*8);
+ const flyStep=(t,dt)=>{swStep(dt);trStep(t,dt);
+  if(FLY.st==='NORMAL'&&UD.cd<=0&&!PIX.el&&!PL.ride)for(const c of (window.__skIn?(window.__skUD||[]):UD.list)){if(Math.hypot(P.x-c.x,P.z-c.z)<c.R*1.15&&P.y<c.y+3){
+    /* LAUNCH: 걷던 속도·방향 그대로 위로. 목표 높이까지 닿는 초기 속도 = 32 × √(높이/30) */const Ht=Math.max(4,c.y+(c.rh||GLD.riseH)-P.y);FLY.c=c;FLY.bn=null;FLY.vx=WALK.vx;FLY.vz=WALK.vz;FLY.vy=GLD.launchV*Math.sqrt(Ht/GLD.riseH);FLY.h=me.rotation.y;FLY.s=0;FLY.bk=0;FLY.acc=0;FLY.yaw=0;FLY.pit=0;flyGo('UPDRAFT');WALK.vx=WALK.vz=0;P.ground=false;udWind(.09);SND.play('start',.5);
+    if(!FLY.tip){FLY.tip=1;toast('🌪 상승기류! 방향키·스틱으로 선회 · Shift(모바일 ⬇ 버튼)를 누르고 있으면 급강하')}else toast(window.__skIn?'🌪 바람 기둥! 위로 올라가요':'🌪 상승기류!');break}}
+  for(const c of UD.list){const near=Math.hypot(P.x-c.x,P.z-c.z)<70;if(!near)continue;const rate=(FLY.c===c&&FLY.st==='UPDRAFT')?70:9;c.acc=(c.acc||0)+dt*rate;while(c.acc>=1){c.acc--;swEmit(c.x,c.y+1.2+Math.random()*2,c.z,c.R,Math.random()<.25)}}
+  if(FLY.st==='UPDRAFT'){if(Math.random()<dt*20)swEmit(P.x,P.y-1,P.z,2.6,1)}
+  /* 급강하 버튼 (모바일): 활공 중에만 보임 */
+  if(!FLY.btn){const b=document.createElement('button');b.id='diveB';b.innerHTML='⬇<small>급강하</small>';document.body.appendChild(b);const cs=document.createElement('style');cs.textContent='#diveB{position:fixed;z-index:6;right:calc(46px + env(safe-area-inset-right));bottom:calc(118px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;border:2.5px solid #fff;background:linear-gradient(135deg,#efe6ff,#dcefff);color:#5a4a8c;font:700 18px Jua,system-ui;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1;box-shadow:0 3px 10px rgba(110,90,190,.3);touch-action:none;padding:0;user-select:none;-webkit-user-select:none}#diveB small{font-size:10px;margin-top:3px}#diveB.on{background:linear-gradient(135deg,#c9b8ff,#a9d4ff)}';document.head.appendChild(cs);
+   const on=e=>{FLY.diveB=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()},off=()=>{FLY.diveB=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(q=>b.addEventListener(q,off));FLY.btn=b}
+  {const show=FAIR(FLY.st);if(FLY.btn._s!==show){FLY.btn._s=show;FLY.btn.style.display=show?'flex':'none';if(!show){FLY.diveB=0;FLY.btn.classList.remove('on')}}}
+  /* 자세 (모델에만): 앞 기울기 12°(+급강하), 선회 Roll 최대 22°, 착지 직전엔 몸을 세움 */
+  const st=FLY.st,D=Math.PI/180,air=FAIR(st);const rT=air?FLY.bk*GLD.roll*D:0;FLY.roll+=(rT-FLY.roll)*Math.min(1,dt*(air?20:8));
   {me.rotation.order='YXZ';let tp=0,sy=1,sxz=1;
-   if(st==='PREP'){const u=FLY.t/FLYK.prep;sy=1-.2*Math.sin(u*Math.PI*.5);sxz=1+.12*Math.sin(u*Math.PI*.5);tp=-.05}
-   else if(st==='UPDRAFT'){const v=Math.max(0,Math.min(1,FLY.vy/GLD.rise));sy=1+.1*v;sxz=1-.05*v;tp=-.08*v}
-   else if(st==='GLIDE'){const hs=Math.hypot(FLY.vx,FLY.vz),va=Math.atan2(-FLY.vy,Math.max(1,hs))/D;/* 실제 비행 각도도 반영 */tp=Math.min(70,GLD.pitch+Math.max(0,FLY.pit)*GLD.pitchK*.6+va*.4)*D+Math.sin(FLY.t*2.3)*.012}
-   else if(st==='FALL')tp=GLD.fallPitch*D;
+   if(st==='UPDRAFT'){const v=Math.max(0,Math.min(1,FLY.vy/GLD.launchV));sy=1+.08*v;sxz=1-.04*v;tp=-.06*v}
+   else if(air){const dv=Math.max(0,Math.min(1,(-FLY.vy-GLD.sink)/Math.max(.1,GLD.diveSink-GLD.sink)));tp=(GLD.pitch+GLD.divePitch*dv)*D+Math.sin(FLY.t*2.3)*.01;
+    if(st==='TRANS')tp*=Math.max(0,Math.min(1,1-FLY.vy/Math.max(.1,GLD.transV)));if(st==='LANDING'){const u=Math.max(0,Math.min(1,FLY.gap/GLD.flareH));tp=-4*D+(tp+4*D)*u}}
    if(FLY.land){FLY.lt=(FLY.lt||0)+dt;const u=FLY.lt/.4;if(u>=1){FLY.land=0;FLY.lt=0}else{const sq=Math.sin(u*Math.PI)*Math.exp(-u*2.5)*(FLY.land===2?1.4:1);sy=1-.2*sq;sxz=1+.12*sq}}
-   const k=Math.min(1,dt*10);FLY.pt=(FLY.pt||0)+(tp-(FLY.pt||0))*k;if(st!=='NORMAL'||Math.abs(FLY.pt)>.002||Math.abs(FLY.roll)>.002){me.rotation.x=FLY.pt;me.rotation.z=FLY.roll}
+   FLY.pt+=(tp-FLY.pt)*Math.min(1,dt*8);if(st!=='NORMAL'||Math.abs(FLY.pt)>.002||Math.abs(FLY.roll)>.002){me.rotation.x=FLY.pt;me.rotation.z=-FLY.roll}
    FLY.sy=(FLY.sy||1)+(sy-(FLY.sy||1))*Math.min(1,dt*18);FLY.sx=(FLY.sx||1)+(sxz-(FLY.sx||1))*Math.min(1,dt*18);if(st!=='NORMAL'||FLY.land||Math.abs(FLY.sy-1)>.002)me.scale.set(FLY.sx,FLY.sy,FLY.sx)}
-  /* 바람 소리: 빠를수록 크게 */if(st==='GLIDE'||st==='FALL'){const sp=Math.hypot(FLY.vx,FLY.vz,FLY.vy);udWind(Math.min(.12,.02+sp*.0028))}else if(st==='NORMAL'&&!CV.on)udWind(0);window.__flying=st!=='NORMAL'};
+  /* 바람 소리: 빠를수록·급강하일수록 크게 */if(air){udWind(Math.min(.15,.025+Math.max(0,FLY.s-12)*.006+(FLY.dive?.035:0)))}else if(st==='UPDRAFT')udWind(.09);else if(!CV.on)udWind(0);window.__flying=st!=='NORMAL'};
 
 
  /* ==== 💎 푸른 동굴 (지금은 🎬 이벤트 → '푸른 동굴 가보기'로만 들어감. 바깥 입구는 나중에) ====
@@ -5028,7 +5032,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   /* 구름 바다에 닿으면 통~ 튕겨 올라감(마지막에 밟은 섬 쪽으로 살짝 밀어 줌) → 꼭대기에서 자동 활공으로 천천히 내려옴 */
   const F=window.FLY;if(F&&F.st!=='UPDRAFT')F.bn=null;
   if(F&&P.y<-41&&F.st!=='UPDRAFT'){const s=SKY.safe||SKY.spawn,dx=s.x-P.x,dz=s.z-P.z,d=Math.hypot(dx,dz)||1,sp=Math.max(3,Math.min(14,d*.22));
-   F.c=null;F.bn={vx:dx/d*sp,vz:dz/d*sp};F.y0=P.y;F.yt=Math.max(s.y+12+d/7,P.y+30);F.vx=F.bn.vx;F.vz=F.bn.vz;F.vy=Math.sqrt(2*22*(F.yt-P.y));F.pit=0;F.st='UPDRAFT';F.t=0;P.vy=F.vy;P.ground=false;
+   F.c=null;F.bn={vx:dx/d*sp,vz:dz/d*sp};F.y0=P.y;F.yt=Math.max(s.y+12+d/7,P.y+30);F.vx=F.bn.vx;F.vz=F.bn.vz;F.vy=Math.sqrt(2*((window.GLD&&GLD.launchG)||17)*(F.yt-P.y));F.h=Math.atan2(F.vx,F.vz);F.acc=0;F.bk=0;F.pit=0;F.st='UPDRAFT';F.t=0;P.vy=F.vy;P.ground=false;
    try{for(let i=0;i<18;i++){const a=i/18*6.283;NRM.emit({x:P.x+Math.cos(a)*1.5,y:P.y+.3,z:P.z+Math.sin(a)*1.5,vx:Math.cos(a)*6,vy:1.5+Math.random()*2,vz:Math.sin(a)*6,dr:1.4,by:-1,gr:-999,t:0,L:1.1,s0:.9,s1:1.8,r:1,g:1,b:1,a:.75})}SND.play('start',.55)}catch(e){}
    if(!SKY.bt){SKY.bt=1;toast('☁️ 통~ 구름이 튕겨 줬어요 · 위에서 천천히 활공해 섬으로 돌아가요')}}
   if(P.y<-90){const s=SKY.safe||SKY.spawn;try{if(F)F.st='NORMAL'}catch(e){}P.x=s.x;P.z=s.z;P.y=s.y+.5;P.vy=0}/* 혹시 모를 끼임 대비 */};
@@ -5793,12 +5797,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     VEG.stat.querySelector('#vgS').innerHTML=`🌿 <b>식생</b> 배치 ${VEG.total.toLocaleString()}개 · 지금 그림 ${VEG.vis.toLocaleString()}개<br>식생 삼각형 ${Math.round(tri/1000)}k · 전체 Draw Call ${I.render.calls} · 전체 삼각형 ${Math.round(I.render.triangles/1000)}k · FPS ${fps.toFixed(0)}<br>수련 꽃:잎 ${VEG.lily?VEG.lily.join(':'):'-'} · 품질 ${Q}`;I.reset()}};
   return {step}})();
  /* 🚶 이동감 테스트 패널: 속도·가속·흔들림 강도를 각각 조절 */
- const mvPanel=()=>{let el=document.getElementById('mvp');if(el){el.style.display=el.style.display==='none'?'block':'none';return}el=document.createElement('div');el.id='mvp';el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:40;background:rgba(30,26,60,.85);color:#fff;font:11px/1.4 system-ui;padding:8px 10px;border-radius:12px;width:min(300px,70vw)';
-  ['pointerdown','touchstart','mousedown'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));const M=window.MOVE,D0=Object.assign({},M);
-  const rows=[['speed','이동속도',5,20,.25],['accT','가속 시간(초)',.03,.5,.01],['decT','감속 시간(초)',.03,.5,.01],['turn','회전 빠르기',4,30,1],['steps','초당 걸음',1.5,5,.1],['sway','좌우 기울기(°)',0,8,.1],['lat','좌우 무게중심(키%)',0,5,.1],['bob','상하 움직임(키%)',0,5,.1],['lean','앞 기울기(°)',0,10,.1],['turnLean','회전 기울기(°)',0,12,.1],['camK','카메라 따라오기',3,25,.5],['camLead','카메라 앞보기',0,.4,.01]];
-  el.innerHTML='<b>🚶 이동감 설정</b><div style="display:grid;grid-template-columns:auto 1fr 34px;gap:2px 6px;align-items:center;margin-top:4px">'+rows.map(([k,n,a,b,st])=>`<span>${n}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${M[k]}" data-k="${k}"><b data-v="${k}">${M[k]}</b>`).join('')+'</div><div style="margin-top:6px;display:flex;gap:6px"><button data-a="r" style="font:11px system-ui;border:0;border-radius:8px;padding:4px 8px">처음값</button><button data-a="x" style="font:11px system-ui;border:0;border-radius:8px;padding:4px 8px">닫기</button></div>';
-  el.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;M[k]=+e.target.value;el.querySelector(`[data-v="${k}"]`).textContent=M[k]});
-  el.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='x')el.style.display='none';if(a==='r'){Object.assign(M,D0);el.querySelectorAll('input').forEach(i=>{i.value=M[i.dataset.k];el.querySelector(`[data-v="${i.dataset.k}"]`).textContent=M[i.dataset.k]})}});document.body.appendChild(el)};
+ const mvPanel=()=>{let el=document.getElementById('mvp');if(el){el.style.display=el.style.display==='none'?'block':'none';return}el=document.createElement('div');el.id='mvp';el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:40;background:rgba(30,26,60,.85);color:#fff;font:11px/1.4 system-ui;padding:8px 10px;border-radius:12px;width:min(300px,70vw);max-height:78vh;overflow:auto';
+  ['pointerdown','touchstart','mousedown'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));const M=window.MOVE,D0=Object.assign({},M),GL=window.GLD||{},D1=Object.assign({},GL);const OB=k=>k.startsWith('g:')?[GL,k.slice(2)]:[M,k];
+  const rows=[['speed','이동속도',5,20,.25],['accT','가속 시간(초)',.03,.5,.01],['decT','감속 시간(초)',.03,.5,.01],['turn','회전 빠르기',4,30,1],['steps','초당 걸음',1.5,5,.1],['sway','좌우 기울기(°)',0,8,.1],['lat','좌우 무게중심(키%)',0,5,.1],['bob','상하 움직임(키%)',0,5,.1],['lean','앞 기울기(°)',0,10,.1],['turnLean','회전 기울기(°)',0,12,.1],['camK','카메라 따라오기',3,25,.5],['camLead','카메라 앞보기',0,.4,.01],
+   /* 12/4 🪂 활공 */['g:v','🪂 활공 전진 속도',6,30,.5],['g:vmax','🪂 활공 최대 속도',10,40,.5],['g:sink','🪂 기본 하강 속도',1,10,.1],['g:diveSink','🪂 급강하 속도',6,30,.5],['g:turn','🪂 선회 속도(°/초)',60,360,5],['g:roll','🪂 최대 Roll(°)',0,40,1],['g:pitch','🪂 앞 기울기(°)',0,30,1],['g:fovMin','🪂 FOV 확대 최소(°)',0,15,.5],['g:fovMax','🪂 FOV 확대 최대(°)',0,20,.5],['g:launchV','🌪 상승 초기 속도',10,50,.5],['g:launchG','🌪 상승 중력',5,40,.5]];
+  el.innerHTML='<b>🚶 이동감 설정</b><div style="display:grid;grid-template-columns:auto 1fr 34px;gap:2px 6px;align-items:center;margin-top:4px">'+rows.map(([k,n,a,b,st])=>{const [o,kk]=OB(k);return `<span>${n}</span><input type="range" min="${a}" max="${b}" step="${st}" value="${o[kk]}" data-k="${k}"><b data-v="${k}">${o[kk]}</b>`}).join('')+'</div><div style="margin-top:6px;display:flex;gap:6px"><button data-a="r" style="font:11px system-ui;border:0;border-radius:8px;padding:4px 8px">처음값</button><button data-a="x" style="font:11px system-ui;border:0;border-radius:8px;padding:4px 8px">닫기</button></div>';
+  el.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const [o,kk]=OB(k);o[kk]=+e.target.value;el.querySelector(`[data-v="${k}"]`).textContent=o[kk]});
+  el.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='x')el.style.display='none';if(a==='r'){Object.assign(M,D0);Object.assign(GL,D1);el.querySelectorAll('input').forEach(i=>{const [o,kk]=OB(i.dataset.k);i.value=o[kk];el.querySelector(`[data-v="${i.dataset.k}"]`).textContent=o[kk]})}});document.body.appendChild(el)};
  /* ==== 차양막 (12월 1일): 생산 데크 위 나무 지붕 · 지붕 아래 들어가면 시점 전환 · 밖에서 지붕이 캐릭터를 가리면 흐려짐 ·
     지붕 아래는 비·눈이 안 들어오고 바닥이 안 젖음 · 지붕 빗소리. 부품은 b/canopy3d.js (ChatGPT canopy_kit.glb) ==== */
  const CNP={on:false,L:[],k:0,lt:null,z:null,ld:0,fov:40};window.CNP=CNP;
