@@ -4036,7 +4036,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   fcT.set(P.x+FLY.lx,FLY.cy+1.5,P.z+FLY.lz);fcP.set(fcT.x-fx*Math.cos(ph)*D,fcT.y+Math.sin(ph)*D,fcT.z-fz*Math.cos(ph)*D);fcM.lookAt(fcP,fcT,fcUp);fcQ.setFromRotationMatrix(fcM);
   c.position.lerp(fcP,FLY.cw);c.quaternion.slerp(fcQ,FLY.cw);const f=40+window.__fovAdd;if(Math.abs(c.fov-f)>.01&&!(window.CNP&&CNP.on)){c.fov=f;c.updateProjectionMatrix()}};
  const flyStep=(t,dt)=>{swStep(dt);wsStep(dt);
-  if(FLY.st==='NORMAL'&&UD.cd<=0&&!PIX.el&&!PL.ride)for(const c of (window.__skIn?(window.__skUD||[]):UD.list)){if(Math.hypot(P.x-c.x,P.z-c.z)<c.R*1.15&&P.y<c.y+3){FLY.c=c;FLY.y0=P.y;FLY.yt=c.y+GLD.riseH;FLY.vx=FLY.vz=0;FLY.vy=0;FLY.yaw=0;FLY.pit=0;flyGo('PREP');udWind(.09);toast(window.__skIn?'🌪 바람 기둥! 위로 올라가요 · 꼭대기에서 활공':'🌪 상승기류! 아래에서 팬이 바람을 위로 밀어 올려요');break}}
+  if(FLY.st==='NORMAL'&&UD.cd<=0&&!PIX.el&&!PL.ride)for(const c of (window.__skIn?(window.__skUD||[]):UD.list)){if(Math.hypot(P.x-c.x,P.z-c.z)<c.R*1.15&&P.y<c.y+3){FLY.c=c;FLY.y0=P.y;FLY.yt=c.y+(c.rh||GLD.riseH);FLY.vx=FLY.vz=0;FLY.vy=0;FLY.yaw=0;FLY.pit=0;flyGo('PREP');udWind(.09);toast(window.__skIn?'🌪 바람 기둥! 위로 올라가요 · 꼭대기에서 활공':'🌪 상승기류! 아래에서 팬이 바람을 위로 밀어 올려요');break}}
   for(const c of UD.list){const near=Math.hypot(P.x-c.x,P.z-c.z)<70;if(!near)continue;const rate=(FLY.c===c&&(FLY.st==='PREP'||FLY.st==='UPDRAFT'))?70:9;c.acc=(c.acc||0)+dt*rate;while(c.acc>=1){c.acc--;swEmit(c.x,c.y+1.2+Math.random()*2,c.z,c.R,Math.random()<.25)}}
   if(FLY.st==='PREP'||FLY.st==='UPDRAFT'){if(Math.random()<dt*20)swEmit(P.x,P.y-1,P.z,2.6,1)}
   /* 자세: 걷기 흔들림 없음. 앞 기울기 = 시선 각도 + 실제 하강각, 선회 = Banking */
@@ -4410,32 +4410,51 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const SKY={on:false,built:false,S:null};window.__SKY=SKY;
  const SKO={x:-6000,z:0},SKV=-200,SKRH=3.25;/* 반 층 */
  const skScal=(x,z,cx,cz,rx,rz,n,amp)=>{const dx=(x-cx)/rx,dz=(z-cz)/rz;if(dx>1||dx<-1||dz>1||dz<-1)return false;const r=Math.pow(Math.pow(Math.abs(dx),2.4)+Math.pow(Math.abs(dz),2.4),1/2.4),th=Math.atan2(dz,dx);return r<1-amp*(1-Math.abs(Math.sin(n*th/2)))};
- /* 섬: 바닥 레벨(반 층 단위) · 모양 · 안쪽 단 [cx,cz,rx,rz,물결,+레벨] · 계단 [x0,x1,z0,z1,아래,위](+z 쪽이 위) · 뿌리 깊이 */
+ /* 섬: 바닥 레벨(반 층 단위) · 모양 · 안쪽 단 [cx,cz,rx,rz,물결,+레벨] · 계단 [단 번호, 폭, x 어긋남](단 남쪽 끝에 자동, +z 쪽이 위) · 연못 [cx,cz,rx,rz,단 레벨,폭포 여부] · 뿌리 깊이
+    12/4 3차: 젤다 하늘섬 모티브 — 큰 시작 섬 + 호수, 섬 끝에서 구름바다로 떨어지는 폭포, 여러 갈래 바위 뿌리, 떠다니는 돌 조각, 먼 배경 섬 */
  const SKI=[
-  {nm:'시작',b:0,s:[0,-62,44,32,12,.05],t:[[10,-46,26,15,9,2],[-26,-70,11,8,6,1]],r:[[0,7,-66,-56,0,2]],dp:30},
-  {nm:'꽃',b:2,s:[-100,-8,40,30,11,.05],t:[[-106,4,22,15,9,2],[-80,-20,10,8,6,1],[-118,-22,9,7,6,1]],r:[[-108,-101,-17,-7,0,2]],dp:30},
-  {nm:'광석',b:4,s:[96,2,36,27,10,.06],t:[[100,12,20,13,8,2],[104,18,9,6,6,4]],r:[[86,93,-8,1,0,2],[103,108,4,12,2,4]],dp:34},
-  {nm:'폭포',b:6,s:[-46,92,38,26,11,.05],t:[[-46,104,26,11,9,2],[-70,80,9,7,6,1]],r:[[-38,-31,82,93,0,2]],dp:32},
-  {nm:'전망',b:9,s:[64,104,24,18,8,.06],t:[[66,110,12,8,7,2]],r:[[61,66,96,102,0,2]],dp:36}];
- /* 부유석 디딤돌: [cx, cz, 반지름, 레벨(반 층 단위, 소수 가능)] — 시작→꽃, 폭포→전망 */
- const SKST=[[-44,-44,4.2,.6],[-55,-35,4,1.3],[-4,100,4,6.8],[10,108,3.8,7.5],[24,102,4,8.2],[38,96,3.8,8.8]];
- /* 바람 기둥: [x, z, 레벨, 밀어 줄 쪽 x, z] — 시작 동쪽 → 광석, 꽃 북쪽 → 폭포, 광석 북쪽 → 전망 */
- const SKUD=[[34,-64,0,96,2],[-96,14,2,-46,92],[82,20,4,64,104]];
+  {nm:'시작',b:0,s:[0,-84,66,48,13,.05],t:[[18,-62,34,20,9,2],[30,-54,12,8,6,4],[-38,-100,15,10,7,1],[-34,-62,13,9,6,1]],st:[[0,7,-8],[1,5,0],[2,6,0],[3,6,0]],w:[[8,-56,10,7,2,0]],dp:44},
+  {nm:'꽃',b:2,s:[-150,-10,54,40,12,.05],t:[[-158,10,30,18,9,2],[-150,16,10,7,6,3],[-118,-22,13,10,6,1],[-180,-20,12,9,6,1]],st:[[0,7,6],[1,5,0],[2,6,0],[3,6,0]],w:[],dp:40},
+  {nm:'광석',b:4,s:[140,0,48,36,11,.06],t:[[146,14,28,17,8,2],[152,22,12,8,6,4],[116,-8,10,8,6,1]],st:[[0,7,-6],[1,5,0],[2,6,0]],w:[],dp:46},
+  {nm:'폭포',b:6,s:[-66,130,52,34,11,.05],t:[[-62,108,34,16,9,2],[-96,140,11,8,6,1],[-36,146,10,7,6,1]],st:[[0,7,-18],[1,6,0],[2,6,0]],w:[[-58,100,12,11,2,1]],dp:42},
+  {nm:'전망',b:10,s:[92,150,32,24,8,.06],t:[[94,156,18,12,7,2],[98,162,7,4,5,3]],st:[[0,6,-6],[1,4,0]],w:[],dp:48}];
+ /* 디딤돌 줄: [섬 A, 섬 B] → 가장 가까운 가장자리 사이에 높이를 나눠 자동 배치 / 바람 기둥: [섬 A → 섬 B] */
+ const SKCH=[[0,1],[3,4]],SKUP=[[0,2],[1,3],[2,4]];
+ let SKST=[],SKUD=[];
  const SKG=[];/* 섬별 격자 */
  const skMkGrid=(I)=>{const [cx,cz,rx,rz,n,amp]=I.s,X0=Math.floor(cx-rx-3),Z0=Math.floor(cz-rz-3),NX=Math.ceil(rx*2+6),NZ=Math.ceil(rz*2+6);
-  const lvAt=(x,z)=>{if(!skScal(x,z,cx,cz,rx,rz,n,amp))return -1;for(const [x0,x1,z0,z1,a] of I.r)if(x>=x0&&x<=x1&&z>=z0-.01&&z<=z1)return a;let L=0;for(const q of I.t)if(skScal(x,z,q[0],q[1],q[2],q[3],q[4],.06))L=Math.max(L,q[5]);return L};
+  const inPond=(x,z)=>{for(const q of I.w)if(skScal(x,z,q[0],q[1],q[2],q[3],7,.08))return q;return null};
+  const lv0=(x,z)=>{if(!skScal(x,z,cx,cz,rx,rz,n,amp))return -1;const p=inPond(x,z);if(p)return p[4]-1;let L=0;for(const q of I.t)if(skScal(x,z,q[0],q[1],q[2],q[3],q[4],.06))L=Math.max(L,q[5]);return L};
+  /* 계단: 단 남쪽 끝을 찾아 아래 단에서 올라오게 */
+  /* 계단: 단 남쪽 끝(안 되면 북쪽 끝)을 찾아 아래 단에서 올라오게. zf=발 · ze=단 끝 · zi=단 안쪽(걷는 높이만) */
+  I.r=[];for(const [ti,w,dx] of I.st){const q=I.t[ti],x=q[0]+dx,b=q[5];for(const sg of [1,-1]){let z=q[1]-sg*q[3]*1.05;while(sg*(q[1]-z)>0&&lv0(x,z)<b)z+=sg*.1;const a=Math.max(0,lv0(x,z-sg*.6)),len=(b-a)*SKRH*1.5,zf=z-sg*len;if(lv0(x,zf-sg*.5)<0||lv0(x,zf-sg*.5)!==a||Math.abs(z-q[1])<1)continue;
+   const zi=z+sg*1.5;I.r.push({x0:x-w/2,x1:x+w/2,zf,ze:z,zi,a,b,lo:Math.min(zf,zi),hi:Math.max(zf,zi),nlo:Math.min(zf,z),nhi:Math.max(zf,z)});break}}
+  const lvAt=(x,z)=>{const l=lv0(x,z);if(l<0)return -1;for(const r of I.r)if(x>=r.x0&&x<=r.x1&&z>=r.nlo-.01&&z<=r.nhi+.01)return r.a;return l};
   let LMX=0;for(const q of I.t)LMX=Math.max(LMX,q[5]);const F={};for(let t=0;t<=LMX;t++)F[t]=new Float32Array(NX*NZ);const L=new Int8Array(NX*NZ);const SS=[-.375,-.125,.125,.375];
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=X0+i,z=Z0+j,k=j*NX+i;L[k]=lvAt(x,z);const cnt={};for(const a of SS)for(const b of SS){const l=lvAt(x+a,z+b);for(let t=0;t<=l;t++)cnt[t]=(cnt[t]||0)+1}for(let t=0;t<=LMX;t++)F[t][k]=(cnt[t]||0)/16}
   const R=[];for(let k=0;k<96;k++){const a=k/96*Math.PI*2,c=Math.cos(a),s=Math.sin(a);let r=.2;while(r<Math.max(rx,rz)*1.1&&skScal(cx+c*r,cz+s*r,cx,cz,rx,rz,n,amp))r+=.1;R.push(r)}
-  return {I,cx,cz,X0,Z0,NX,NZ,F,L,LMX,y0:I.b*SKRH,R,rm:Math.max(rx,rz)+4,dp:I.dp}};
+  return {I,cx,cz,X0,Z0,NX,NZ,F,L,LMX,y0:I.b*SKRH,R,rm:Math.max(rx,rz)+4,dp:I.dp,inPond}};
+ const skRimR=(g,a)=>{const N=g.R.length,f=((a/(Math.PI*2))%1+1)%1*N,i=Math.floor(f)%N,u=f-Math.floor(f);return g.R[i]*(1-u)+g.R[(i+1)%N]*u};
  const skBil=(g,A,x,z)=>{const fx=x-g.X0,fz=z-g.Z0,i=Math.floor(fx),j=Math.floor(fz);if(i<0||j<0||i>=g.NX-1||j>=g.NZ-1)return 0;const u=fx-i,w=fz-j,N=g.NX;return A[j*N+i]*(1-u)*(1-w)+A[j*N+i+1]*u*(1-w)+A[(j+1)*N+i]*(1-u)*w+A[(j+1)*N+i+1]*u*w};
  const skH=(x,z)=>{for(const g of SKG){if(Math.abs(x-g.cx)>g.rm||Math.abs(z-g.cz)>g.rm)continue;if(g.st){const d=Math.hypot(x-g.cx,z-g.cz);if(d<=g.r)return g.y0;continue}
-   for(const [x0,x1,z0,z1,a,b] of g.I.r)if(x>=x0&&x<=x1&&z>=z0&&z<=z1)return g.y0+(a+(b-a)*(z-z0)/(z1-z0))*SKRH;
+   for(const r of g.I.r)if(x>=r.x0&&x<=r.x1&&z>=r.lo&&z<=r.hi)return g.y0+(r.a+(r.b-r.a)*Math.max(0,Math.min(1,(z-r.zf)/(r.ze-r.zf))))*SKRH;
+   if(skBil(g,g.F[0],x,z)>.5){const p=g.inPond(x,z);if(p)return g.y0+p[4]*SKRH-.95;/* 연못: 발목까지 잠김 */}
    for(let t=g.LMX;t>=0;t--)if(skBil(g,g.F[t],x,z)>.5)return g.y0+t*SKRH}return null};
  const skGo=(x,z)=>{const lx=x-SKO.x,lz=z-SKO.z,r=.4;let hm=-1e9,any=false;for(const [a,b] of [[r,r],[-r,r],[r,-r],[-r,-r]]){const h=skH(lx+a,lz+b);if(h!==null){any=true;if(h>hm)hm=h}}return any?hm:SKV};
- const skBuild=()=>{for(const I of SKI)SKG.push(skMkGrid(I));for(const [cx,cz,r,lv] of SKST){const R=[];for(let k=0;k<96;k++){const a=k/96*Math.PI*2;R.push(r*(1+.08*Math.sin(3*a+cx)+.05*Math.sin(5*a+cz)))}SKG.push({st:1,cx,cz,r:r*.95,y0:lv*SKRH,R,rm:r+2,dp:r*2})}
-  const S2=new THREE.Scene();SKY.S=S2;S2.background=lin('#bfe2ff');S2.fog=new THREE.Fog(lin('#e2f2ff'),240,760);
-  const hm=new THREE.HemisphereLight(lin('#ffffff'),lin('#a9c9f0'),.7);S2.add(hm);SKY.hm=hm;const dl=new THREE.DirectionalLight(lin('#fff3e0'),.7);SKY.dl=dl;dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);const sc2=dl.shadow.camera;sc2.left=-170;sc2.right=170;sc2.top=170;sc2.bottom=-170;sc2.near=1;sc2.far=520;dl.shadow.bias=-.0008;dl.target.position.set(SKO.x,0,SKO.z+20);dl.position.set(SKO.x-80,190,SKO.z-110);S2.add(dl,dl.target);
+ /* 섬 둘 사이: 가장 가까운 가장자리 점 */
+ const skNearRim=(A,B)=>{let best=null;for(let i=0;i<96;i++){const a=i/96*Math.PI*2,pa=[A.cx+Math.cos(a)*A.R[i],A.cz+Math.sin(a)*A.R[i]];for(let j=0;j<96;j++){const b=j/96*Math.PI*2,pb=[B.cx+Math.cos(b)*B.R[j],B.cz+Math.sin(b)*B.R[j]];const d=Math.hypot(pa[0]-pb[0],pa[1]-pb[1]);if(!best||d<best.d)best={d,pa,pb}}}return best};
+ const skBuild=()=>{for(const I of SKI)SKG.push(skMkGrid(I));
+  /* 디딤돌: 가장자리 사이 10칸 간격 · 한 칸에 0.7레벨(약 2.3)까지 높아짐 → 점프로 오를 수 있음 */
+  SKST=[];for(const [ia,ib] of SKCH){const A=SKG[ia],B=SKG[ib],nr=skNearRim(A,B),la=A.I.b,lb=B.I.b;const m=Math.max(Math.ceil(nr.d/9.5)-1,Math.ceil(Math.abs(lb-la)/.65)-1,1);
+   const dx=nr.pb[0]-nr.pa[0],dz=nr.pb[1]-nr.pa[1],dl=Math.hypot(dx,dz)||1,sx=-dz/dl,sz=dx/dl;const pa=[nr.pa[0]-dx/dl*1.5,nr.pa[1]-dz/dl*1.5],pb=[nr.pb[0]+dx/dl*1.5,nr.pb[1]+dz/dl*1.5];
+   for(let k=1;k<=m;k++){const u=k/(m+1),w=Math.sin(k*2.1+ia)*2.6;SKST.push([pa[0]+(pb[0]-pa[0])*u+sx*w,pa[1]+(pb[1]-pa[1])*u+sz*w,3.4+.8*Math.abs(Math.sin(k*1.3+ib)),la+(lb-la)*u])}}
+  /* 섬 둘레를 맴도는 작은 떠 있는 섬(밟을 수 있음) */
+  for(const [ii,a,f,dl] of [[0,2.4,1.22,.6],[0,4.1,1.2,-1],[1,3.6,1.2,.8],[2,5.6,1.2,1.2],[3,1.2,1.22,-.8],[4,4.6,1.3,-1.5]]){const g=SKG[ii],r=skRimR(g,a)*f;SKST.push([g.cx+Math.cos(a)*r,g.cz+Math.sin(a)*r,3.2,g.I.b+dl])}
+  for(const [cx,cz,r,lv] of SKST){const R=[];for(let k=0;k<96;k++){const a=k/96*Math.PI*2;R.push(r*(1+.08*Math.sin(3*a+cx)+.05*Math.sin(5*a+cz)))}SKG.push({st:1,cx,cz,r:r*.95,y0:lv*SKRH,R,rm:r+2,dp:r*2})}
+  /* 바람 기둥: A 섬 가장자리 안쪽, B 섬 쪽. 높이는 B까지 활공으로 닿게 */
+  SKUD=[];for(const [ia,ib] of SKUP){const A=SKG[ia],B=SKG[ib],an=Math.atan2(B.cz-A.cz,B.cx-A.cx),r=skRimR(A,an)-9;let x=A.cx+Math.cos(an)*r,z=A.cz+Math.sin(an)*r;const y=skH(x,z)??A.y0;const db=Math.hypot(B.cx-x,B.cz-z)-skRimR(B,an+Math.PI);SKUD.push({x,z,y,tx:B.cx,tz:B.cz,rh:Math.max(26,B.y0-y+12+db/3.2)})}
+  const S2=new THREE.Scene();SKY.S=S2;S2.background=lin('#bfe2ff');S2.fog=new THREE.Fog(lin("#e2f2ff"),300,980);
+  const hm=new THREE.HemisphereLight(lin('#ffffff'),lin('#a9c9f0'),.7);S2.add(hm);SKY.hm=hm;const dl=new THREE.DirectionalLight(lin('#fff3e0'),.7);SKY.dl=dl;dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);const sc2=dl.shadow.camera;sc2.left=-120;sc2.right=120;sc2.top=120;sc2.bottom=-120;sc2.near=1;sc2.far=520;dl.shadow.bias=-.0008;dl.target.position.set(SKO.x,0,SKO.z+20);dl.position.set(SKO.x-80,190,SKO.z-110);S2.add(dl,dl.target);
   const root=new THREE.Group();root.position.set(SKO.x,0,SKO.z);S2.add(root);SKY.root=root;
   const grayTex=(T,base,k)=>{try{const {W,H,d}=T.__px;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H);let a=0;for(let q=0;q<d.length;q+=4){const l0=.3*d[q]+.59*d[q+1]+.11*d[q+2],l=Math.min(255,base+(l0-150)*k);im.data[q]=im.data[q+1]=im.data[q+2]=l;im.data[q+3]=255;a+=Math.pow(l/255,2.2)}g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.__avg=a/(d.length/4);return t}catch(e){T.__avg=.6;return T}};
   const GTX=grayTex(TEXG,206,.55),CTX=grayTex(TEXC,200,.6);const tg=(h0,T)=>{const c=lin(h0);return new THREE.Color(Math.min(2,c.r/T.__avg),Math.min(2,c.g/T.__avg),Math.min(2,c.b/T.__avg))};
@@ -4462,56 +4481,91 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
      for(let q=1;q<poly.length-1;q++)tri([poly[0][0],y,poly[0][1]],[poly[q][0],y,poly[q][1]],[poly[q+1][0],y,poly[q+1][1]]);
      if(ex.length){for(let q=0;q<ex.length;q++){const E=ex[q],Nn=en[q]||en[0];if(!Nn)continue;let nx=Nn[1]-E[1],nz=-(Nn[0]-E[0]);const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
       const mx=(E[0]+Nn[0])/2,mz=(E[1]+Nn[1])/2;let ic=[0,0],c=0;for(let e=0;e<4;e++)if(v[e]>.5){ic[0]+=P[e][0];ic[1]+=P[e][1];c++}ic[0]/=c;ic[1]/=c;if((mx-ic[0])*nx+(mz-ic[1])*nz<0){nx=-nx;nz=-nz}
-      let lipOn=!K.every((k,e)=>v[e]<=.5||g.L[k]>t);for(const [x0,x1,z0,z1] of g.I.r)if(mx>x0-.3&&mx<x1+.3&&mz>z0-1.3&&mz<z1+1.3)lipOn=false;/* 계단 둘레엔 턱 없음 */
+      let lipOn=!K.every((k,e)=>v[e]<=.5||g.L[k]>t);for(const r of g.I.r)if(mx>r.x0-.3&&mx<r.x1+.3&&mz>r.lo-1.3&&mz<r.hi+1.3)lipOn=false;/* 계단 둘레엔 턱 없음 */
       wallQ(E,Nn,y-SKRH,y,[nx,0,nz],lipOn)}}}}}
   const mk=(P2,N2,C2,U2,mat,I2)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N2,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C2,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2));if(I2){g.setIndex(I2);g.computeVertexNormals()}const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=true;root.add(m);return m};
   mk(pos,nor,col,uv,new THREE.MeshLambertMaterial({vertexColors:true,map:GTX,side:THREE.DoubleSide}));mk(wpos,wnor,wcol,wuv,new THREE.MeshLambertMaterial({vertexColors:true,map:CTX,side:THREE.DoubleSide}));
   /* 계단 (보이는 건 계단, 걷는 높이는 매끈한 경사) */
   {const sp=[],sn=[],sc=[],su=[];const STC=lin('#e6d3b4'),STE=lin('#f4e6cc'),STD=lin('#b49a7c');const q4=(A,B,C,D,n,c)=>{const Q=[A,B,C,D];for(const k of [0,1,2,0,2,3]){sp.push(...Q[k]);sn.push(...n);const cc=Array.isArray(c)?c[k]:c;sc.push(cc.r,cc.g,cc.b);su.push(0,0)}};
-   for(const g of SKG){if(g.st)continue;for(const [x0,x1,z0,z1,a,b] of g.I.r){const N=Math.round((b-a)*SKRH/.55),dz=(z1-z0)/N,yA=g.y0+a*SKRH,dy=(b-a)*SKRH/N;
-    for(let k=0;k<N;k++){const za=z0+k*dz,zb=za+dz,yt=yA+(k+1)*dy,yl=yA+k*dy;q4([x0,yt,za],[x1,yt,za],[x1,yt,zb],[x0,yt,zb],[0,1,0],[STE,STE,STC,STC]);q4([x0,yl,za],[x1,yl,za],[x1,yt,za],[x0,yt,za],[0,0,-1],STD);
+   for(const g of SKG){if(g.st)continue;for(const {x0,x1,zf,ze,a,b} of g.I.r){const N=Math.round((b-a)*SKRH/.55),dz=(ze-zf)/N,yA=g.y0+a*SKRH,dy=(b-a)*SKRH/N,sg=Math.sign(dz);
+    for(let k=0;k<N;k++){const za=zf+k*dz,zb=za+dz,yt=yA+(k+1)*dy,yl=yA+k*dy;q4([x0,yt,za],[x1,yt,za],[x1,yt,zb],[x0,yt,zb],[0,1,0],[STE,STE,STC,STC]);q4([x0,yl,za],[x1,yl,za],[x1,yt,za],[x0,yt,za],[0,0,-sg],STD);
      for(const xs of [x0,x1])q4([xs,yA-.02,za],[xs,yA-.02,zb],[xs,yt,zb],[xs,yt,za],[xs===x0?-1:1,0,0],RCK)}}}
    mk(sp,sn,sc,su,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))}
   /* 섬 바닥 테두리 → 아래로 뾰족한 바위 뿌리 (+ 디딤돌은 윗면·옆면·뿌리를 한 번에) */
   {const rp=[],rn=[],rc=[],ru=[],ri=[];const tp=[],tn=[],tcl=[],tu=[],ti=[];const pushV=(A,Nn,C,U,x,y,z,nx,ny,nz,c,u,v)=>{A.push(x,y,z);Nn.push(nx,ny,nz);C.push(c.r,c.g,c.b);U.push(u,v)};
    for(const g of SKG){const N=g.R.length,y=g.y0;const Lr=g.st?[[1,0,LIPc],[1.03,-.25,LIPc],[1.03,-.6,LIPDc],[1,-1,RCK],[.98,-2.4,RCK2],[.8,-2.4-g.dp*.3,RCK2],[.55,-2.4-g.dp*.62,RK3],[.25,-2.4-g.dp*.88,RK4],[0,-2.4-g.dp,RK4]]
       :[[.985,-SKRH+.05,RCK2],[.9,-SKRH-g.dp*.12,RCK2],[.74,-SKRH-g.dp*.34,RK3],[.5,-SKRH-g.dp*.62,RK3],[.24,-SKRH-g.dp*.88,RK4],[0,-SKRH-g.dp,RK4]];
-    const rb=rp.length/3;for(let q=0;q<Lr.length;q++){const [f,dy,cc]=Lr[q];for(let k=0;k<N;k++){const a=k/N*Math.PI*2,j=1+(q>=2?.07*Math.sin(k*1.7+q*2.3+g.cx):0),r=g.R[k]*f*j,x=g.cx+Math.cos(a)*r,z=g.cz+Math.sin(a)*r,yy=y+dy*(q>=3?(1+.12*Math.sin(k*2.1+g.cz)):1);pushV(rp,rn,rc,ru,x,yy,z,Math.cos(a),0,Math.sin(a),cc,k/N*g.R[k]*Math.PI*2/9,yy/9)}}
-    for(let q=0;q<Lr.length-1;q++)for(let k=0;k<N;k++){const a=rb+q*N+k,b=rb+q*N+(k+1)%N,c=a+N,d=b+N;ri.push(a,b,c,b,d,c)}
+    const ring=(cx,cz,RR,Lr,sd)=>{const rb=rp.length/3;for(let q=0;q<Lr.length;q++){const [f,dy,cc]=Lr[q];for(let k=0;k<N;k++){const a=k/N*Math.PI*2,j=1+(q>=2?.07*Math.sin(k*1.7+q*2.3+sd):0),r=RR[k]*f*j,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r,yy=y+dy*(q>=3?(1+.12*Math.sin(k*2.1+sd*1.7)):1);pushV(rp,rn,rc,ru,x,yy,z,Math.cos(a),0,Math.sin(a),cc,k/N*RR[k]*Math.PI*2/9,yy/9)}}
+     for(let q=0;q<Lr.length-1;q++)for(let k=0;k<N;k++){const a=rb+q*N+k,b=rb+q*N+(k+1)%N,c=a+N,d=b+N;ri.push(a,b,c,b,d,c)}};
+    ring(g.cx,g.cz,g.R,Lr,g.cx);
+    /* 여러 갈래 뿌리: 큰 뿌리 옆에 작은 뾰족 바위 2~3개(위쪽은 큰 뿌리 안에 숨음) */
+    if(!g.st){const mR=Math.min(...g.R);for(let q=0;q<3;q++){const an=q*2.1+g.cx*.07,ox=g.cx+Math.cos(an)*mR*.45,oz=g.cz+Math.sin(an)*mR*.45,sd=g.dp*(.5+.12*q),RR=g.R.map(r=>r*.36);
+      ring(ox,oz,RR,[[.98,-SKRH-g.dp*.1,RCK2],[.85,-SKRH-sd*.35,RK3],[.6,-SKRH-sd*.62,RK3],[.3,-SKRH-sd*.86,RK4],[0,-SKRH-sd,RK4]],q*3.1+g.cz)}}
     if(g.st){const tb=tp.length/3;for(const f of [0,.5,1])for(let k=0;k<N;k++){const a=k/N*Math.PI*2,x=g.cx+Math.cos(a)*g.R[k]*f,z=g.cz+Math.sin(a)*g.R[k]*f,c=gCol(x,z);pushV(tp,tn,tcl,tu,x,y,z,0,1,0,c,x/5,z/5)}for(let q=0;q<2;q++)for(let k=0;k<N;k++){const a=tb+q*N+k,b=tb+q*N+(k+1)%N,c=a+N,d=b+N;ti.push(a,c,b,b,c,d)}}}
    mk(rp,rn,rc,ru,new THREE.MeshLambertMaterial({vertexColors:true,map:CTX,side:THREE.DoubleSide}),ri);if(tp.length)mk(tp,tn,tcl,tu,new THREE.MeshLambertMaterial({vertexColors:true,map:GTX,side:THREE.DoubleSide}),ti)}
+  /* 연못 수면 + 섬 끝에서 구름바다로 떨어지는 폭포 */
+  SKY.WU={uT:{value:0}};SKY.falls=[];
+  {const wm=new THREE.MeshLambertMaterial({color:lin('#8fd3ee'),emissive:lin('#2d5f78'),transparent:true,opacity:.86,depthWrite:false});
+   const fm=new THREE.ShaderMaterial({uniforms:SKY.WU,transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    vertexShader:'varying vec2 vU;varying float vY;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vY=w.y;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:'uniform float uT;varying vec2 vU;varying float vY;void main(){float s=fract(vU.y*.06-uT*.8+sin(vU.x*9.)*.15);float st=.5+.5*sin(vU.x*31.+vU.y*.35-uT*2.);vec3 c=mix(vec3(.58,.84,.97),vec3(1.),.25+.45*smoothstep(.55,1.,st)+.3*smoothstep(.8,1.,s));float e=smoothstep(0.,.14,vU.x)*smoothstep(1.,.86,vU.x);float a=.88*e*smoothstep(-50.,-30.,vY)*(.8+.2*s);gl_FragColor=vec4(c,a);}'});
+   for(const g of SKG){if(g.st)continue;for(const q of g.I.w){const yw=g.y0+q[4]*SKRH-.45,P2=[],out=[];
+     for(let k=0;k<64;k++){const a=k/64*Math.PI*2;let x=q[0]+Math.cos(a)*q[2]*1.05,z=q[1]+Math.sin(a)*q[3]*1.05;const ia=Math.atan2(z-g.cz,x-g.cx),rr=skRimR(g,ia)-.4,d=Math.hypot(x-g.cx,z-g.cz);if(d>rr){x=g.cx+Math.cos(ia)*rr;z=g.cz+Math.sin(ia)*rr;out.push([x,z])}P2.push([x,z])}
+     const sh=new THREE.Shape(P2.map(p=>new THREE.Vector2(p[0],-p[1])));const wg=new THREE.ShapeGeometry(sh);wg.rotateX(-Math.PI/2);const w=new THREE.Mesh(wg,wm);w.position.y=yw;w.renderOrder=2;root.add(w);
+     if(!q[5]||out.length<2)continue;
+     /* 폭포 띠: 가장자리에서 바깥으로 조금 나가며 점점 빨라지게 떨어짐 → 구름바다 아래로 */
+     const m0=out[Math.floor(out.length/2)],an=Math.atan2(m0[1]-g.cz,m0[0]-g.cx),ox=Math.cos(an),oz=Math.sin(an),Wd=Math.max(5,Math.min(10,Math.hypot(out[0][0]-out[out.length-1][0],out[0][1]-out[out.length-1][1])*.7));
+     const fp=[],fu=[],fi=[];const T=Math.sqrt((yw+52)/7),NS=44;let arc=0,px=0,py=0;
+     for(let i=0;i<=NS;i++){const t=i/NS*T,h=2.4*t+.6*Math.min(t,.8),dy=7*t*t,x=m0[0]+ox*h,z=m0[1]+oz*h,y=yw-dy,wd=Wd*(1+.35*i/NS);if(i)arc+=Math.hypot(h-px,dy-py);px=h;py=dy;
+      fp.push(x-oz*wd/2,y,z+ox*wd/2,x+oz*wd/2,y,z-ox*wd/2);fu.push(0,arc,1,arc);if(i<NS){const b=i*2;fi.push(b,b+1,b+2,b+1,b+3,b+2)}}
+     const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.setIndex(fi);const f=new THREE.Mesh(fg,fm);f.renderOrder=3;f.frustumCulled=false;root.add(f);
+     const bx=m0[0]+ox*(2.4*T+.5),bz=m0[1]+oz*(2.4*T+.5);SKY.falls.push({x:SKO.x+m0[0]+ox,z:SKO.z+m0[1]+oz,y:yw,bx:SKO.x+bx,bz:SKO.z+bz,ox,oz,w:Wd})}}}
+  /* 떠다니는 돌 조각: 섬 아래·둘레에서 천천히 오르내림 */
+  {const D=[];let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+   for(const g of SKG){if(g.st)continue;for(let k=0;k<11;k++){const a=rnd()*6.283,r=skRimR(g,a)*(.7+rnd()*.65),y=g.y0-SKRH-2-rnd()*g.dp*.55;D.push([g.cx+Math.cos(a)*r,y,g.cz+Math.sin(a)*r,.8+rnd()*2.6,rnd()*6.28,rnd()])}}
+   for(let k=0;k<22;k++){const a=rnd()*6.283,d=40+rnd()*200;D.push([Math.cos(a)*d,-30+rnd()*70,40+Math.sin(a)*d,.6+rnd()*1.8,rnd()*6.28,rnd()])}
+   const im=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),new THREE.MeshLambertMaterial({map:CTX}),D.length);const cA=[RCK,RCK2,RK3,RK4];D.forEach((d,i)=>im.setColorAt(i,cA[Math.floor(d[5]*4)]));im.castShadow=true;root.add(im);SKY.deb={im,D,o:new THREE.Object3D()}}
+  /* 먼 배경 섬: 안개 속 커다란 실루엣 (갈 수 없음) */
+  {const gm2=new THREE.MeshLambertMaterial({color:tg('#9fd27a',GTX),map:GTX}),rm2=new THREE.MeshLambertMaterial({color:RK3,map:CTX,flatShading:true});let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+   for(let k=0;k<11;k++){const a=k/11*6.283+rnd()*.4,d=420+rnd()*260,r=24+rnd()*46,dp=r*(1.1+rnd()*.6),y=-20+rnd()*110,g=new THREE.Group();
+    const pts=[[0,0],[r,0],[r*1.02,-2],[r*.92,-dp*.15],[r*.7,-dp*.4],[r*.42,-dp*.7],[r*.15,-dp*.92],[0,-dp]].map(p=>new THREE.Vector2(p[0],p[1]));const lg=new THREE.LatheGeometry(pts,9);g.add(new THREE.Mesh(lg,rm2));
+    const top=new THREE.Mesh(new THREE.CylinderGeometry(r*1.02,r*1.02,1.4,9),gm2);top.position.y=.6;g.add(top);if(rnd()<.6){const t2=new THREE.Mesh(new THREE.CylinderGeometry(r*.45,r*.5,6,8),gm2);t2.position.set(r*.2,3.5,-r*.1);g.add(t2)}
+    g.position.set(SKO.x+Math.cos(a)*d,y,SKO.z+40+Math.sin(a)*d);g.rotation.y=rnd()*6;S2.add(g)}}
   /* 구름 바다 + 떠다니는 구름 덩이 */
   {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);for(let i=0;i<70;i++){const x=Math.random()*256,y=Math.random()*256,r=14+Math.random()*40,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(214,228,248,.55)');gr.addColorStop(1,'rgba(214,228,248,0)');g.fillStyle=gr;for(const ox of[-256,0,256])for(const oy of[-256,0,256]){g.beginPath();g.arc(x+ox,y+oy,r,0,7);g.fill()}}
    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,10);t.encoding=THREE.sRGBEncoding;SKY.ct=t;const sea=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400),new THREE.MeshLambertMaterial({map:t,color:lin('#ffffff'),emissive:lin('#4a5a72')}));sea.rotation.x=-Math.PI/2;sea.position.set(SKO.x,-46,SKO.z);sea.receiveShadow=true;S2.add(sea)}
   {const cm=new THREE.MeshLambertMaterial({color:lin('#ffffff'),emissive:lin('#5a6a80')}),sg=new THREE.IcosahedronGeometry(1,1);SKY.clouds=[];let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
    for(let i=0;i<26;i++){const g=new THREE.Group(),n=4+Math.floor(rnd()*4),s=5+rnd()*9;for(let k=0;k<n;k++){const m=new THREE.Mesh(sg,cm);m.scale.set(s*(.7+rnd()*.6),s*(.45+rnd()*.3),s*(.6+rnd()*.5));m.position.set((k-n/2)*s*.8+rnd()*s*.4,rnd()*s*.3,rnd()*s*.6-s*.3);g.add(m)}
-    const a=rnd()*6.283,d=60+rnd()*260,y=i<14?-42+rnd()*10:-8+rnd()*50;if(d<200&&y>-36)continue;/* 섬과 안 겹치게 */g.position.set(SKO.x+Math.cos(a)*d,y,SKO.z+Math.sin(a)*d);g.userData.v=.6+rnd()*1.2;S2.add(g);SKY.clouds.push(g)}}
+    const a=rnd()*6.283,d=60+rnd()*260,y=i<14?-42+rnd()*10:-8+rnd()*50;if(d<300&&y>-38)continue;/* 섬과 안 겹치게 */g.position.set(SKO.x+Math.cos(a)*d,y,SKO.z+Math.sin(a)*d);g.userData.v=.6+rnd()*1.2;S2.add(g);SKY.clouds.push(g)}}
   /* 상승기류: 빛나는 바람 기둥 (아래에서 위로 흐르는 줄무늬) + 바닥 고리 */
   SKY.U={uT:{value:0}};const um=new THREE.ShaderMaterial({uniforms:SKY.U,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
    vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:'uniform float uT;varying vec2 vU;void main(){float s=.5+.5*sin(vU.x*37.7+vU.y*9.-uT*5.);float f=smoothstep(0.,.12,vU.y)*smoothstep(1.,.55,vU.y);gl_FragColor=vec4(vec3(.75,.92,1.)*(.12+.22*s*s)*f,1.);}'});
-  window.__skUD=SKUD.map(([x,z,lv,tx,tz])=>{const y=lv*SKRH;const cyl=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.6,28,24,1,true),um);cyl.position.set(SKO.x+x,y+14,SKO.z+z);S2.add(cyl);
+  window.__skUD=SKUD.map(({x,z,y,tx,tz,rh})=>{const cyl=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.6,rh,24,1,true),um);cyl.position.set(SKO.x+x,y+rh/2,SKO.z+z);S2.add(cyl);
    const ring=new THREE.Mesh(new THREE.RingGeometry(2.6,3.6,32),new THREE.MeshBasicMaterial({color:lin('#d9f3ff'),transparent:true,opacity:.7,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(SKO.x+x,y+.06,SKO.z+z);S2.add(ring);
-   return {x:SKO.x+x,z:SKO.z+z,y,R:3.2,lx:SKO.x+tx,lz:SKO.z+tz,top:y+3}});
+   return {x:SKO.x+x,z:SKO.z+z,y,R:3.2,lx:SKO.x+tx,lz:SKO.z+tz,top:y+3,rh}});
   SKY.built=true};
  const skSwap=on=>{const T=on?SKY.S:S;{const mn=document.getElementById('mini');if(mn)mn.style.visibility=on?'hidden':''}T.add(me);if(window.__CSH)T.add(window.__CSH.me);if(ADD.pts)T.add(ADD.pts);if(NRM.pts)T.add(NRM.pts)};
  const skEnter=()=>{if(SKY.on||CV.on||RG.on||SWM.on)return;cvFade(()=>{if(!SKY.built){skBuild();try{R.compile(SKY.S,cam)}catch(e){}}SKY.back={x:P.x,z:P.z,y:P.y};window.__cvBack=SKY.back;SKY.on=true;window.__skIn=1;window.__cvIn=1;window.__cvGo=skGo;window.__cvScene=SKY.S;skSwap(true);
-   const s=SKG[0];P.x=SKO.x+s.cx-4;P.z=SKO.z+s.cz-20;P.y=0;P.vy=0;me.rotation.y=0;SKY.safe={x:P.x,z:P.z,y:0};toast('☁️ 하늘섬 (지형만) · 바람 기둥을 타고 올라가 활공해 봐요')})};
+   const s=SKG[0];P.x=SKO.x+s.cx;P.z=SKO.z+s.cz-s.I.s[3]*.55;P.y=0;P.vy=0;me.rotation.y=0;SKY.safe={x:P.x,z:P.z,y:0};SKY.spawn={...SKY.safe};toast('☁️ 하늘섬 (지형만) · 바람 기둥을 타고 올라가 활공해 봐요')})};
  const skExit=()=>{cvFade(()=>{try{if(window.FLY)FLY.st='NORMAL'}catch(e){}SKY.on=false;window.__skIn=0;window.__cvIn=0;window.__cvGo=null;window.__cvScene=null;skSwap(false);const b=SKY.back||{x:20,z:12,y:0};P.x=b.x;P.z=b.z;P.y=b.y;P.vy=0;toast('마을로 돌아왔어요')})};
- window.__skNear=()=>{if(!SKY.on)return null;const s=SKG[0];return (P.z-SKO.z<s.cz-24&&Math.abs(P.x-SKO.x-s.cx)<12&&P.y<2)?{cvL:'🚪 하늘섬에서 나가기',act:()=>skExit()}:null};
+ window.__skNear=()=>{if(!SKY.on)return null;const s=SKG[0];return (P.z-SKO.z<s.cz-s.I.s[3]*.7&&Math.abs(P.x-SKO.x-s.cx)<14&&P.y<2)?{cvL:'🚪 하늘섬에서 나가기',act:()=>skExit()}:null};
  const skStep=(t,dt)=>{if(!SKY.on)return;try{POST.comp.uniforms.gv.value=0}catch(e){}
   try{SKY.hm.color.copy(HEMI.color).lerp(SKY.cS||(SKY.cS=lin('#ffffff')),.5);SKY.hm.groundColor.copy(HEMI.groundColor).lerp(SKY.cG||(SKY.cG=lin('#a9c9f0')),.6);SKY.hm.intensity=HEMI.intensity*1.1;SKY.dl.color.copy(sun.color).lerp(SKY.cD||(SKY.cD=lin('#fff3e0')),.5);SKY.dl.intensity=sun.intensity*.95}catch(e){}
-  SKY.U.uT.value=t;if(SKY.ct){SKY.ct.offset.x=t*.004;SKY.ct.offset.y=t*.0025}for(const g of SKY.clouds){g.position.x+=g.userData.v*dt;if(g.position.x>SKO.x+300)g.position.x-=600}
+  SKY.U.uT.value=t;SKY.WU.uT.value=t;try{SKY.dl.target.position.set(P.x,P.y,P.z+12);SKY.dl.position.set(P.x-60,P.y+170,P.z-90)}catch(e){}
+  if(SKY.deb){const {im,D,o}=SKY.deb;for(let i=0;i<D.length;i++){const d=D[i];o.position.set(SKO.x+d[0],d[1]+Math.sin(t*.45+d[4])*.9,SKO.z+d[2]);o.rotation.set(d[4],t*.06*(d[5]-.5)+d[4],d[5]*2);o.scale.set(d[3],d[3]*.75,d[3]);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.instanceMatrix.needsUpdate=true}
+  for(const f of SKY.falls)if(Math.hypot(P.x-f.x,P.z-f.z)<160){if(Math.random()<dt*14){const u=(Math.random()-.5)*f.w;ADD.emit({x:f.x-f.oz*u,y:f.y-.3,z:f.z+f.ox*u,vx:f.ox*2,vy:1+Math.random(),vz:f.oz*2,dr:.3,by:-6,t:0,L:.9,s0:.45,s1:.15,r:.9,g:.97,b:1,a:.7,lit:1})}
+   if(Math.random()<dt*6){const a=Math.random()*6.28,r=Math.random()*f.w;NRM.emit({x:f.bx+Math.cos(a)*r,y:-45,z:f.bz+Math.sin(a)*r,vx:Math.cos(a)*2,vy:2+Math.random()*2,vz:Math.sin(a)*2,dr:.6,by:-.5,gr:-999,t:0,L:2.2,s0:2.5,s1:5,r:1,g:1,b:1,a:.55})}}if(SKY.ct){SKY.ct.offset.x=t*.004;SKY.ct.offset.y=t*.0025}for(const g of SKY.clouds){g.position.x+=g.userData.v*dt;if(g.position.x>SKO.x+300)g.position.x-=600}
   for(const c of window.__skUD||[])if(Math.random()<dt*10&&Math.hypot(P.x-c.x,P.z-c.z)<90){const a=Math.random()*6.283,r=Math.random()*3;ADD.emit({x:c.x+Math.cos(a)*r,y:c.y+.5,z:c.z+Math.sin(a)*r,vx:0,vy:7+Math.random()*5,vz:0,dr:.2,by:0,t:0,L:2.4,s0:.35,s1:.1,r:.85,g:.95,b:1,a:.8,lit:1})}
   /* 떨어지면: 마지막에 밟은 섬 자리로 (구름 아래로 사라진 뒤) */
   if(P.ground&&skGo(P.x,P.z)>SKV+1)SKY.safe={x:P.x,z:P.z,y:P.y};
   /* 구름 바다에 닿으면 통~ 튕겨 올라감(마지막에 밟은 섬 쪽으로 살짝 밀어 줌) → 꼭대기에서 자동 활공으로 천천히 내려옴 */
   const F=window.FLY;if(F&&F.st!=='UPDRAFT')F.bn=null;
-  if(F&&P.y<-41&&F.st!=='UPDRAFT'){const s=SKY.safe||{x:SKO.x,z:SKO.z-80,y:0},dx=s.x-P.x,dz=s.z-P.z,d=Math.hypot(dx,dz)||1,sp=Math.max(3,Math.min(14,d*.22));
+  if(F&&P.y<-41&&F.st!=='UPDRAFT'){const s=SKY.safe||SKY.spawn,dx=s.x-P.x,dz=s.z-P.z,d=Math.hypot(dx,dz)||1,sp=Math.max(3,Math.min(14,d*.22));
    F.c=null;F.bn={vx:dx/d*sp,vz:dz/d*sp};F.y0=P.y;F.yt=Math.max(s.y+12+d/7,P.y+30);F.vx=F.bn.vx;F.vz=F.bn.vz;F.vy=Math.sqrt(2*22*(F.yt-P.y));F.pit=0;F.st='UPDRAFT';F.t=0;P.vy=F.vy;P.ground=false;
    try{for(let i=0;i<18;i++){const a=i/18*6.283;NRM.emit({x:P.x+Math.cos(a)*1.5,y:P.y+.3,z:P.z+Math.sin(a)*1.5,vx:Math.cos(a)*6,vy:1.5+Math.random()*2,vz:Math.sin(a)*6,dr:1.4,by:-1,gr:-999,t:0,L:1.1,s0:.9,s1:1.8,r:1,g:1,b:1,a:.75})}SND.play('start',.55)}catch(e){}
    if(!SKY.bt){SKY.bt=1;toast('☁️ 통~ 구름이 튕겨 줬어요 · 위에서 천천히 활공해 섬으로 돌아가요')}}
-  if(P.y<-90){const s=SKY.safe||{x:SKO.x,z:SKO.z-80,y:0};try{if(F)F.st='NORMAL'}catch(e){}P.x=s.x;P.z=s.z;P.y=s.y+.5;P.vy=0}/* 혹시 모를 끼임 대비 */};
+  if(P.y<-90){const s=SKY.safe||SKY.spawn;try{if(F)F.st='NORMAL'}catch(e){}P.x=s.x;P.z=s.z;P.y=s.y+.5;P.vy=0}/* 혹시 모를 끼임 대비 */};
  window.__skEnter=skEnter;window.__skDbg={SKG,skGo,skH};
  /* ==== 🍂 시간이 멈춘 숲 — 호박빛 습지 (정적 맵 ② · 지형만, v250) ====
     · 비의 정원처럼 따로 그리는 장면(본맵·비의 정원은 그대로). 🎬 이벤트 → '시간이 멈춘 숲 가보기'로 들어가고, 왼쪽 아래 입구 길 끝에서 '나가기'
