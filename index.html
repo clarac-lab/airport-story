@@ -1596,7 +1596,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
       if(Math.abs(dh)<.7){const v=S2.spd*(a.st==='flee'?2.2:1)*K*dt;const nx=a.x+Math.sin(a.h)*v,nz=a.z+Math.cos(a.h)*v;if(walk(nx,nz,a.lv)&&Math.hypot(P.x-nx,P.z-nz)>2){a.x=nx;a.z=nz;mv=1}else{a.st='idle';a.w=1}}}}
     let lk=0;if(near&&!S2.wild){const th=Math.atan2(P.x-a.x,P.z-a.z);lk=Math.atan2(Math.sin(th-a.h),Math.cos(th-a.h));lk=Math.max(-.8,Math.min(.8,lk))}a.look+=(lk-a.look)*Math.min(1,dt*4);
     a.wk+=((mv?1:0)-a.wk)*Math.min(1,dt*6);const w=a.ph*9*S2.spd,sw=mv?Math.sin(w):0,Pp=a.P;
-    a.root.position.set(a.x,groundLv(a.x,a.z)*TS-a.sl*.4*K,a.z);a.root.rotation.y=a.h;
+    {/* 12/4 바닥: 데크·다리·포장 높이까지(주인공과 같은 계산), 잘 때는 배만 땅에 닿게 조금만 낮춤(예전 .4 → 파고듦) */let gy=null;try{gy=standH(a.x,a.z)}catch(e){}if(gy==null)gy=groundLv(a.x,a.z)*TS;a.root.position.set(a.x,gy-a.sl*.12*K,a.z)}a.root.rotation.y=a.h;
     const hop=S2.hop?a.wk*Math.abs(Math.sin(w*.8))*.35:a.wk*Math.abs(Math.sin(w))*.05;a.bob.position.y=hop;a.bob.rotation.z=a.wk*Math.sin(w)*.035;a.bob.rotation.x=S2.hop?-a.wk*Math.sin(w*.8)*.12:0;
     const L=(S2.hop?.25:.55)*sw;if(Pp.legFL)Pp.legFL.rotation.x=L;if(Pp.legBR)Pp.legBR.rotation.x=L;if(Pp.legFR)Pp.legFR.rotation.x=-L;if(Pp.legBL)Pp.legBL.rotation.x=-L;
     if(Pp.head){Pp.head.rotation.x=a.sl*.35+(a.st==='idle'&&!near&&!S2.cat?Math.max(0,Math.sin(a.ph*.6))*.25:0)+(S2.dog&&!mv?Math.sin(a.ph*1.7)*.04:0);Pp.head.rotation.y=a.look+(a.st==='idle'&&!near&&a.sl<.5?Math.sin(a.ph*.5+a.hx)*.35:0);Pp.head.rotation.z=near&&S2.dog?Math.sin(a.ph*1.3)*.12:0}
@@ -2207,7 +2207,7 @@ function tick(now){FOGU.fN.value=S.fog?FOG.near:1e5;FOGU.fF.value=S.fog?FOG.far:
  /* 물 시간: 눈 오면 점점 느려지다 멈춤(얼어붙음) */{const dt=Math.min(.1,now/1000-(window.__wl||now/1000));window.__wl=now/1000;WTIME.value+=dt*Math.max(.02,1-SNOWU.value*1.4)}if(TEXW.offset){const t=WTIME.value;TEXW.offset.y=-t*.35%1;TEXF.offset.y=t*1.1%1;/* 고인 물: 제자리에서 살랑 */TEXS.offset.set(Math.sin(t*.4)*.03,Math.cos(t*.33)*.03)}
  if(((now/100)|0)!==(tick.m||0)){tick.m=(now/100)|0;drawMini()}
  if(window.__sky)__sky.position.set(cam.position.x,0,cam.position.z);
- try{CRAFT.step(now)}catch(e){if(!window.__ce){window.__ce=1;console.error('craft',e)}}{/* 동굴 안이면 동굴 장면을 그림 · 온실 모드면 온실 장면(직교 카메라) */const SC=window.__cvScene||S;if(window.__ghIn&&window.__ghRender)window.__ghRender(now);else{if(PIX.el&&PIX.id==='tower'&&window.__twCam)try{window.__twCam(cam)}catch(e){window.__twErr=e.message}}if(window.__ghIn);else if(POST&&!top)POST.render(SC,cam,now/1000);else R.render(SC,cam);if(window.__snapReq){const f=window.__snapReq;window.__snapReq=null;try{f(R.domElement.toDataURL('image/jpeg',.72))}catch(e){}}/* 일지 사진: 그린 직후 같은 프레임에서 저장 */}requestAnimationFrame(tick)}
+ try{CRAFT.step(now)}catch(e){if(!window.__ce){window.__ce=1;console.error('craft',e)}}{/* 동굴 안이면 동굴 장면을 그림 · 온실 모드면 온실 장면(직교 카메라) */const SC=window.__cvScene||S;if(window.__ghIn&&window.__ghRender)window.__ghRender(now);else{if(PIX.el&&PIX.id==='tower'&&window.__twCam)try{window.__twCam(cam)}catch(e){window.__twErr=e.message}}{const SM=R.shadowMap;if(window.__shHalf){SM.autoUpdate=false;SM.needsUpdate=((window.__shF=(window.__shF||0)+1)&1)===1}else SM.autoUpdate=true}if(window.__ghIn);else if(POST&&!top)POST.render(SC,cam,now/1000);else R.render(SC,cam);if(window.__snapReq){const f=window.__snapReq;window.__snapReq=null;try{f(R.domElement.toDataURL('image/jpeg',.72))}catch(e){}}/* 일지 사진: 그린 직후 같은 프레임에서 저장 */}requestAnimationFrame(tick)}
 
 /* ==== 도트 실내 들어가기 (이전 게임 방식 그대로) ====
    문 앞 3.6m 안에 오면 '○○ 들어가기' 버튼 → pix/○○.html 을 전체 화면 iframe으로 염(시각·날씨 전달 → 실내 그림이 낮/노을/밤/비/눈으로 바뀜).
@@ -2230,7 +2230,7 @@ function closePix(){if(!PIX.el)return;if(document.body.classList.contains('tw3d'
   const gy=groundLv(b[1],b[2])*TS;TWC.y=Math.max(gy+18,Math.min(gy+26,top>gy+10?top-4:gy+26));
   if(A){const nx=Math.max(A.x0,Math.min(A.x1,b[1])),fx=Math.abs(b[1]-A.x0)>Math.abs(b[1]-A.x1)?A.x0:A.x1;TWC.tx=nx+(fx-nx)*.9;TWC.tz=A.z}/* 활주로 먼 끝 쪽을 봄 → 활주로가 창 안으로 길게 */else{TWC.tx=b[1];TWC.tz=b[2]+200}
   const dx=TWC.tx-TWC.bx,dz=TWC.tz-TWC.bz,L=Math.hypot(dx,dz)||1;TWC.x=TWC.bx+dx/L*3;TWC.z=TWC.bz+dz/L*3;TWC.yaw=Math.atan2(-dx,-dz);TWC.ok=1;return true};
- window.__twCam=c=>{if(!TWC.ok&&!twInit())return;const W=innerWidth,H=innerHeight;let xv=W/2,yh=H*.03;try{const st=PIX.el.contentDocument.getElementById('stage');if(st){const r=st.getBoundingClientRect();if(r.width>10){xv=r.left+r.width*.5;yh=r.top+r.height*.03}/* 지평선을 창 위쪽 끝에 → 창 안에 땅·활주로가 보이게 내려다봄 */}}catch(e){}
+ window.__twEnv=()=>({wx:pixWx(),h:DAY.t*24});/* 관제실 그림 색 보정용(실시간 날씨·시각) */window.__twCam=c=>{if(!TWC.ok&&!twInit())return;const W=innerWidth,H=innerHeight;let xv=W/2,yh=H*.03;try{const st=PIX.el.contentDocument.getElementById('stage');if(st){const r=st.getBoundingClientRect();if(r.width>10){xv=r.left+r.width*.5;yh=r.top+r.height*.03}/* 지평선을 창 위쪽 끝에 → 창 안에 땅·활주로가 보이게 내려다봄 */}}catch(e){}
   const fov=50,t=Math.tan(fov*Math.PI/360),pitch=-Math.atan((H/2-yh)/(H/2)*t),yo=-Math.atan((xv-W/2)/(H/2)*t);
   if(c.fov!==fov){c.fov=fov;c.updateProjectionMatrix()}c.position.set(TWC.x,TWC.y,TWC.z);c.rotation.order='YXZ';c.rotation.set(pitch,TWC.yaw+yo,0)};window.__TWC=TWC}
 window.closePix=closePix;window.briefInfo=window.briefInfo||function(){};
@@ -4674,11 +4674,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     · 여유가 생기면(58fps 넘게 6초) 한 단계씩 되돌림. 오르내림이 반복되면 1분간 올리지 않음. 사용자가 화질을 바꾸면 처음부터 다시 */
  {const PF={lv:0,ts:[],good:0,hold:0,lastUp:0};window.__PERF=PF;let sh0=QUAL.shafts,lvQ=QUAL.lv;
   const base=()=>{const d=devicePixelRatio||1;return QUAL.lv==='high'?Math.min(2,Math.max(d,1.5)):Math.min(QUAL.pr,d)};
-  const apply=()=>{const b=base(),pr=PF.lv>=4?Math.min(b,.85):PF.lv>=2?Math.min(b,1):PF.lv>=1?Math.min(b,1.25):b;if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);try{resize()}catch(e){}}QUAL.shafts=PF.lv>=3?false:sh0};
+  const apply=()=>{const b=base(),pr=PF.lv>=5?Math.min(b,.85):PF.lv>=2?Math.min(b,1):PF.lv>=1?Math.min(b,1.25):b;if(Math.abs(R.getPixelRatio()-pr)>.01){R.setPixelRatio(pr);try{resize()}catch(e){}}QUAL.shafts=PF.lv>=3?false:sh0;window.__shHalf=PF.lv>=4/* 12/4 ④ 그림자 지도를 두 프레임에 한 번만 다시 그림 */};
   const loop=t=>{PF.ts.push(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
   setInterval(()=>{if(QUAL.lv!==lvQ){lvQ=QUAL.lv;sh0=QUAL.shafts;PF.lv=0;PF.good=0;apply()}const a=PF.ts;PF.ts=[];if(document.hidden||a.length<4)return;const d=[];for(let i=1;i<a.length;i++)d.push(a[i]-a[i-1]);d.sort((x,y)=>x-y);const fps=1000/d[d.length>>1];PF.fps=Math.round(fps);const now=performance.now();
-   if(fps<48&&PF.lv<4){PF.lv++;PF.good=0;if(now-PF.lastUp<8000)PF.hold=now+60000;apply()}
-   else if(fps>58&&PF.lv>0&&now>PF.hold){if(++PF.good>=3){PF.lv--;PF.good=0;PF.lastUp=now;apply()}}else PF.good=0},2000)}
+   /* 12/4 오르내림 반복(해상도 바뀔 때마다 화면 버퍼를 새로 만들어 툭 끊김) 줄이기: 내린 뒤 30초는 안 올림, 올리자마자 다시 내리면 3분 */
+   if(fps<48&&PF.lv<5){PF.lv++;PF.good=0;PF.hold=Math.max(PF.hold,now+30000);if(now-PF.lastUp<15000)PF.hold=now+180000;apply()}
+   else if(fps>58&&PF.lv>0&&now>PF.hold){if(++PF.good>=4){PF.lv--;PF.good=0;PF.lastUp=now;apply()}}else PF.good=0;
+   {let e=document.getElementById('fpsv');const inf=document.getElementById('info');if(!e&&inf){e=document.createElement('span');e.id='fpsv';inf.appendChild(document.createElement('br'));inf.appendChild(e)}if(e)e.textContent=PF.fps+'fps · 단계 '+PF.lv+' · 해상도 '+R.getPixelRatio().toFixed(2)}},2000)}
  /* ==== 🐝 벌통: 하루에 1/3씩 꿀이 차서 3일째 가득 → 가까이 가서 '꿀 모으기'. 벌들이 통 주위를 붕붕 날고 가까이 가면 웅웅 소리 ==== */
  const HV={d0:{},bees:[],au:null,t:0};
  {const _sx=window.__SAVEX,_lx=window.__LOADX;window.__SAVEX=()=>Object.assign(_sx?_sx():{},{hive:HV.d0});window.__LOADX=d=>{if(_lx)_lx(d);if(d&&d.hive)HV.d0=d.hive}}
