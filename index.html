@@ -2472,6 +2472,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   .csl .st{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);font:700 12px Jua,system-ui;color:#ffb92e;text-shadow:0 0 2px #fff,0 1px 2px rgba(80,50,0,.5);white-space:nowrap;letter-spacing:-1px}
   #cwin .blink{animation:cbl .7s ease-in-out infinite alternate}@keyframes cbl{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.15);transform:scale(1.04)}}
   #inv{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(97vw,calc(96vh*1.5));aspect-ratio:3/2;display:none;container-type:inline-size;background:url(b/ui/craft_bg.webp) center/100% 100% no-repeat;font-family:var(--uf),system-ui;color:#2b2f7a;filter:drop-shadow(0 6px 16px rgba(60,50,150,.3))}
+  #inv .cell:not(.empty){position:relative}#inv .cell em.qs{position:absolute;left:5%;top:3%;font-style:normal;font-size:1.75cqw;line-height:1;color:#ffb92e;text-shadow:0 0 .2cqw #fff,0 .1cqw .2cqw rgba(120,80,0,.5);letter-spacing:-.15cqw;pointer-events:none}#inv .qsb{color:#e39a12;font-weight:700}
   #inv button,#inv select,#inv input{font-family:inherit;border:0;cursor:pointer}
   #inv img.ici{height:1.35em;width:auto;display:block}
   #inv .iv-t{position:absolute;left:0;right:0;top:11.2%;height:8.5%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:3.4cqw;font-weight:700;letter-spacing:.06em;text-shadow:0 2px 0 rgba(20,20,80,.35)}
@@ -2596,14 +2597,17 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const catIc=c=>c[2].length>2?`<img class="ici" src="b/ic/${c[2]}.webp" alt="">`:c[2];
  const ivList=()=>{let L=Object.entries(BAG).filter(e=>e[1]>0).map(([k,v])=>({k,v,c:CAT_OF[k]||'etc'}));if(iv.cat!=='all')L=L.filter(x=>x.c===iv.cat);if(iv.q)L=L.filter(x=>x.k.includes(iv.q));
   L.sort(iv.sort==='new'?(a,b)=>(NEW[b.k]||0)-(NEW[a.k]||0):iv.sort==='name'?(a,b)=>a.k.localeCompare(b.k,'ko'):(a,b)=>b.v-a.v);return L};
+ const COOKED=new Set();for(const k in RC)if(DEF[k]&&DEF[k].kind==='grill'&&k!=='02_smelter')RC[k].forEach(r=>COOKED.add(r[0]));window.__COOKED=COOKED;/* 12/4 별이 붙는 요리 (화구에서 만든 것) */
+ const qBreak=k=>{const o=QUAL[k]||{},t=BAG[k]||0,a=o[1]||0,b=o[2]||0;return [Math.max(0,t-a-b),b,a]};/* [★3,★2,★1] 개수 */
+ const ivStar=k=>{if(!COOKED.has(k))return '';const st=window.qStarOf(k);return `<em class="qs">${'★'.repeat(st)}</em>`};
  const ivRender=()=>{const L=ivList(),pages=Math.max(1,Math.ceil(L.length/PER));iv.pg=Math.min(iv.pg,pages-1);const P2=L.slice(iv.pg*PER,iv.pg*PER+PER);const tot=Object.values(BAG).filter(v=>v>0).length;const sel=iv.sel&&BAG[iv.sel]>0?iv.sel:null;
   const pgs=[];for(let i=0;i<pages;i++)if(pages<=5||i<3||i===pages-1)pgs.push(`<button class="pg ${i===iv.pg?'on':''}" data-p="${i}">${i+1}</button>`);else if(i===3)pgs.push('<span class="dots">…</span>');
   IV.innerHTML=`<div class="iv-t">🧳 인벤토리</div><button class="cw-x" data-a="x">✕</button>
   <div class="iv-cats">${CATS.map(c=>`<div class="cat ${iv.cat===c[0]?'on':''}" data-c="${c[0]}"><i>${catIc(c)}</i><span>${c[1]}</span>${iv.cat===c[0]?'<b>›</b>':''}</div>`).join('')}</div>
   <div class="iv-hd"><span>📦 보유 아이템</span><span class="cnt">${tot} / ${iv.cap}</span></div>
   <div class="iv-bar"><label class="srch">🔍<input id="ivq" placeholder="아이템 검색…" value="${iv.q}"></label><select id="ivc">${CATS.map(c=>`<option value="${c[0]}" ${iv.cat===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select><select id="ivs"><option value="new" ${iv.sort==='new'?'selected':''}>⇅ 최신순</option><option value="name" ${iv.sort==='name'?'selected':''}>⇅ 이름순</option><option value="many" ${iv.sort==='many'?'selected':''}>⇅ 많은순</option></select></div>
-  <div class="iv-grid">${P2.map(x=>`<div class="cell ${sel===x.k?'sel':''}" data-k="${x.k}">${icH(x.k)}<b>${x.v}</b></div>`).join('')}${Array(PER-P2.length).fill('<div class="cell empty"></div>').join('')}</div>
-  <div class="iv-ft">${sel?`<div class="iv-info"><i>${icH(sel)}</i><span><b>${sel}</b> ×${BAG[sel]}<br><small>${IDESC[sel]||CDESC[CAT_OF[sel]||'etc']}</small></span></div>`:`<div class="iv-info dim">아이템을 누르면 설명이 보여요</div>`}
+  <div class="iv-grid">${P2.map(x=>`<div class="cell ${sel===x.k?'sel':''}" data-k="${x.k}">${icH(x.k)}${ivStar(x.k)}<b>${x.v}</b></div>`).join('')}${Array(PER-P2.length).fill('<div class="cell empty"></div>').join('')}</div>
+  <div class="iv-ft">${sel?`<div class="iv-info"><i>${icH(sel)}</i><span><b>${sel}</b> ×${BAG[sel]}${COOKED.has(sel)?(()=>{const q=qBreak(sel);return ' <small class="qsb">'+[['★★★',q[0]],['★★',q[1]],['★',q[2]]].filter(x=>x[1]>0).map(x=>x[0]+' '+x[1]).join(' · ')+'</small>'})():''}<br><small>${IDESC[sel]||CDESC[CAT_OF[sel]||'etc']}</small></span></div>`:`<div class="iv-info dim">아이템을 누르면 설명이 보여요</div>`}
    <div class="iv-pg"><button class="arr" data-p="${iv.pg-1}" ${iv.pg?'':'disabled'}>‹</button>${pgs.join('')}<button class="arr" data-p="${iv.pg+1}" ${iv.pg<pages-1?'':'disabled'}>›</button></div></div>`;
   const qi=IV.querySelector('#ivq');qi.oninput=()=>{iv.q=qi.value.trim();iv.pg=0;const pos=qi.selectionStart;ivRender();const n=IV.querySelector('#ivq');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
   IV.querySelector('#ivc').onchange=e=>{iv.cat=e.target.value;iv.pg=0;SND.play('tap',.4);ivRender()};IV.querySelector('#ivs').onchange=e=>{iv.sort=e.target.value;SND.play('tap',.4);ivRender()}};
@@ -3000,7 +3004,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   NBd.innerHTML=`<b>${n.nm}</b>${gain?` <span class="hh">♡ +${gain}</span>`:''}<br>${line}<div class="hh">${hearts(n)}</div><button id="nbG">🎁 선물하기${gTxt}</button>`;NBd.style.display='block';SND.play('tap',.4);
   const gb=document.getElementById('nbG');gb.onclick=()=>{if(n.gd===npcDay){toast('오늘은 이미 선물했어요');return}const g2=(n.gw&&n.gw[0]===gWeek())?n.gw[1]:0;if(g2>=HP.giftWeek){toast(`${n.nm}에겐 이번 주에 선물을 두 번 했어요 (게임 7일마다 2번)`);return}
    const it=Object.keys(BAG).filter(k=>BAG[k]>0).sort((a,b)=>BAG[b]-BAG[a]).slice(0,8);
-   if(!it.length){toast('줄 물건이 없어요');return}nbT=12;NBd.innerHTML=`<b>${n.nm}</b>에게 뭘 줄까요?<div class="gl">${it.map(k=>`<button data-k="${k}">${ICON[k]||''} ${k} ×${BAG[k]}</button>`).join('')}</div>`;
+   if(!it.length){toast('줄 물건이 없어요');return}nbT=12;NBd.innerHTML=`<b>${n.nm}</b>에게 뭘 줄까요?<div class="gl">${it.map(k=>`<button data-k="${k}">${ICON[k]||''} ${k}${window.__COOKED&&window.__COOKED.has(k)?' '+'★'.repeat(window.qStarOf(k)):''} ×${BAG[k]}</button>`).join('')}</div>`;
    NBd.querySelectorAll('.gl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const gst=window.qUse?window.qUse(k,1,false):3;BAG[k]--;if(BAG[k]<=0)delete BAG[k];n.gd=npcDay;const wk=gWeek();n.gw=(n.gw&&n.gw[0]===wk)?[wk,n.gw[1]+1]:[wk,1];bdAdd('gift');
     const tr=gTier(n,k),h0=n.hp;hSet(n,n.hp+(HP[tr]>0?Math.round(HP[tr]*[0,.5,.75,1][gst||3]):HP[tr]));/* 12/4 요리 별: ★3 ×1 · ★2 ×0.75 · ★1 ×0.5 */const d=n.hp-h0;try{emote(n.k,GEMO[tr],1.3)}catch(e){}SND.play(tr==='dislike'?'no':'get',.5)||SND.done();nbT=5;
     const sy=GSAY[tr][Math.floor(Math.random()*GSAY[tr].length)];NBd.innerHTML=`<b>${n.nm}</b> ${d?`<span class="hh">${d>0?'♡ +'+d:'♡ '+d}</span>`:''}<br>${ICON[k]||''} ${sy}<div class="hh">${hearts(n)}</div>`})}};
