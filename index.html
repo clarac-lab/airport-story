@@ -3457,16 +3457,21 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 누른 채 끌어서 던지기',aim:'🎯 원하는 곳에서 손을 떼요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 화살표 쪽으로!',reveal:'✨ (누르면 넘기기)'}[FS.st]||'🎣 낚시하기');
  const fsCast=bi=>{FS.cave=0;/* 12/3: 동굴도 새 낚시 */const w=FS.pend&&FS.pend.w;if(!w)return;nfLoad();Object.assign(FS,{st:'ready',bi,px:P.x,pz:P.z,a:w.a,aimD:6,aimT:0});window.__fishLock=1;FCX.style.display='block';
   FS.rod=XO.rod();fsS().add(FS.rod);FS.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:24},()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:'#f6f3ff'}));FS.line.frustumCulled=false;FS.line.visible=false;fsS().add(FS.line);SND.play('open',.4);toast(bi>=0?`🪱 ${BAIT[bi][0]}를 달았어요. 버튼을 누른 채 던질 곳까지 끌어다 놓아요`:'🎣 버튼을 누른 채 던질 곳까지 끌어다 놓아요 (미끼 없이)')};
- const fsAct=()=>{if(FS.cave)return fsAct0();if(FS.st==='idle'){fsOpen();return}if(FS.st==='wait'){toast('🎣 아직이에요. 찌가 쑥 잠기면 눌러요');return}if(FS.st==='bite'){nfFightStart();return}if(FS.st==='reveal'&&FS.rv&&FS.rv.ph==='show'){FS.rv.skip=1}};
+ const fsAct=()=>{if(FS.cave)return fsAct0();if(performance.now()-(FS.stkT||0)<400)return;/* 버튼을 끌어서 쓴 뒤 떼는 클릭은 무시 */if(FS.st==='idle'){fsOpen();return}if(FS.st==='wait'){toast('🎣 아직이에요. 찌가 쑥 잠기면 눌러요');return}if(FS.st==='bite'){nfFightStart();return}if(FS.st==='reveal'&&FS.rv&&FS.rv.ph==='show'){FS.rv.skip=1}};
  const fsOpen=()=>{FS.cave=0;return fsOpen0()};
  /* 길게 누르기: 버튼(B) · E/F 키 */
  const nfDown=()=>{if(FS.cave||FS.st!=='ready')return false;FS.st='aim';FS.aimT=0;nfAim().visible=true;return true};
  const nfUp=()=>{if(FS.st!=='aim')return;NF.ring.visible=false;const v=FS.aimOK;if(!v){FS.st='ready';SND.play('no',.5)||SND.no();toast('물 위로 던져 주세요');return}
   const c=Math.cos(FS.a),s=Math.sin(FS.a);FS.fly={t:0,x0:FS.tip.x,y0:FS.tip.y,z0:FS.tip.z,x1:FS.ax,z1:FS.az,y1:nfSurf(FS.ax,FS.az)};FS.st='fly';FS.bob=XO.bobber();fsS().add(FS.bob);FS.line.visible=true;SND.play('start',.45)};
- B.addEventListener('pointerdown',e=>{if(nfDown()){e.preventDefault();FS.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,mv:0};try{B.setPointerCapture(e.pointerId)}catch(er){}}});
+ B.addEventListener('pointerdown',e=>{if(nfDown()){e.preventDefault();FS.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,mv:0};try{B.setPointerCapture(e.pointerId)}catch(er){}return}
+  /* 12/4 오른쪽 낚시 버튼 = 스틱: 찌가 물에 있는 동안 버튼을 누른 채 사방으로 끌면 찌를 움직이고(기다릴 때), 줄다리기 때는 화살표 쪽으로 당김. 입질 땐 누르는 순간 바로 낚아챔 */
+  if(!FS.cave&&(FS.st==='wait'||FS.st==='bite'||FS.st==='fight')){e.preventDefault();if(FS.st==='bite'){nfFightStart();FS.stkT=performance.now()}FS.stk={id:e.pointerId,x0:e.clientX,y0:e.clientY,v:[0,0,0],mv:0};try{B.setPointerCapture(e.pointerId)}catch(er){}}});
+ B.addEventListener('pointermove',e=>{const k=FS.stk;if(!k||k.id!==e.pointerId)return;const dx=e.clientX-k.x0,dy=e.clientY-k.y0,l=Math.hypot(dx,dy),R=46;if(l>12)k.mv=1;const m=Math.min(1,l/R);k.v=l>1?[-(dx/l)*m,(-dy/l)*m,m]:[0,0,0]});
  /* 12/4 모바일: 버튼을 엄지로 누른 채 물 위 원하는 곳까지 끌어다 놓고 떼면 그 자리로 던짐 (조금만 움직이면 예전처럼 누른 시간 = 거리) */
  B.addEventListener('pointermove',e=>{const d=FS.drag;if(!d||d.id!==e.pointerId||FS.st!=='aim')return;d.x=e.clientX;d.y=e.clientY;if(Math.hypot(d.x-d.x0,d.y-d.y0)>22)d.mv=1});
- ['pointerup','pointercancel'].forEach(ev=>B.addEventListener(ev,()=>{nfUp();FS.drag=null}));
+ ['pointerup','pointercancel'].forEach(ev=>B.addEventListener(ev,()=>{nfUp();FS.drag=null;if(FS.stk){if(FS.stk.mv)FS.stkT=performance.now();FS.stk=null}}));
+ window.__FSd=()=>({st:FS.st,ph:FS.e&&FS.e.ph,stk:FS.stk,wx:FS.wx,wz:FS.wz});/* 확인용 */
+ const fsIn=()=>{const k=FS.stk;if(k&&k.v[2]>.3)return k.v;return window.__inW||[0,0,0]};/* 낚시 입력: 오른쪽 버튼 끌기 우선, 없으면 왼쪽 스틱 */
  addEventListener('keydown',e=>{if((e.key==='e'||e.key==='E'||e.key==='f'||e.key==='F')&&!e.repeat)nfDown()});addEventListener('keyup',e=>{if(e.key==='e'||e.key==='E'||e.key==='f'||e.key==='F')nfUp()});
  /* 찌에 다가올 물고기 고르기: 둘레 14m 안 같은 물의 그림자 중 미끼 선호 쪽으로 기울여 뽑음. 없으면 8m 밖에서 새로 생겨 다가옴 */
  const nfEngage=()=>{const bx=FS.wx,bz=FS.wz,hab=nfHab(bx,bz)||'pond';const base=odds(hab,0),bo=FS.used>=0?odds(hab,FS.used):base;const pr=f=>{const a=(base.find(q=>q[0]===f)||[0,0])[1],b=(bo.find(q=>q[0]===f)||[0,0])[1];return a>0?Math.max(.05,b/a):.3};
@@ -3494,23 +3499,23 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
      vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
      fragmentShader:`uniform float uT,uN;varying vec2 vP;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       void main(){float r=length(vP)/10.;float fall=1.-smoothstep(.25,1.,r);if(fall<=0.)discard;
-       float c=n(vP*.45+vec2(uT*.12,uT*.07))*.6+n(vP*1.1-vec2(uT*.09,uT*.15))*.4;vec3 col=vec3(.15,.33,.46)*(.55+.6*c)*fall;/* 달빛 물결 */
+       float c=n(vP*.45+vec2(uT*.12,uT*.07))*.6+n(vP*1.1-vec2(uT*.09,uT*.15))*.4;vec3 col=vec3(.1,.22,.32)*(.55+.6*c)*fall;/* 달빛 물결 */
        vec2 g=vP*1.6,ci=floor(g),cf=fract(g);float r1=h(ci),r2=h(ci+5.1),r3=h(ci+9.7);float d=length(cf-vec2(.2+.6*r1,.2+.6*r2));float tw=pow(max(0.,sin(uT*(1.5+2.*r3)+r1*40.)),6.);
        col+=vec3(.75,.9,1.)*(1.-smoothstep(.02,.09,d))*tw*step(.45,r3)*fall*1.4;/* 반짝임 */
        gl_FragColor=vec4(col*uN,1.);}`});
-    NF.wg=new THREE.Mesh(new THREE.CircleGeometry(10,40),wm);NF.wg.rotation.x=-Math.PI/2;NF.wg.renderOrder=4;NF.wg.frustumCulled=false}
-   if(NF.wg){if(!act){NF.wg.visible=false}else{if(NF.wg.parent!==fsS())fsS().add(NF.wg);NF.wg.visible=true;const onW=(FS.st==='wait'||FS.st==='bite'||FS.st==='fight'||FS.st==='reveal')&&isFinite(FS.wx);
-     const cx=onW?FS.wx:(FS.ax!=null&&FS.st==='aim'?FS.ax:P.x+Math.cos(FS.a)*6),cz=onW?FS.wz:(FS.az!=null&&FS.st==='aim'?FS.az:P.z+Math.sin(FS.a)*6);const k=Math.min(1,dt*3);if(isFinite(cx)&&isFinite(cz)){if(!isFinite(NF.wgx)||!isFinite(NF.wgz)||Math.hypot(cx-NF.wgx,cz-NF.wgz)>40){NF.wgx=cx;NF.wgz=cz}else{NF.wgx+=(cx-NF.wgx)*k;NF.wgz+=(cz-NF.wgz)*k}}
-     const wy=nfIn(NF.wgx,NF.wgz,.2)?nfSurf(NF.wgx,NF.wgz):(FS.wy||nfSurf(NF.wgx,NF.wgz));NF.wg.position.set(NF.wgx,wy+.02,NF.wgz);NF.wg.material.uniforms.uT.value=t;NF.wg.material.uniforms.uN.value=nt}}
+    wm.polygonOffset=true;wm.polygonOffsetFactor=-4;wm.polygonOffsetUnits=-40;NF.wg=new THREE.Mesh(new THREE.CircleGeometry(10,40),wm);NF.wg.rotation.x=-Math.PI/2;NF.wg.renderOrder=4;NF.wg.frustumCulled=false}
+   if(NF.wg){const onW=act&&(FS.st==='wait'||FS.st==='bite'||FS.st==='fight'||FS.st==='reveal')&&isFinite(FS.wx);NF.wgA=Math.max(0,Math.min(1,(NF.wgA||0)+(onW?dt/2.2:-dt*2)));/* 12/4 찌가 물에 닿은 뒤부터 2초에 걸쳐 서서히 (던지기 전엔 안 빛남) */if(NF.wgA<=0){NF.wg.visible=false}else{if(NF.wg.parent!==fsS())fsS().add(NF.wg);NF.wg.visible=true;NF.wg.scale.setScalar(.55);/* 반지름 10 → 5.5 */
+     const cx=isFinite(FS.wx)?FS.wx:NF.wgx,cz=isFinite(FS.wz)?FS.wz:NF.wgz;const k=Math.min(1,dt*3);if(isFinite(cx)&&isFinite(cz)){if(!isFinite(NF.wgx)||!isFinite(NF.wgz)||Math.hypot(cx-NF.wgx,cz-NF.wgz)>40){NF.wgx=cx;NF.wgz=cz}else{NF.wgx+=(cx-NF.wgx)*k;NF.wgz+=(cz-NF.wgz)*k}}
+     const wy=nfIn(NF.wgx,NF.wgz,.2)?nfSurf(NF.wgx,NF.wgz):(FS.wy||nfSurf(NF.wgx,NF.wgz));NF.wg.position.set(NF.wgx,wy+.1,NF.wgz);NF.wg.material.uniforms.uT.value=t;NF.wg.material.uniforms.uN.value=nt*NF.wgA}}
    /* 낚시 랜턴: 낚시하는 동안 주인공 옆 바닥에 작은 랜턴 + 발밑을 비추는 따뜻한 빛 (밤에만 켜짐) */
-   if(!NF.lt&&act){const g=new THREE.Group();const fr=new THREE.MeshLambertMaterial({color:lin('#5b4a6e')});const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.28,.1,10),fr);base.position.y=.05;const top=new THREE.Mesh(new THREE.ConeGeometry(.27,.2,10),fr);top.position.y=.72;
+   if(!NF.lt&&act&&0){const g=new THREE.Group();const fr=new THREE.MeshLambertMaterial({color:lin('#5b4a6e')});const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.28,.1,10),fr);base.position.y=.05;const top=new THREE.Mesh(new THREE.ConeGeometry(.27,.2,10),fr);top.position.y=.72;
      const glass=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.52,10),new THREE.MeshBasicMaterial({color:lin('#ffd98a'),transparent:true,opacity:.85}));glass.position.y=.36;const ring=new THREE.Mesh(new THREE.TorusGeometry(.1,.025,6,12),fr);ring.position.y=.88;
      for(let k=0;k<4;k++){const b2=new THREE.Mesh(new THREE.BoxGeometry(.035,.54,.035),fr);const a2=k/4*6.283+.78;b2.position.set(Math.cos(a2)*.2,.36,Math.sin(a2)*.2);g.add(b2)}
      const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,230,160,1)');gr.addColorStop(.3,'rgba(255,190,90,.55)');gr.addColorStop(1,'rgba(255,160,60,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);const tx2=new THREE.CanvasTexture(c);
      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.position.y=.4;sp.scale.setScalar(2.2);sp.renderOrder=9;
      const pool=new THREE.Mesh(new THREE.CircleGeometry(4.2,32),new THREE.MeshBasicMaterial({map:tx2,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5}));pool.rotation.x=-Math.PI/2;pool.position.y=.06;pool.renderOrder=3;
      g.add(base,glass,top,ring,sp,pool);g.scale.setScalar(1.1);NF.lt=g;NF.lt.userData={sp,pool,glass}}
-   if(NF.lt){if(!act)NF.lt.visible=false;else{if(NF.lt.parent!==fsS())fsS().add(NF.lt);NF.lt.visible=true;const a3=FS.a+Math.PI/2,lx=FS.px+Math.cos(a3)*1.4,lz=FS.pz+Math.sin(a3)*1.4;NF.lt.position.set(lx,Math.max(evGy(lx,lz),P.y||0),lz);
+   if(NF.lt){if(true)NF.lt.visible=false;/* 12/4 랜턴 뺌: 물만 빛나게 */else{if(NF.lt.parent!==fsS())fsS().add(NF.lt);NF.lt.visible=true;const a3=FS.a+Math.PI/2,lx=FS.px+Math.cos(a3)*1.4,lz=FS.pz+Math.sin(a3)*1.4;NF.lt.position.set(lx,Math.max(evGy(lx,lz),P.y||0),lz);
      const fl=.85+.1*Math.sin(t*9)+.05*Math.sin(t*23);const u=NF.lt.userData;u.sp.material.opacity=nt*fl;u.pool.material.opacity=.55*nt*fl;u.glass.material.color.setScalar(1).lerp(lin('#ffd98a'),1).multiplyScalar(.5+.6*nt*fl)}}
    if(FS.bob){let gl=FS.bob.userData.gl;if(!gl){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,220,1)');gr.addColorStop(.25,'rgba(200,255,150,.85)');gr.addColorStop(1,'rgba(120,255,160,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
      gl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.y=.36;gl.renderOrder=9;const tipM=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),new THREE.MeshBasicMaterial({color:lin('#f4ffb8')}));tipM.position.y=.36;FS.bob.add(gl,tipM);FS.bob.userData.gl=gl;FS.bob.userData.tipM=tipM}
@@ -3529,7 +3534,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   if(FS.st==='fly'){const f=FS.fly;f.t+=dt;const u=Math.min(1,f.t/.7);bx=f.x0+(f.x1-f.x0)*u;bz=f.z0+(f.z1-f.z0)*u;by=f.y0+(f.y1-f.y0)*u+Math.sin(u*Math.PI)*3;
    if(u>=1){FS.wx=f.x1;FS.wz=f.z1;FS.wy=f.y1;bx=FS.wx;by=FS.wy;bz=FS.wz;nfSplash(bx,by,bz,12,0);nfRipple(bx,by,bz,.4);nfSnd.plop(1);/* 미끼는 물에 제대로 떨어졌을 때 1개만 */FS.used=-1;if(FS.bi>=0){const b=BAIT[FS.bi][0];if(BAG[b]>0){BAG[b]--;touch(b);FS.used=FS.bi}}FS.st='wait';nfEngage();if(!FS.e)return}}
   else if(FS.st==='wait'||FS.st==='bite'){const o=E2.o;E2.t+=dt;by=FS.wy+.03*Math.sin(t*2.2);
-   /* 욘더식: 입질 전엔 스틱으로 찌를 끌어 물고기 앞에 갖다 댈 수 있음 (물 위에서만, 주인공 16m 안) */const IW=window.__inW;if(IW&&IW[2]>.3&&(E2.ph==='notice'||E2.ph==='come'||E2.ph==='stay'||E2.ph==='leave')){const nx=FS.wx+IW[0]*dt*3.2,nz=FS.wz+IW[1]*dt*3.2;if(nfIn(nx,nz,.5)&&Math.hypot(nx-P.x,nz-P.z)<16){FS.wx=nx;FS.wz=nz;FS.wy=nfSurf(nx,nz);if(Math.random()<dt*10)NRM.emit({x:nx,y:FS.wy+.04,z:nz,vx:-IW[0]*.6,vy:0,vz:-IW[1]*.6,dr:.6,t:0,L:.9,s0:.1,s1:.03,r:1,g:1,b:1,a:.7})}
+   /* 욘더식: 입질 전엔 스틱으로 찌를 끌어 물고기 앞에 갖다 댈 수 있음 (물 위에서만, 주인공 16m 안) */const IW=fsIn();if(IW&&IW[2]>.3&&(E2.ph==='notice'||E2.ph==='come'||E2.ph==='stay'||E2.ph==='leave')){const nx=FS.wx+IW[0]*dt*3.2,nz=FS.wz+IW[1]*dt*3.2;if(nfIn(nx,nz,.5)&&Math.hypot(nx-P.x,nz-P.z)<16){FS.wx=nx;FS.wz=nz;FS.wy=nfSurf(nx,nz);if(Math.random()<dt*10)NRM.emit({x:nx,y:FS.wy+.04,z:nz,vx:-IW[0]*.6,vy:0,vz:-IW[1]*.6,dr:.6,t:0,L:.9,s0:.1,s1:.03,r:1,g:1,b:1,a:.7})}
     /* 찌 가까이(2.5m) 있는 다른 그림자가 먼저 보고 달려듦 */if(E2.ph==='notice'){const near=NF.sh.find(q=>q!==o&&q.st==='wander'&&q.hab===o.hab&&Math.hypot(q.x-FS.wx,q.z-FS.wz)<2.5);if(near){o.st='wander';near.st='hook';E2.o=near;return}/* 다른 물고기로 바뀌어도 기다린 시간은 그대로 */if(Math.hypot(E2.o.x-FS.wx,E2.o.z-FS.wz)<3)E2.t+=dt;/* 찌를 물고기 코앞에 대면 남은 대기가 2배 빨리 줄어듦(미끼 차이는 유지) */}}
    if(E2.ph==='notice'){/* 알아차리기 전엔 평소처럼 천천히 돌아다님 (멈춰 있지 않게) */o.st='wander';nfUpd(o,t,dt);o.st='hook';if(E2.t>E2.T){E2.ph='come';E2.t=0}}
    else if(E2.ph==='come'){const d=nfMove(o,dt,FS.wx,FS.wz,1.5);if(d<1.4){E2.ph='stay';E2.t=0;E2.T2=.6+Math.random()*.8}}
@@ -3541,7 +3546,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   else if(FS.st==='fight'){const o=E2.o;E2.segT+=dt;if(E2.grace>0)E2.grace-=dt;
    /* 저항: 정한 방향으로 헤엄(찌 둘레 4m 안) */const nx=o.x+E2.fd[0]*dt*1.1,nz=o.z+E2.fd[1]*dt*1.1;const want=Math.atan2(E2.fd[1],E2.fd[0]);o.h+=nfAng(o.h,want)*Math.min(1,dt*5);if(Math.hypot(nx-FS.wx,nz-FS.wz)<4.2&&nfIn(nx,nz,.8)){o.x=nx;o.z=nz}else{o.h+=Math.sin(t*14)*dt*1.5}/* 12/4: 막히면 방향을 바꾸지 않고 그 자리에서 버둥댐 (좁은 물에서 0.5초마다 방향이 바뀌어 화살표가 늘 흰색·못 낚던 문제) */
    if(E2.segT>E2.seg-.4&&!E2.tele){E2.tele=1;nfSplash(o.x,FS.wy,o.z,8,0)}if(E2.segT>E2.seg){E2.tele=0;nfNewDir(E2)}if(Math.random()<dt*3)nfSplash(o.x,FS.wy,o.z,1,0);
-   /* 정답 = 물고기 저항의 반대. 화면 기준으로 비교 */const rq=[-E2.fd[0],-E2.fd[1]];const sv=nfScr(o.x,FS.wy,o.z,rq[0],rq[1]);const I=window.__inW||[0,0,0];const ix=-I[0],iz=I[1],il=I[2];let col='#ffffff',ok=false;
+   /* 정답 = 물고기 저항의 반대. 화면 기준으로 비교 */const rq=[-E2.fd[0],-E2.fd[1]];const sv=nfScr(o.x,FS.wy,o.z,rq[0],rq[1]);const I=fsIn();const ix=-I[0],iz=I[1],il=I[2];let col='#ffffff',ok=false;
    if(il>.3){const dot=(ix*sv[0]+iz*sv[1])/Math.max(.001,Math.hypot(ix,iz));ok=dot>=Math.cos(Math.PI/3);/* 12/4: ±60° (모바일 스틱이 조금 비뚤어도 맞게) */if(ok){E2.acc+=dt;E2.wrong=0;col='#7ee08f'}else{if(E2.grace<=0)E2.wrong+=dt;col=E2.grace>0?'#ffffff':'#ff7a7a'}}else{E2.wrong=0}
    if(E2.grace>0&&!ok)col='#ffffff';
    /* 수면 위 빛나는 화살표: 스틱을 밀어야 할 방향(물고기 저항의 반대)을 물 위에 납작하게. 흰색 = 입력 없음·유예, 초록 = 맞음(은은히 빛남), 빨강 = 틀림 */
