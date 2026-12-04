@@ -905,7 +905,7 @@ const wdAt=(x,z)=>bil(WDIST,x,z);
     /* 물가 찰랑: 거품 띠가 밀려왔다 빠짐 */float wv=.5+.5*sin(uT*1.6+vU.x*1.3+vU.y*.7);float fm=smoothstep(.25+.35*wv,.0,vD)*(.6+.4*sin(vD*12.-uT*2.4));col=mix(col,cF,clamp(fm,0.,1.)*.8);/* 얼음: 눈 오면 물이 하얗게 얼어붙음 */col=mix(col,vec3(.72,.86,.94)+.08*c,uSnow*.85);col*=uLit;
     /* 반사: 하늘빛(프레넬) + 해/달 하이라이트 + 켜진 가로등 하이라이트 → 파문이 반사광을 일렁이게 함 (밤엔 달·등불로 보임) */
     {vec3 V=normalize(cameraPosition-vWw);float fr=.02+.98*pow(1.-max(dot(Nw,V),0.),5.);vec3 Rv=reflect(-V,Nw);
-     col=mix(col,uSky,fr*.3*(1.-uSnow));col+=uSunC*pow(max(dot(Rv,normalize(uSunD)),0.),120.)*.6*(1.-uSnow);
+     col=mix(col,uSky,fr*.3*(1.-uSnow));col+=uSunC*pow(max(dot(Rv,normalize(uSunD)),0.),120.)*.6*(1.-uSnow)*mix(.08,1.,smoothstep(10.,45.,vFd));/* 12/4 카메라가 물에 가까이(낚시 클로즈업) 가면 해 반사가 화면을 덮어 하얗게 번지던 것 → 가까울수록 약하게 */
      for(int i=0;i<8;i++){vec3 L=uLP[i]-vWw;float d=length(L);if(d>22.)continue;col+=vec3(1.,.66,.36)*pow(max(dot(Rv,L/d),0.),60.)*uLI*1.4*pow(1.-d/22.,2.)*(1.-uSnow);}}
     col=mix(col,fC,smoothstep(fN,fF,vFd));gl_FragColor=linearToOutputTexel(vec4(col,1.));}`})}catch(e){return new THREE.MeshBasicMaterial({vertexColors:true,map:TEXW,transparent:true,opacity:.92,side:THREE.DoubleSide,depthWrite:false})}};
  S.add(new THREE.Mesh(g,WMAT(1)));window.__WMAT=WMAT;/* 논 물이 같은 셰이더를 복제해 씀 */
@@ -3460,7 +3460,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const fsAct=()=>{if(FS.cave)return fsAct0();if(performance.now()-(FS.stkT||0)<400)return;/* 버튼을 끌어서 쓴 뒤 떼는 클릭은 무시 */if(FS.st==='idle'){fsOpen();return}if(FS.st==='wait'){toast('🎣 아직이에요. 찌가 쑥 잠기면 눌러요');return}if(FS.st==='bite'){nfFightStart();return}if(FS.st==='reveal'&&FS.rv&&FS.rv.ph==='show'){FS.rv.skip=1}};
  const fsOpen=()=>{FS.cave=0;return fsOpen0()};
  /* 길게 누르기: 버튼(B) · E/F 키 */
- const nfDown=()=>{if(FS.cave||FS.st!=='ready')return false;FS.st='aim';FS.aimT=0;nfAim().visible=true;return true};
+ const nfDown=()=>{if(FS.cave||FS.st!=='ready')return false;FS.st='aim';FS.aimT=0;FS.aimX=null;FS.aimMv=0;nfAim().visible=true;return true};
  const nfUp=()=>{if(FS.st!=='aim')return;NF.ring.visible=false;const v=FS.aimOK;if(!v){FS.st='ready';SND.play('no',.5)||SND.no();toast('물 위로 던져 주세요');return}
   const c=Math.cos(FS.a),s=Math.sin(FS.a);FS.fly={t:0,x0:FS.tip.x,y0:FS.tip.y,z0:FS.tip.z,x1:FS.ax,z1:FS.az,y1:nfSurf(FS.ax,FS.az)};FS.st='fly';FS.bob=XO.bobber();fsS().add(FS.bob);FS.line.visible=true;SND.play('start',.45)};
  B.addEventListener('pointerdown',e=>{if(nfDown()){e.preventDefault();FS.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,mv:0};try{B.setPointerCapture(e.pointerId)}catch(er){}return}
@@ -3489,7 +3489,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  window.__binGeo=(b,k,sc)=>{const dv=new DataView(b),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),B0=4+hl,o=H[k];if(!o)return null;sc=sc||1;/* 12/3: 받은 GLB를 변환한 묶음(위치·법선·색·보석표시) 읽기 */
   const q=new Int16Array(b,B0+o.p,o.nv*3),n=new Int8Array(b,B0+o.n,o.nv*3),c=new Uint8Array(b,B0+o.c,o.nv*3),gm=new Uint8Array(b,B0+o.g,o.nv);const P2=new Float32Array(o.nv*3),N2=new Float32Array(o.nv*3),C2=new Float32Array(o.nv*3),G2=new Float32Array(o.nv);for(let i=0;i<o.nv*3;i++){P2[i]=q[i]/32767*o.qs*sc;N2[i]=n[i]/127;C2[i]=Math.pow(c[i]/255,2.2)}for(let i=0;i<o.nv;i++)G2[i]=gm[i]/255;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P2,3));g.setAttribute('normal',new THREE.BufferAttribute(N2,3));g.setAttribute('color',new THREE.BufferAttribute(C2,3));g.setAttribute('gem',new THREE.BufferAttribute(G2,1));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,B0+o.i,o.ni),1));g.computeBoundingSphere();return g};
- const nfStep=(t,dt)=>{if(!NF.G){NF.G=new THREE.PlaneGeometry(1,1,10,1);NF.matN=nfMat(0);NF.matF=nfMat(1)}if(NF.matN){NF.matN.userData.U.uT.value=t;NF.matF.userData.U.uT.value=t}
+ const nfStep=(t,dt)=>{{if(!NF.tcss){NF.tcss=1;const c=document.createElement('style');c.textContent='#mact{touch-action:none}';document.head.appendChild(c)}}/* 12/4 버튼을 누른 채 다른 손가락으로 스틱을 써도 브라우저가 터치를 가로채지 않게 */if(!NF.G){NF.G=new THREE.PlaneGeometry(1,1,10,1);NF.matN=nfMat(0);NF.matF=nfMat(1)}if(NF.matN){NF.matN.userData.U.uT.value=t;NF.matF.userData.U.uT.value=t}
   NF.acc=(NF.acc||0)+dt;if(NF.acc>1.5){NF.acc=0;nfSpawn();for(const o of NF.sh.slice())if(o.st==='wander'&&Math.hypot(o.x-P.x,o.z-P.z)>62)nfKill(o)}
   for(const o of NF.sh){const far=Math.hypot(o.x-P.x,o.z-P.z)>34;o.u=(o.u||0)+dt;if(o.st==='wander'&&far&&o.u<.25)continue;/* 먼 그림자는 4번에 1번만 계산 */const d2=o.u;o.u=0;if(o.st==='wander')nfUpd(o,t,d2);else{o.m.position.set(o.x,o.y,o.z);o.m.rotation.set(-Math.PI/2,0,-o.h+Math.PI);o.op+=((o.hide?0:1)-o.op)*Math.min(1,d2*3);o.m.visible=o.op>.02}}
   {/* 12/4 밤낚시: 찌가 은은하게 빛나고(야광찌), 찌 둘레 물이 달빛처럼 은은하게 밝아지며 반짝임 → 물고기 그림자가 밤에도 보임 */
@@ -3521,22 +3521,33 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
      gl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.y=.36;gl.renderOrder=9;const tipM=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),new THREE.MeshBasicMaterial({color:lin('#f4ffb8')}));tipM.position.y=.36;FS.bob.add(gl,tipM);FS.bob.userData.gl=gl;FS.bob.userData.tipM=tipM}
     const pz=.75+.25*Math.sin(t*3.2);gl.material.opacity=nt*pz;gl.scale.setScalar(.9+.5*nt*pz);gl.visible=nt>.02;FS.bob.userData.tipM.visible=nt>.02}}
   {/* 12/4 왼쪽 스틱 위 안내 문구: 기다릴 땐 찌 움직이기, 줄다리기 땐 화살표 쪽으로 (맞으면 초록·틀리면 빨강) */let hn=NF.hint;if(!hn){hn=NF.hint=document.createElement('div');hn.id='fshint';document.body.appendChild(hn);const st=document.createElement('style');st.textContent='#fshint{position:fixed;z-index:6;left:calc(82px + env(safe-area-inset-left));bottom:calc(162px + env(safe-area-inset-bottom));transform:translateX(-50%);display:none;pointer-events:none;white-space:nowrap;padding:5px 12px;border-radius:999px;font:700 13px Jua,system-ui,sans-serif;color:#fff;background:rgba(70,60,150,.82);border:2px solid #fff;box-shadow:0 3px 10px rgba(40,30,100,.3)}#fshint.ok{background:rgba(60,170,90,.9)}#fshint.ng{background:rgba(220,70,80,.9);animation:fshb .25s infinite alternate}@keyframes fshb{to{transform:translateX(-50%) scale(1.06)}}#fshint b{font-size:15px}';document.head.appendChild(st)}
-   const txt=FS.cave?'':FS.st==='wait'?'🕹 스틱으로 찌 옮기기':FS.st==='fight'?(NF.fcol==='ok'?'<b>👍</b> 그대로 버텨요!':NF.fcol==='ng'?'<b>↩</b> 반대쪽이에요! 화살표 쪽으로':'🕹 스틱을 화살표 쪽으로 밀어요'):'';
+   const txt=FS.cave?'':FS.st==='aim'?'🕹 스틱으로 동그라미 옮기기':FS.st==='wait'?'🕹 스틱으로 찌 옮기기':FS.st==='fight'?(NF.fcol==='ok'?'<b>👍</b> 그대로 버텨요!':NF.fcol==='ng'?'<b>↩</b> 반대쪽이에요! 화살표 쪽으로':'🕹 스틱을 화살표 쪽으로 밀어요'):'';
    {const sk=document.getElementById('stick');if(sk){const on=!FS.cave&&(FS.st==='wait'||FS.st==='fight');if(on!==!!NF.skOn){NF.skOn=on;sk.classList.toggle('fsk',on)}}if(!NF.skCss){NF.skCss=1;const st2=document.createElement('style');st2.textContent='#stick.fsk{opacity:1!important;border-color:#fff;box-shadow:0 0 0 4px rgba(126,224,143,.55),0 0 18px 6px rgba(126,224,143,.55);animation:fskp 1s ease-in-out infinite alternate}@keyframes fskp{to{box-shadow:0 0 0 7px rgba(126,224,143,.25),0 0 26px 10px rgba(126,224,143,.7)}}#stick.fsk::before,#stick.fsk::after{content:"";position:absolute;inset:-26px;pointer-events:none;background:url(b/ui/fa_idle.webp) 50% 0/26px 26px no-repeat,url(b/ui/fa_idle.webp) 50% 100%/26px 26px no-repeat;opacity:.9}#stick.fsk::after{transform:rotate(90deg)}';document.head.appendChild(st2)}}
    /* 찌 둘레 4방향 화살표: 기다리는 동안 '스틱으로 찌를 옮길 수 있어요' (한 번 움직이면 흐려짐) */
    {let ar=NF.bar;const on=!FS.cave&&FS.st==='wait'&&FS.bob&&isFinite(FS.wx);if(!ar&&on){ar=NF.bar=new THREE.Group();const tx3=new THREE.TextureLoader().load('b/ui/fa_idle.webp');tx3.encoding=THREE.sRGBEncoding;const mt=new THREE.MeshBasicMaterial({map:tx3,transparent:true,depthWrite:false,depthTest:false,opacity:.75});for(let k=0;k<4;k++){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),mt);q.rotation.set(-Math.PI/2,0,0);const h=new THREE.Group();h.rotation.y=k*Math.PI/2;q.position.set(0,0,-1.5);q.rotation.z=0;h.add(q);ar.add(h)}ar.renderOrder=9;ar.userData.mt=mt;NF.barUsed=0}
     if(ar){if(!on)ar.visible=false;else{if(ar.parent!==fsS())fsS().add(ar);const I=window.__inW;if(I&&I[2]>.3)NF.barUsed=Math.min(1,(NF.barUsed||0)+dt*.6);ar.visible=true;ar.position.set(FS.wx,nfSurf(FS.wx,FS.wz)+.12,FS.wz);ar.children.forEach(h=>h.children[0].renderOrder=9);const pu=Math.sin(t*4)*.5+.5;ar.children.forEach(h=>{h.children[0].position.z=-1.35-.35*pu});ar.userData.mt.opacity=(.45+.35*pu)*(1-.75*NF.barUsed)}}}
+   /* 12/4 낚시 튜토리얼: 처음 한 마리 낚을 때까지 화면 위에 단계 안내 */{let tu=NF.tut;let done=0;try{done=localStorage.getItem('fishTut1')==='1'}catch(e){}
+    if(!tu){tu=NF.tut=document.createElement('div');tu.id='fstut';document.body.appendChild(tu);const st3=document.createElement('style');st3.textContent='#fstut{--w:min(78vw,360px);position:fixed;z-index:7;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%);display:none;width:var(--w);aspect-ratio:720/302;background:url(b/ui/tut_win.webp) center/100% 100% no-repeat;font-family:Jua,system-ui,sans-serif;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(70,50,140,.25))}#fstut .tt{position:absolute;left:33%;width:34%;top:17.5%;height:8%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.031);color:#fff;text-shadow:0 1px 2px rgba(70,60,160,.55);white-space:nowrap}#fstut .bd{position:absolute;left:9%;right:9%;top:31%;bottom:27%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(var(--w)*.046);line-height:1.3;color:#4a3b80;word-break:keep-all}#fstut .dots{position:absolute;left:0;right:0;bottom:15%;text-align:center;font-size:calc(var(--w)*.026);color:#a99ad8;letter-spacing:3px}#fstut button{position:absolute;right:7%;top:28%;border:0;border-radius:999px;padding:2px 9px;font:calc(var(--w)*.026) Jua,system-ui;background:rgba(160,145,230,.25);color:#6a5aa8;pointer-events:auto}';document.head.appendChild(st3);tu.addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){try{localStorage.setItem('fishTut1','1')}catch(er){}tu.style.display='none'}});['pointerdown','touchstart'].forEach(ev=>tu.addEventListener(ev,e=>e.stopPropagation(),{passive:true}))}
+    const S7=[['ready','① 오른쪽 🎣 버튼을 꾹 누르고 있어요'],['aim0','② 누른 채로 왼쪽 🕹 스틱을 움직여 동그라미를 옮겨요'],['aim1','③ 원하는 곳에서 오른쪽 버튼을 떼요 → 찌가 날아가요'],['wait','④ 왼쪽 🕹 스틱으로 찌를 물고기 그림자 앞에 갖다 대요'],['bite','⑤ 찌가 쑥 잠겼어요! 지금 오른쪽 🎣 버튼을 눌러요'],['fight','⑥ 왼쪽 🕹 스틱을 화살표 쪽으로 밀어 버텨요']];
+    const key=FS.st==='aim'?(FS.aimMv?'aim1':'aim0'):FS.st;const k=S7.findIndex(q=>q[0]===key);
+    if(FS.st==='reveal'&&!done){try{localStorage.setItem('fishTut1','1')}catch(e){}tu.style.display='none';toast('🎉 낚시 배우기 끝! 이제 혼자서도 낚을 수 있어요')}
+    if(done||FS.cave||k<0){tu.style.display='none'}else{tu.style.display='block';const h2=`<div class="tt">낚시 배우기 ${k+1}/6</div><button>건너뛰기</button><div class="bd">${S7[k][1]}</div><div class="dots">${S7.map((q,i)=>i<=k?'●':'○').join('')}</div>`;/* 12/4 튜토창 그림(b/ui/tut_win.webp) */if(tu._h!==h2){tu._h=h2;tu.innerHTML=h2}}}
    if(!txt){hn.style.display='none'}else{hn.style.display='block';if(hn._t!==txt){hn._t=txt;hn.innerHTML=txt}hn.className=FS.st==='fight'?(NF.fcol||''):''}}
   if(FS.cave||FS.st==='idle')return;
   /* 낚싯대·줄 */const c=Math.cos(FS.a),s=Math.sin(FS.a),gy=Math.max(evGy(P.x,P.z),P.y||0);/* 12/3: 데크 위면 발 높이 기준 (물 위 데크에서 낚싯대가 물속으로 내려가던 것) */try{me.rotation.y=Math.atan2(c,s)}catch(e){}const E2=FS.e;const pull=FS.st==='fight'||FS.st==='reveal';nfHand(gy,c,s,pull);const tip=FS.tip||(FS.tip=new THREE.Vector3());if(FS.rod.userData.tipW){const ph=E2&&E2.ph;FS.rod.userData.bend(FS.st==='fight'?1:FS.st==='reveal'?.55:ph==='bite'?.5:ph==='nibble'?.32:FS.st==='wait'?.22:.12,dt);FS.rod.userData.tipW(tip)}else{FS.rod.updateMatrixWorld(true);tip.set(0,0,3.6);FS.rod.localToWorld(tip)}
   if(Math.hypot(P.x-FS.px,P.z-FS.pz)>3&&FS.st!=='reveal'){fsCancel('낚싯대를 거뒀어요');return}
   let bx=FS.wx,by=FS.wy,bz=FS.wz;
-  if(FS.st==='ready'||FS.st==='aim'){/* 조준: 스틱 방향(없으면 물 쪽), 누른 시간 = 거리 4~14m */const I=window.__inW;if(I&&I[2]>.3){const a2=Math.atan2(I[1],I[0]);FS.a+=nfAng(FS.a,a2)*Math.min(1,dt*6)}
-   if(FS.st==='aim'){FS.aimT+=dt;let d=4+10*Math.min(1,FS.aimT/1.4);
+  if(FS.st==='ready'||FS.st==='aim'){/* 12/4 조준: 오른쪽 버튼을 누르고 있는 동안 수면 클로즈업 + 왼쪽 스틱으로 동그라미를 상하좌우로 옮김 → 떼면 그 자리로 던짐 (버튼을 손가락으로 끌어도 됨) */
+   if(FS.st==='ready'){const I=window.__inW;if(I&&I[2]>.3){const a2=Math.atan2(I[1],I[0]);FS.a+=nfAng(FS.a,a2)*Math.min(1,dt*6)}}
+   if(FS.st==='aim'){FS.aimT+=dt;const ca=Math.cos(FS.a),sa=Math.sin(FS.a);if(FS.aimX==null){/* 시작점: 보는 방향 우선, 없으면 가장 가까운 물 */let best=null;for(let q=4;q<=14&&!best;q++)for(const da of [0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4,1.75,-1.75,2.1,-2.1,2.45,-2.45,2.8,-2.8,Math.PI]){const aa=FS.a+da,x=P.x+Math.cos(aa)*(q+1.5),z=P.z+Math.sin(aa)*(q+1.5);if(nfIn(x,z,.8)){best=[x,z];break}}if(!best)best=[P.x+ca*7,P.z+sa*7];FS.aimX=best[0];FS.aimZ=best[1]}
+     if(!(FS.drag&&FS.drag.mv)){const I=window.__inW;if(I&&I[2]>.15){/* 물 밖으로는 안 나가게: 막히면 한 축씩 미끄러짐 */const vx=I[0]*dt*7,vz=I[1]*dt*7,w0=nfIn(FS.aimX,FS.aimZ,.6);if(!w0||nfIn(FS.aimX+vx,FS.aimZ+vz,.6)){FS.aimX+=vx;FS.aimZ+=vz}else if(nfIn(FS.aimX+vx,FS.aimZ,.6))FS.aimX+=vx;else if(nfIn(FS.aimX,FS.aimZ+vz,.6))FS.aimZ+=vz;FS.aimMv=1}}
+     {const dx=FS.aimX-P.x,dz=FS.aimZ-P.z,l=Math.hypot(dx,dz)||1,cl=Math.max(3,Math.min(16,l));FS.aimX=P.x+dx/l*cl;FS.aimZ=P.z+dz/l*cl;FS.a=Math.atan2(dz,dx)}
+     let d=Math.hypot(FS.aimX-P.x,FS.aimZ-P.z);
      if(FS.drag&&FS.drag.mv){/* 끌어다 놓기: 손가락 아래 수면 지점 */const r0=R.domElement.getBoundingClientRect(),v2=new THREE.Vector2((FS.drag.x-r0.left)/r0.width*2-1,-(FS.drag.y-r0.top)/r0.height*2+1);const rc=NF.rc||(NF.rc=new THREE.Raycaster());rc.setFromCamera(v2,cam);
       const gx0=P.x+Math.cos(FS.a)*6,gz0=P.z+Math.sin(FS.a)*6,wy0=nfIn(gx0,gz0,.6)?nfSurf(gx0,gz0):(FS.wyA!=null?FS.wyA:evGy(P.x,P.z)-.4);FS.wyA=wy0;const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-wy0),hp=new THREE.Vector3();
-      if(rc.ray.intersectPlane(pl,hp)){const dx=hp.x-P.x,dz=hp.z-P.z;d=Math.max(3,Math.min(16,Math.hypot(dx,dz)));FS.a=Math.atan2(dz,dx)}}
+      if(rc.ray.intersectPlane(pl,hp)){const dx=hp.x-P.x,dz=hp.z-P.z;d=Math.max(3,Math.min(16,Math.hypot(dx,dz)));FS.a=Math.atan2(dz,dx);FS.aimX=P.x+Math.cos(FS.a)*d;FS.aimZ=P.z+Math.sin(FS.a)*d;FS.aimMv=1}}
      const ax=P.x+Math.cos(FS.a)*d,az=P.z+Math.sin(FS.a)*d;const ok=nfIn(ax,az,.6);FS.aimOK=ok;FS.ax=ax;FS.az=az;const r=NF.ring;r.position.set(ax,(ok?nfSurf(ax,az):evGy(ax,az))+.08,az);r.material.color.set(ok?'#ffffff':'#ff8a8a');r.scale.setScalar(1+.08*Math.sin(t*6))}
+   if(FS.st==='aim'&&FS.ax!=null&&isFinite(FS.ax)){/* 12/4 조준 중 수면 클로즈업 (여기서 return 되어 아래 카메라 코드가 안 돌던 것) */const f=window.__fsFocus||(window.__fsFocus={});f.on=1;f.off=0;f.x=FS.ax*.75+P.x*.25;f.z=FS.az*.75+P.z*.25;f.zt=.34;f.top=1.45;f.ly=nfSurf(FS.ax,FS.az)}
    FS.line.visible=false;return}
   if(FS.st==='fly'){const f=FS.fly;f.t+=dt;const u=Math.min(1,f.t/.7);bx=f.x0+(f.x1-f.x0)*u;bz=f.z0+(f.z1-f.z0)*u;by=f.y0+(f.y1-f.y0)*u+Math.sin(u*Math.PI)*3;
    if(u>=1){FS.wx=f.x1;FS.wz=f.z1;FS.wy=f.y1;bx=FS.wx;by=FS.wy;bz=FS.wz;nfSplash(bx,by,bz,12,0);nfRipple(bx,by,bz,.4);nfSnd.plop(1);/* 미끼는 물에 제대로 떨어졌을 때 1개만 */FS.used=-1;if(FS.bi>=0){const b=BAIT[FS.bi][0];if(BAG[b]>0){BAG[b]--;touch(b);FS.used=FS.bi}}FS.st='wait';nfEngage();if(!FS.e)return}}
@@ -3566,7 +3577,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   else if(FS.st==='reveal'){const r=nfRevealStep(t,dt);if(r){bx=r[0];by=r[1];bz=r[2]}else return}
   if(FS.bob)FS.bob.position.set(bx,by,bz);const pa=FS.line.geometry.attributes.position;{/* 12/4 낚싯줄: 직선 대신 처진 곡선 (기다릴 땐 느슨, 당길 땐 팽팽) */const n=pa.count,ex=bx,ey=by+.15,ez=bz,L=Math.hypot(ex-tip.x,ey-tip.y,ez-tip.z),sl=FS.st==='fight'?.04:FS.st==='reveal'?.02:FS.st==='fly'?.05:FS.st==='bite'?.1:.16;
    for(let i=0;i<n;i++){const u=n>1?i/(n-1):1,sag=4*u*(1-u)*L*sl;pa.setXYZ(i,tip.x+(ex-tip.x)*u,tip.y+(ey-tip.y)*u-sag,tip.z+(ez-tip.z)*u)}}pa.needsUpdate=true;
-  {const f=window.__fsFocus||(window.__fsFocus={});if(FS.st!=='reveal'){f.on=1;const water=FS.st==='wait'||FS.st==='bite'||FS.st==='fight';/* 찌가 물에 닿으면 수면 클로즈업(위에서 내려다봄), 조준 땐 원래 시점 */f.x=water?(FS.wx*.75+P.x*.25):(P.x+FS.wx)/2;f.z=water?(FS.wz*.75+P.z*.25):(P.z+FS.wz)/2;f.zt=water?.34:.6;f.top=water?1.45:0;f.ly=FS.wy}}};
+  {const f=window.__fsFocus||(window.__fsFocus={});if(FS.st!=='reveal'){f.on=1;const aim=FS.st==='aim'&&FS.ax!=null,water=FS.st==='wait'||FS.st==='bite'||FS.st==='fight'||aim;/* 찌가 물에 닿으면 + 조준하는 동안(12/4) 수면 클로즈업(위에서 내려다봄) *//* 12/4 찌가 날아가는 동안엔 찌 자리(FS.wx)가 아직 없음 → 조준했던 자리를 봄 (빈 값이라 카메라가 깨져 화면이 하얗게 되던 것) */const fly=FS.st==='fly'&&FS.fly;const fx=aim?FS.ax:fly?FS.fly.x1:FS.wx,fz=aim?FS.az:fly?FS.fly.z1:FS.wz;const water2=water||!!fly;f.x=water2&&isFinite(fx)?(fx*.75+P.x*.25):isFinite(fx)?(P.x+fx)/2:P.x;f.z=water2&&isFinite(fz)?(fz*.75+P.z*.25):isFinite(fz)?(P.z+fz)/2:P.z;f.zt=water2?.34:.6;f.top=water2?1.45:0;f.ly=aim||fly?nfSurf(fx,fz):(isFinite(FS.wy)?FS.wy:nfSurf(fx,fz))}}};
  /* 쁘띠플래닛식 공개 */
  const nfReveal=()=>{const E2=FS.e,o=E2.o;FS.st='reveal';const F=FISH.find(q=>q[0]===o.f)||[o.f,o.key,'',0,0];const isNew=!(typeof BD!=='undefined'&&BD.fk&&BD.fk[o.f]);const meta=(NF.H&&NF.H[o.key])||{cm:30};const cm=Math.max(5,Math.round(meta.cm*(.85+Math.random()*.3)));
   const lenU=meta.cm/100*3.125,disp=Math.max(3.2,Math.min(6.6,lenU*1.8));/* 작은 물고기는 키워서, 큰 물고기는 크게 */const rar=F[4]|0;try{window.__face&&(isNew||rar>=2?window.__face('surprise',1200,{force:1}):window.__face('blink',1400,{force:1}))}catch(e){}/* 12/3: 새 물고기·★2 이상은 놀람, 평범한 건 눈 감고 흐뭇하게 */
@@ -3863,47 +3874,46 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const bdHearts=n=>NPC.filter(q=>q.hearts>=n).length;
  const bdCar=()=>{try{return window.CAREER.get()}catch(e){return null}};
  const BADGE=[
-  ['운항','first_land','🛬','첫 착륙 구경','비행기 착륙을 처음 봤어요',()=>bdN('land')>=1],
-  ['운항','land10','✈️','활주로 단골','착륙 10번',()=>bdN('land')>=10],
-  ['운항','land50','🌏','하늘의 교차로','착륙 50번',()=>bdN('land')>=50],
-  ['운항','land200','🏆','별빛 허브','착륙 200번',()=>bdN('land')>=200],
-  ['운항','to10','🛫','배웅 담당','이륙 10번',()=>bdN('takeoff')>=10],
-  ['운항','photo1','📸','첫 사진','비행기 사진 1장',()=>bdN('photo')>=1],
+  ['운항','land100','✈️','활주로 단골','착륙 100번',()=>bdN('land')>=100],
+  ['운항','land300','🌏','하늘의 교차로','착륙 300번',()=>bdN('land')>=300],
+  ['운항','land1000','🏆','별빛 허브','착륙 1000번',()=>bdN('land')>=1000],
+  ['운항','to100','🛫','배웅 담당','이륙 100번',()=>bdN('takeoff')>=100],
+  ['운항','photo30','📸','셔터 소리','비행기 사진 30장',()=>bdN('photo')>=30],
   ['운항','album5','🖼️','사진가','특별기 5종 촬영',()=>ALB.got.length>=5],
   ['운항','album10','📚','앨범 완성','특별기 10종 모두 촬영',()=>ALB.got.length>=10],
-  ['운항','giveway','🙇','길 비켜 주기','지상의 비행기가 나 때문에 멈춘 적이 있어요',()=>bdN('block')>=1],
-  ['활주로','quake1','🌏','흔들려도 침착','지진 점검 완료',()=>bdN('quake')>=1],
-  ['활주로','snow1','❄️','첫 제설','제설·마찰 측정 완료',()=>bdN('snow')>=1],
-  ['활주로','plow','🚜','제설차 운전','제설차를 처음 탔어요',()=>bdN('plow')>=1],
-  ['활주로','lights1','💡','불 켜는 사람','야간 활주로등 점검 완료',()=>bdN('lights')>=1],
-  ['활주로','fod10','🧹','깨끗한 활주로','FOD 10개 줍기',()=>bdN('fod')>=10],
-  ['활주로','fod100','🔩','FOD 수집가','FOD 100개 줍기',()=>bdN('fod')>=100],
-  ['활주로','fodU','🚨','긴급 출동','긴급 FOD 줍기',()=>bdN('fodU')>=1],
-  ['활주로','bird1','🐦','훠이훠이','새 떼를 활주로 밖으로 몰았어요',()=>bdN('bird')>=1],
-  ['활주로','bird10','🕊️','새들의 친구','새 떼 10무리를 활주로 밖으로',()=>bdN('bird')>=10],
-  ['사람','talk1','💬','첫인사','처음 말 걸기',()=>bdN('talk')>=1],
+  ['운항','giveway10','🙇','길 비켜 주기','지상의 비행기를 10번 멈춰 세웠어요',()=>bdN('block')>=10],
+  ['활주로','quake5','🌏','흔들려도 침착','지진 점검 5번',()=>bdN('quake')>=5],
+  ['활주로','snow10','❄️','눈 치우는 사람','제설·마찰 측정 10번',()=>bdN('snow')>=10],
+  ['활주로','plow10','🚜','제설차 운전사','제설차 10번 타기',()=>bdN('plow')>=10],
+  ['활주로','lights10','💡','불 켜는 사람','야간 활주로등 점검 10번',()=>bdN('lights')>=10],
+  ['활주로','fod100','🧹','깨끗한 활주로','FOD 100개 줍기',()=>bdN('fod')>=100],
+  ['활주로','fod500','🔩','FOD 수집가','FOD 500개 줍기',()=>bdN('fod')>=500],
+  ['활주로','fodU10','🚨','긴급 출동','긴급 FOD 10번 줍기',()=>bdN('fodU')>=10],
+  ['활주로','bird30','🐦','훠이훠이','새 떼 30무리를 활주로 밖으로',()=>bdN('bird')>=30],
+  ['활주로','bird100','🕊️','새들의 친구','새 떼 100무리를 활주로 밖으로',()=>bdN('bird')>=100],
+  ['사람','talk100','💬','수다쟁이','말 걸기 100번',()=>bdN('talk')>=100],
   ['사람','talkAll','🏘️','마을 사람 다 만남','16명 모두와 이야기',()=>Object.keys(BD.tk).length>=16],
   ['사람','heart5','💗','친해졌어요','누군가와 ♥5',()=>bdHearts(5)>=1],
   ['사람','heart10','💞','단짝','누군가와 ♥10',()=>bdHearts(10)>=1],
   ['사람','heart10x5','🎀','마을의 단짝','5명과 ♥10',()=>bdHearts(10)>=5],
-  ['사람','gift1','🎁','작은 선물','처음 선물하기',()=>bdN('gift')>=1],
-  ['사람','lost1','🎒','주인 찾아 주기','분실물 1개 돌려주기',()=>bdN('lost')>=1],
+  ['사람','gift30','🎁','선물 상자','선물 30번',()=>bdN('gift')>=30],
+  ['사람','lost5','🎒','주인 찾아 주기','분실물 5개 돌려주기',()=>bdN('lost')>=5],
   ['사람','lost12','🔍','분실물 센터','분실물 12종 모두 주인에게',()=>Object.keys(BD.lk).length>=12],
-  ['자연','fish1','🐟','첫 물고기','물고기를 처음 잡았어요',()=>bdN('fish')>=1],
+  ['자연','fish50','🐟','낚시꾼','물고기 50마리',()=>bdN('fish')>=50],
   ['자연','fish15','📖','물고기 도감','15종 모두 잡기',()=>Object.keys(BD.fk).length>=15],
   ['자연','fishGold','✨','황금잉어','황금잉어를 잡았어요',()=>!!BD.fk['황금잉어']],
   ['자연','fishStur','🦈','강의 주인','철갑상어를 잡았어요',()=>!!BD.fk['철갑상어']],
   ['자연','fishNight','🌙','밤낚시','메기나 뱀장어를 잡았어요',()=>!!(BD.fk['메기']||BD.fk['뱀장어'])],
-  ['자연','trap10','🪤','통발 장인','통발 10번 걷기',()=>bdN('trap')>=10],
-  ['자연','aurora','💚','오로라 아래','오로라 밤을 봤어요',()=>bdN('aurora')>=1],
-  ['자연','met1','🌠','별똥별 조각','처음 줍기',()=>bdN('met')>=1],
+  ['자연','trap50','🪤','통발 장인','통발 50번 걷기',()=>bdN('trap')>=50],
+  ['자연','aurora3','💚','오로라 아래','오로라 밤 3번',()=>bdN('aurora')>=3],
+  ['자연','met10','🌠','별똥별 조각','별똥별 조각 10개',()=>bdN('met')>=10],
   ['자연','met6','🌌','하룻밤 여섯 개','하룻밤에 별똥별 조각 6개',()=>bdN('metMax')>=6],
   ['자연','met30','☄️','별똥별 사냥꾼','별똥별 조각 30개',()=>bdN('met')>=30],
   ['자연','feather3','🪶','깃털 수집','깃털 3종을 다 모았어요',()=>bdN('feather3')>=1],
   ['생활','gather100','🧺','부지런한 손','채집 100번',()=>bdN('gather')>=100],
-  ['생활','cook1','🍳','첫 요리','요리·제작 처음 꺼내기',()=>bdN('cook')>=1],
+  ['생활','cook10','🍳','요리 입문','요리·제작 10번',()=>bdN('cook')>=10],
   ['생활','cook50','🍱','기내식 주방장','요리·제작 50번',()=>bdN('cook')>=50],
-  ['생활','owl','🦉','올빼미','자정 넘어 바깥을 걸었어요',()=>bdN('owl')>=1],
+  ['생활','owl10','🦉','올빼미','자정 넘어 바깥을 10번 걸었어요',()=>bdN('owl')>=10],
   ['생활','days7','📅','일주일','7일 지내기',()=>npcDay+1>=7],
   ['생활','days30','🗓️','한 달','30일 지내기',()=>npcDay+1>=30],
   ['성장','lv5','🎓','기사보','경력 Lv5',()=>{const c=bdCar();return c&&c.lv>=5}],
@@ -3911,8 +3921,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   ['성장','title1','🏷️','첫 칭호','감각 하나가 5점',()=>{const c=bdCar();return c&&c.sense.some(v=>v>=5)}],
   ['성장','sense20','🌟','한 우물','감각 하나가 20점',()=>{const c=bdCar();return c&&c.sense.some(v=>v>=20)}],
   ['성장','slot2','🎰','운 좋은 날','슬롯 ×2 이상 받기',()=>bdN('slot2')>=1],
-  ['자연','airshow','🎪','에어쇼 관람','별빛 에어쇼를 끝까지 봤어요',()=>bdN('airshow')>=1],
-  ['생활','updraft','🌪','과학의 힘','상승기류 발판으로 날아올랐어요',()=>bdN('updraft')>=1],
+  ['자연','airshow3','🎪','에어쇼 단골','별빛 에어쇼를 3번 끝까지 봤어요',()=>bdN('airshow')>=3],
+  ['생활','updraft10','🌪','과학의 힘','상승기류 발판으로 10번 날아올랐어요',()=>bdN('updraft')>=10],
   ['미니게임','mgvor','🧭','VOR/DME 비행','VOR/DME 점검 통과',()=>!!BD.mg.vor],
   ['미니게임','mgils','🛬','안개를 뚫고','ILS 착륙 점검 통과',()=>!!BD.mg.ils],
   ['미니게임','mgmlat','📡','신호 사냥꾼','MLAT 신호 포착 통과',()=>!!BD.mg.mlat],
@@ -3958,12 +3968,12 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   qv.set(x,y,z);if(!QL.visible){QL.position.copy(qv);QL.visible=true}else QL.position.lerp(qv,.08);const s=1.4+Math.sin(t*6)*.15;QL.scale.set(s,s,1)};
  (function ql(){try{qStep(performance.now()/1000)}catch(e){window.__qErr=e.message}requestAnimationFrame(ql)})();
  setTimeout(()=>{window.__MENUFN={bdOpen,albOpen,svSave,npcs:()=>NPC,bag:()=>BAG,BD,ALB,LIV,qOpen}},0);/* 티켓 메뉴(v236)가 쓰는 안쪽 기능 */
- const bdCheck=()=>{for(const b of BADGE){if(BD.got.includes(b[1]))continue;let ok=false;try{ok=b[5]()}catch(e){}if(ok){BD.got.push(b[1]);toast(`🏅 배지: ${b[2]} ${b[3]}`);SND.play('ready',.5);XP(5,'배지')}}bdHud()};
+ const bdCheck=()=>{/* 12/4 첫날엔 배지 안 줌, 한 번에 하나씩만 알림 */if(npcDay<1){bdHud();return}for(const b of BADGE){if(BD.got.includes(b[1]))continue;let ok=false;try{ok=b[5]()}catch(e){}if(ok){BD.got.push(b[1]);toast(`🏅 배지: ${b[2]} ${b[3]}`);SND.play('ready',.5);XP(5,'배지');break}}bdHud()};
  const bdOpen=()=>{if(document.getElementById('bdO'))return;const o=document.createElement('div');o.id='bdO';const grp=[...new Set(BADGE.map(b=>b[0]))];
   o.innerHTML=`<style>#bdO{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;background:rgba(32,24,60,.5);font-family:Jua,sans-serif}#bdO .c{width:min(680px,95vw);max-height:calc(100dvh - 16px);overflow:auto;background:#fffaf0;border:4px solid #f1dcff;border-radius:22px;padding:12px 14px;color:#3e3358}#bdO h3{margin:0 0 6px;text-align:center}#bdO h4{margin:8px 0 4px;color:#7a6ab8;font-size:13px}#bdO .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}#bdO .it{background:#fff;border-radius:12px;padding:5px 7px;font-size:12px;display:flex;gap:6px;align-items:center;box-shadow:0 2px 5px rgba(80,60,140,.1)}#bdO .it i{font-style:normal;font-size:22px}#bdO .it small{display:block;font:10.5px 'Gowun Dodum',sans-serif;color:#8a7aa3}#bdO .it.off{opacity:.5}#bdO .it.off i{filter:grayscale(1)}#bdO button{display:block;margin:10px auto 0;border:0;border-radius:12px;padding:8px 18px;font:15px Jua,sans-serif;background:#b48ee8;color:#fff}</style>
-  <div class="c"><h3>🏅 배지 ${BD.got.length}/${BADGE.length}</h3>${grp.map(g=>`<h4>${g}</h4><div class="g">${BADGE.filter(b=>b[0]===g).map(b=>{const h=BD.got.includes(b[1]);return `<div class="it ${h?'':'off'}"><i>${b[2]}</i><span>${b[3]}<small>${b[4]}</small></span></div>`}).join('')}</div>`).join('')}<button>닫기</button></div>`;
+  <div class="c"><h3>🏅 배지 ${BADGE.filter(b=>BD.got.includes(b[1])).length}/${BADGE.length}</h3>${grp.map(g=>`<h4>${g}</h4><div class="g">${BADGE.filter(b=>b[0]===g).map(b=>{const h=BD.got.includes(b[1]);return `<div class="it ${h?'':'off'}"><i>${b[2]}</i><span>${b[3]}<small>${b[4]}</small></span></div>`}).join('')}</div>`).join('')}<button>닫기</button></div>`;
   document.body.appendChild(o);['pointerdown','touchstart','mousedown'].forEach(t=>o.addEventListener(t,e=>e.stopPropagation(),{passive:true}));o.querySelector('button').onclick=()=>o.remove();o.addEventListener('click',e=>{if(e.target===o)o.remove()})};
- const bdHud=()=>{const h=document.getElementById('hud');if(!h)return;let b=document.getElementById('hBd');if(!b){b=document.createElement('button');b.id='hBd';b.className='rb';b.style.cssText='height:24px;padding:0 8px;font-size:12px;margin-left:4px';b.onclick=bdOpen;h.appendChild(b)}b.textContent=`🏅 ${BD.got.length}/${BADGE.length}`};
+ const bdHud=()=>{const h=document.getElementById('hud');if(!h)return;let b=document.getElementById('hBd');if(!b){b=document.createElement('button');b.id='hBd';b.className='rb';b.style.cssText='height:24px;padding:0 8px;font-size:12px;margin-left:4px';b.onclick=bdOpen;h.appendChild(b)}b.textContent=`🏅 ${BADGE.filter(q=>BD.got.includes(q[1])).length}/${BADGE.length}`};
  {const _sx=window.__SAVEX,_lx=window.__LOADX;window.__SAVEX=()=>Object.assign(_sx?_sx():{},{bd:BD});window.__LOADX=d=>{if(_lx)_lx(d);if(d&&d.bd)for(const k of ['st','tk','lk','fk','mg'])Object.assign(BD[k],d.bd[k]||{});if(d&&d.bd&&Array.isArray(d.bd.got))BD.got=d.bd.got}}
  /* 저절로 재는 기록: 오로라·올빼미·깃털·슬롯 */
  setInterval(()=>{try{const T=DAY.t;if(mtNight()&&mtAur())BD.st.aurora=1;if(T<.125&&!PIX.el)BD.st.owl=1;if(['첫째 날개깃','덮깃','솜깃'].every(k=>(BAG[k]||0)>0))BD.st.feather3=1;const c=bdCar();if(c&&c.slot&&c.slot.m>=2)BD.st.slot2=1}catch(e){}bdCheck()},2000);
