@@ -3454,16 +3454,19 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   for(const k of ['rod','bob','line'])if(FS[k]){fsS().remove(FS[k]);FS[k]=null}if(NF.ring)NF.ring.visible=false;if(NF.ar){NF.ar.visible=false;NF.glow.visible=false}if(NF.wa)NF.wa.visible=false;if(NF.bang)NF.bang.visible=false;if(FS.fishM)FS.fishM.visible=false;NFC.classList.remove('on');
   if(window.__fsFocus){window.__fsFocus.on=0;window.__fsFocus.off=0;window.__fsFocus.top=0}window.__fishLock=0;FCX.style.display='none';FS.st='idle';FS.e=null;FS.fishM=null;if(msg)toast(msg)};
  const fsClear=()=>{if(FS.cave)return fsClear0();fsCancel()};
- const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 길게 눌렀다 놓아서 던지기',aim:'🎯 놓으면 던져요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 화살표 쪽으로!',reveal:'✨ (누르면 넘기기)'}[FS.st]||'🎣 낚시하기');
+ const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 누른 채 끌어서 던지기',aim:'🎯 원하는 곳에서 손을 떼요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 화살표 쪽으로!',reveal:'✨ (누르면 넘기기)'}[FS.st]||'🎣 낚시하기');
  const fsCast=bi=>{FS.cave=0;/* 12/3: 동굴도 새 낚시 */const w=FS.pend&&FS.pend.w;if(!w)return;nfLoad();Object.assign(FS,{st:'ready',bi,px:P.x,pz:P.z,a:w.a,aimD:6,aimT:0});window.__fishLock=1;FCX.style.display='block';
-  FS.rod=XO.rod();fsS().add(FS.rod);FS.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:'#f6f3ff'}));FS.line.frustumCulled=false;FS.line.visible=false;fsS().add(FS.line);SND.play('open',.4);toast(bi>=0?`🪱 ${BAIT[bi][0]}를 달았어요. 버튼을 길게 눌러 조준해요`:'🎣 버튼을 길게 눌러 조준해요 (미끼 없이)')};
+  FS.rod=XO.rod();fsS().add(FS.rod);FS.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:24},()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:'#f6f3ff'}));FS.line.frustumCulled=false;FS.line.visible=false;fsS().add(FS.line);SND.play('open',.4);toast(bi>=0?`🪱 ${BAIT[bi][0]}를 달았어요. 버튼을 누른 채 던질 곳까지 끌어다 놓아요`:'🎣 버튼을 누른 채 던질 곳까지 끌어다 놓아요 (미끼 없이)')};
  const fsAct=()=>{if(FS.cave)return fsAct0();if(FS.st==='idle'){fsOpen();return}if(FS.st==='wait'){toast('🎣 아직이에요. 찌가 쑥 잠기면 눌러요');return}if(FS.st==='bite'){nfFightStart();return}if(FS.st==='reveal'&&FS.rv&&FS.rv.ph==='show'){FS.rv.skip=1}};
  const fsOpen=()=>{FS.cave=0;return fsOpen0()};
  /* 길게 누르기: 버튼(B) · E/F 키 */
  const nfDown=()=>{if(FS.cave||FS.st!=='ready')return false;FS.st='aim';FS.aimT=0;nfAim().visible=true;return true};
  const nfUp=()=>{if(FS.st!=='aim')return;NF.ring.visible=false;const v=FS.aimOK;if(!v){FS.st='ready';SND.play('no',.5)||SND.no();toast('물 위로 던져 주세요');return}
   const c=Math.cos(FS.a),s=Math.sin(FS.a);FS.fly={t:0,x0:FS.tip.x,y0:FS.tip.y,z0:FS.tip.z,x1:FS.ax,z1:FS.az,y1:nfSurf(FS.ax,FS.az)};FS.st='fly';FS.bob=XO.bobber();fsS().add(FS.bob);FS.line.visible=true;SND.play('start',.45)};
- B.addEventListener('pointerdown',e=>{if(nfDown()){e.preventDefault()}});['pointerup','pointercancel','pointerleave'].forEach(ev=>B.addEventListener(ev,()=>nfUp()));
+ B.addEventListener('pointerdown',e=>{if(nfDown()){e.preventDefault();FS.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,mv:0};try{B.setPointerCapture(e.pointerId)}catch(er){}}});
+ /* 12/4 모바일: 버튼을 엄지로 누른 채 물 위 원하는 곳까지 끌어다 놓고 떼면 그 자리로 던짐 (조금만 움직이면 예전처럼 누른 시간 = 거리) */
+ B.addEventListener('pointermove',e=>{const d=FS.drag;if(!d||d.id!==e.pointerId||FS.st!=='aim')return;d.x=e.clientX;d.y=e.clientY;if(Math.hypot(d.x-d.x0,d.y-d.y0)>22)d.mv=1});
+ ['pointerup','pointercancel'].forEach(ev=>B.addEventListener(ev,()=>{nfUp();FS.drag=null}));
  addEventListener('keydown',e=>{if((e.key==='e'||e.key==='E'||e.key==='f'||e.key==='F')&&!e.repeat)nfDown()});addEventListener('keyup',e=>{if(e.key==='e'||e.key==='E'||e.key==='f'||e.key==='F')nfUp()});
  /* 찌에 다가올 물고기 고르기: 둘레 14m 안 같은 물의 그림자 중 미끼 선호 쪽으로 기울여 뽑음. 없으면 8m 밖에서 새로 생겨 다가옴 */
  const nfEngage=()=>{const bx=FS.wx,bz=FS.wz,hab=nfHab(bx,bz)||'pond';const base=odds(hab,0),bo=FS.used>=0?odds(hab,FS.used):base;const pr=f=>{const a=(base.find(q=>q[0]===f)||[0,0])[1],b=(bo.find(q=>q[0]===f)||[0,0])[1];return a>0?Math.max(.05,b/a):.3};
@@ -3489,7 +3492,11 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   if(Math.hypot(P.x-FS.px,P.z-FS.pz)>3&&FS.st!=='reveal'){fsCancel('낚싯대를 거뒀어요');return}
   let bx=FS.wx,by=FS.wy,bz=FS.wz;
   if(FS.st==='ready'||FS.st==='aim'){/* 조준: 스틱 방향(없으면 물 쪽), 누른 시간 = 거리 4~14m */const I=window.__inW;if(I&&I[2]>.3){const a2=Math.atan2(I[1],I[0]);FS.a+=nfAng(FS.a,a2)*Math.min(1,dt*6)}
-   if(FS.st==='aim'){FS.aimT+=dt;const d=4+10*Math.min(1,FS.aimT/1.4);const ax=P.x+Math.cos(FS.a)*d,az=P.z+Math.sin(FS.a)*d;const ok=nfIn(ax,az,.6);FS.aimOK=ok;FS.ax=ax;FS.az=az;const r=NF.ring;r.position.set(ax,(ok?nfSurf(ax,az):evGy(ax,az))+.08,az);r.material.color.set(ok?'#ffffff':'#ff8a8a');r.scale.setScalar(1+.08*Math.sin(t*6))}
+   if(FS.st==='aim'){FS.aimT+=dt;let d=4+10*Math.min(1,FS.aimT/1.4);
+     if(FS.drag&&FS.drag.mv){/* 끌어다 놓기: 손가락 아래 수면 지점 */const r0=R.domElement.getBoundingClientRect(),v2=new THREE.Vector2((FS.drag.x-r0.left)/r0.width*2-1,-(FS.drag.y-r0.top)/r0.height*2+1);const rc=NF.rc||(NF.rc=new THREE.Raycaster());rc.setFromCamera(v2,cam);
+      const gx0=P.x+Math.cos(FS.a)*6,gz0=P.z+Math.sin(FS.a)*6,wy0=nfIn(gx0,gz0,.6)?nfSurf(gx0,gz0):(FS.wyA!=null?FS.wyA:evGy(P.x,P.z)-.4);FS.wyA=wy0;const pl=new THREE.Plane(new THREE.Vector3(0,1,0),-wy0),hp=new THREE.Vector3();
+      if(rc.ray.intersectPlane(pl,hp)){const dx=hp.x-P.x,dz=hp.z-P.z;d=Math.max(3,Math.min(16,Math.hypot(dx,dz)));FS.a=Math.atan2(dz,dx)}}
+     const ax=P.x+Math.cos(FS.a)*d,az=P.z+Math.sin(FS.a)*d;const ok=nfIn(ax,az,.6);FS.aimOK=ok;FS.ax=ax;FS.az=az;const r=NF.ring;r.position.set(ax,(ok?nfSurf(ax,az):evGy(ax,az))+.08,az);r.material.color.set(ok?'#ffffff':'#ff8a8a');r.scale.setScalar(1+.08*Math.sin(t*6))}
    FS.line.visible=false;return}
   if(FS.st==='fly'){const f=FS.fly;f.t+=dt;const u=Math.min(1,f.t/.7);bx=f.x0+(f.x1-f.x0)*u;bz=f.z0+(f.z1-f.z0)*u;by=f.y0+(f.y1-f.y0)*u+Math.sin(u*Math.PI)*3;
    if(u>=1){FS.wx=f.x1;FS.wz=f.z1;FS.wy=f.y1;bx=FS.wx;by=FS.wy;bz=FS.wz;nfSplash(bx,by,bz,12,0);nfRipple(bx,by,bz,.4);nfSnd.plop(1);/* 미끼는 물에 제대로 떨어졌을 때 1개만 */FS.used=-1;if(FS.bi>=0){const b=BAIT[FS.bi][0];if(BAG[b]>0){BAG[b]--;touch(b);FS.used=FS.bi}}FS.st='wait';nfEngage();if(!FS.e)return}}
@@ -3517,7 +3524,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    if(E2.wrong>=3){/* 도망 */NF.wa.visible=false;nfSnd.splash();nfSplash(o.x,FS.wy,o.z,14,0);o.st='flee';o.m.material=NF.matN;FS.st='idle';const fo=o;let ft=0;const fl=setInterval(()=>{ft+=.05;fo.x+=Math.cos(fo.h)*.35;fo.z+=Math.sin(fo.h)*.35;fo.hide=ft>.5;if(ft>1.2){clearInterval(fl);if(NF.sh.includes(fo))nfKill(fo)}},50);FS.e=null;try{window.__face&&window.__face('sad',2200)}catch(e){}fsCancel('🐟 물고기가 도망갔어요');return}
    if(E2.acc>=E2.need){NF.wa.visible=false;nfReveal();return}}
   else if(FS.st==='reveal'){const r=nfRevealStep(t,dt);if(r){bx=r[0];by=r[1];bz=r[2]}else return}
-  if(FS.bob)FS.bob.position.set(bx,by,bz);const pa=FS.line.geometry.attributes.position;pa.setXYZ(0,tip.x,tip.y,tip.z);pa.setXYZ(1,bx,by+.15,bz);pa.needsUpdate=true;
+  if(FS.bob)FS.bob.position.set(bx,by,bz);const pa=FS.line.geometry.attributes.position;{/* 12/4 낚싯줄: 직선 대신 처진 곡선 (기다릴 땐 느슨, 당길 땐 팽팽) */const n=pa.count,ex=bx,ey=by+.15,ez=bz,L=Math.hypot(ex-tip.x,ey-tip.y,ez-tip.z),sl=FS.st==='fight'?.04:FS.st==='reveal'?.02:FS.st==='fly'?.05:FS.st==='bite'?.1:.16;
+   for(let i=0;i<n;i++){const u=n>1?i/(n-1):1,sag=4*u*(1-u)*L*sl;pa.setXYZ(i,tip.x+(ex-tip.x)*u,tip.y+(ey-tip.y)*u-sag,tip.z+(ez-tip.z)*u)}}pa.needsUpdate=true;
   {const f=window.__fsFocus||(window.__fsFocus={});if(FS.st!=='reveal'){f.on=1;const water=FS.st==='wait'||FS.st==='bite'||FS.st==='fight';/* 찌가 물에 닿으면 수면 클로즈업(위에서 내려다봄), 조준 땐 원래 시점 */f.x=water?(FS.wx*.75+P.x*.25):(P.x+FS.wx)/2;f.z=water?(FS.wz*.75+P.z*.25):(P.z+FS.wz)/2;f.zt=water?.34:.6;f.top=water?1.45:0;f.ly=FS.wy}}};
  /* 쁘띠플래닛식 공개 */
  const nfReveal=()=>{const E2=FS.e,o=E2.o;FS.st='reveal';const F=FISH.find(q=>q[0]===o.f)||[o.f,o.key,'',0,0];const isNew=!(typeof BD!=='undefined'&&BD.fk&&BD.fk[o.f]);const meta=(NF.H&&NF.H[o.key])||{cm:30};const cm=Math.max(5,Math.round(meta.cm*(.85+Math.random()*.3)));
