@@ -1198,7 +1198,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
    const cx=c%8,cy=(c/8)|0,x0=X0+2*I*D,z0=Z0+2*J*D,y=groundLv(x0+D,z0+D)*TS+.236,b=bp.length/3;
    for(const [a,cc] of [[0,0],[1,0],[1,1],[0,1]]){bp.push(x0+a*2*D,y,z0+cc*2*D);bu.push((cx*CS+G+a*128)/CW,1-(cy*CS+G+cc*128)/CH)}bi.push(b,b+2,b+1,b,b+3,b+2)}
   const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(bu,2));g2.setIndex(bi);g2.computeVertexNormals();
-  const bm=new THREE.Mesh(g2,wetify(new THREE.MeshLambertMaterial({map:bt,color:new THREE.Color(.7,.6,.52)/* 햇빛 아래 하얗게 날지 않게 눌러 주되, 살구·노랑 색이 살게 따뜻하게 */,transparent:true,alphaTest:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));bm.renderOrder=1;S.add(bm);window.__yardCells=bi.length/6}
+  const bm=new THREE.Mesh(g2,wetify(new THREE.MeshLambertMaterial({map:bt,color:new THREE.Color(.7,.6,.52)/* 햇빛 아래 하얗게 날지 않게 눌러 주되, 살구·노랑 색이 살게 따뜻하게 */,transparent:true,alphaTest:.45,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-.4,polygonOffsetUnits:-2})));bm.renderOrder=1;/* 12/6 벽돌길 당김 -2→-0.4: 낮은 각도에서 길 무늬가 고양이 몸통·머리 위로 비쳐 투명해 보이던 것 */S.add(bm);window.__yardCells=bi.length/6}
 }
 
 /* ---- 겹침 방지 자리표: 생산 구역(데크+간판)·따로 놓인 시설·게시판·낚시터 간판. 가로등·덤불·울타리·바위·버섯이 모두 피함 ---- */
@@ -1585,7 +1585,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
    ['beagle',T('터미널',7)],['tabby',T('격납고',6)],['shepherd',T('관제탑',6)],['graycat',T('관사',5)],['calico',T('빵집',5)],
    ['fox',MF(150,-6)],['foxcub',MF(150,-6)],['foxcub',MF(150,-6)],['rabbit',MF(-56,112)],['rabbit',MF(-56,112)],['tanuki',MF(112,168)],['deer',MF(70,250)],['doe',MF(70,250)]]};
   const start=()=>{if(!MM()||!(window.SOLID||[]).length||!PT.buf)return setTimeout(start,800);
-   MAT=wetify?wetify(new THREE.MeshLambertMaterial({vertexColors:true})):new THREE.MeshLambertMaterial({vertexColors:true});MAT.customProgramCacheKey=()=>'pets';
+   MAT=wetify?wetify(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})):new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});MAT.customProgramCacheKey=()=>'pets2';/* 12/6 고양이 몸통·머리 일부 면이 뒤집혀 있어 속이 비쳐 보이던 것 → 양면으로 */
    const buf=PT.buf,dv=new DataView(buf),hl=dv.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,hl))),B0=4+hl;
    const used={};for(const [k,h] of HOMES()){if(!h||!H[k])continue;const key=h[0].toFixed(0)+','+h[1].toFixed(0);const n=used[key]=(used[key]||0)+1;const sp=spot(h[0]+(n-1)*2.5,h[1]+((n*7)%3-1)*2);if(!sp)continue;
     const a=mk(H,buf,B0,k);const x=sp[0],z=sp[1];a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
