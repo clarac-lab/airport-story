@@ -3410,10 +3410,26 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const nfTex=()=>{if(NF.tex)return NF.tex;const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.filter='blur(7px)';g.fillStyle='rgba(18,58,70,1)';
   g.beginPath();g.ellipse(112,48,82,26,0,0,6.283);g.fill();g.beginPath();g.moveTo(186,48);g.lineTo(236,22);g.quadraticCurveTo(222,48,236,74);g.closePath();g.fill();/* 머리 = 왼쪽(-x), 꼬리 = 오른쪽 */
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return NF.tex=t};
- const nfMat=(fast)=>{const U={uT:{value:0},uF:{value:fast?2.6:1}};const m=new THREE.MeshBasicMaterial({map:nfTex(),transparent:true,opacity:.5,depthWrite:false,color:lin('#2f6d72')});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='uniform float uT,uF;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float ph=modelMatrix[3].x*.7+modelMatrix[3].z*1.3;float u=clamp(position.x+.15,0.,1.);transformed.y+=sin(uT*5.*uF+ph-position.x*5.)*u*u*.22;}')};m.userData.U=U;return m};
+ /* 12/6 입체 그림자: 머리 = -x, 꼬리 = +x, 폭 = y, 위 = z(물 위로 살짝 볼록). 크기 4종(소·중·대·특대)마다 몸통·지느러미 비율이 다름 */
+ const nfGeo=cls=>{NF.GS=NF.GS||{};if(NF.GS[cls])return NF.GS[cls];const P=[],I=[];const V=(x,y,z)=>(P.push(x,y,z),P.length/3-1);
+  /* 12/6 옆으로 납작하고 위아래로 높은 몸 (붕어처럼). 머리 = -x, 꼬리 = +x, 몸 두께 = y(얇음), 높이 = z. 꼬리·등·뒷지느러미는 위아래(세로)로 */
+  const sh=[[.74,.11],[.8,.12],[.88,.13],[.96,.14]][cls];/* [몸 높이(길이 대비), 몸 두께] */
+  const NS=24,NR=16,x0=-.5,x1=.26,ZC=.5,BH=sh[0]*.5,BW=sh[1];const ring=[];
+  for(let i=0;i<=NS;i++){const u=i/NS,x=x0+(x1-x0)*u;let k;if(u<.32)k=Math.sqrt(Math.sin(u/.32*Math.PI/2));else{const v=(u-.32)/.68;k=.2+.8*Math.cos(v*Math.PI/2)**1.3}k=Math.max(.03,k);const r=[];
+   for(let j=0;j<NR;j++){const a=j/NR*6.283;r.push(V(x,Math.cos(a)*BW*k,ZC+Math.sin(a)*BH*k*(Math.sin(a)>0?1:.9)))}ring.push(r)}
+  for(let i=0;i<NS;i++)for(let j=0;j<NR;j++){const j2=(j+1)%NR;const a=ring[i][j],b=ring[i+1][j],c=ring[i+1][j2],d=ring[i][j2];I.push(a,b,d,b,c,d)}
+  {const c0=V(x0,0,ZC);for(let j=0;j<NR;j++)I.push(c0,ring[0][(j+1)%NR],ring[0][j]);}
+  const fin=pts=>{const ids=pts.map(p=>V(p[0],0,p[1]));for(let k=1;k<ids.length-1;k++)I.push(ids[0],ids[k],ids[k+1],ids[0],ids[k+1],ids[k])};
+  /* 꼬리지느러미: 위아래로 갈라진 부채 */const pz=BH*.2;fin([[x1-.03,ZC+pz],[.5,ZC+BH*.95],[.42,ZC],[.5,ZC-BH*.95],[x1-.03,ZC-pz]]);
+  /* 등지느러미 */fin([[-.12,ZC+BH*.92],[-.02,ZC+BH*1.32],[.12,ZC+BH*1.18],[.2,ZC+BH*.62]]);
+  /* 뒷지느러미·배지느러미 (아래) */fin([[.06,ZC-BH*.8],[.16,ZC-BH*1.15],[.22,ZC-BH*.5]]);fin([[-.2,ZC-BH*.9],[-.12,ZC-BH*1.22],[-.04,ZC-BH*.95]]);
+  /* 가슴지느러미 양쪽 (작게) */for(const sg of[1,-1]){const a=V(-.28,sg*BW*.8,ZC-BH*.25),b=V(-.12,sg*(BW+.16),ZC-BH*.45),c=V(-.14,sg*BW*.7,ZC-BH*.55);I.push(a,b,c,a,c,b)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return NF.GS[cls]=g};
+ const nfCls=key=>{const c=NFCLS[key]||1.3;return c<=1.05?0:c<=1.2?1:c<=1.35?2:3};const NFSZ=[.85,1.1,1.45,1.9];/* 소·중·대·특대 길이 배율 */
+ const nfMat=(fast)=>{const U={uT:{value:0},uF:{value:fast?2.6:1}};const m=new THREE.MeshLambertMaterial({transparent:true,opacity:.74,depthWrite:false,color:lin('#16323b'),emissive:lin('#0e222a'),side:THREE.DoubleSide});m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='uniform float uT,uF;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{float ph=modelMatrix[3].x*.7+modelMatrix[3].z*1.3;float u=clamp(position.x+.15,0.,1.);transformed.y+=sin(uT*5.*uF+ph-position.x*5.)*u*u*.22;}')};m.userData.U=U;return m};
  NF.matN=null;NF.matF=null;
- const nfMake=(x,z,hab,f)=>{if(!NF.G){NF.G=new THREE.PlaneGeometry(1,1,10,1);NF.matN=nfMat(0);NF.matF=nfMat(1)}const F=FISH.find(q=>q[0]===f);const key=F?F[1]:'crucian';const len=1.75*(NFCLS[key]||1.3)*(.92+Math.random()*.16);
-  const m=new THREE.Mesh(NF.G,NF.matN);m.rotation.x=-Math.PI/2;m.scale.set(len,len*.42,1);m.renderOrder=5;m.frustumCulled=true;const y=nfSurf(x,z)+.04;m.position.set(x,y,z);fsS().add(m);
+ const nfMake=(x,z,hab,f)=>{if(!NF.G){NF.G=new THREE.PlaneGeometry(1,1,10,1);NF.matN=nfMat(0);NF.matF=nfMat(1)}const F=FISH.find(q=>q[0]===f);const key=F?F[1]:'crucian';const len=1.75*NFSZ[nfCls(key)]*(.92+Math.random()*.16);
+  const m=new THREE.Mesh(nfGeo(nfCls(key)),NF.matN);m.rotation.x=-Math.PI/2;m.scale.set(len,len*.42,len*.42);m.renderOrder=5;m.frustumCulled=true;const y=nfSurf(x,z)+.04;m.position.set(x,y,z);fsS().add(m);
   const o={m,x,z,y,hab,f,key,rar:F?F[4]:0,len,h:Math.random()*6.283,sp:.6+Math.random()*.6,tx:x,tz:z,wait:Math.random()*3,st:'wander',op:0};NF.sh.push(o);return o};
  const nfKill=o=>{fsS().remove(o.m);NF.sh.splice(NF.sh.indexOf(o),1)};
  /* 그림자 생성: 주인공 둘레 40m 안 물에 최대 10마리(물가 가까운 곳 우선) */
@@ -3448,6 +3464,14 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const m=new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true});const s=new THREE.Sprite(m);s.renderOrder=999;s.scale.set(1.9,1.9,1);s.visible=false;fsS().add(s);
   const gc=document.createElement('canvas');gc.width=gc.height=64;const gg=gc.getContext('2d');const rg=gg.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'rgba(140,255,170,.9)');rg.addColorStop(1,'rgba(140,255,170,0)');gg.fillStyle=rg;gg.fillRect(0,0,64,64);const gt=new THREE.CanvasTexture(gc);
   const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,depthTest:false,transparent:true,blending:THREE.AdditiveBlending,opacity:0}));gl.renderOrder=998;gl.scale.set(3.2,3.2,1);gl.visible=false;fsS().add(gl);NF.glow=gl;NF.arA=0;return NF.ar=s};
+ /* 12/6 찌 빛 원: 입질 전엔 찌 둘레에서 은은히 흐려졌다 밝아졌다, 물면 원이 여러 겹 퍼져 나감 */
+ const nfGlowTex=()=>{if(NF.gtx)return NF.gtx;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const rg=g.createRadialGradient(64,64,30,64,64,62);rg.addColorStop(0,'rgba(120,240,255,0)');rg.addColorStop(.55,'rgba(150,245,255,.35)');rg.addColorStop(.78,'rgba(235,255,255,1)');rg.addColorStop(.9,'rgba(150,240,255,.4)');rg.addColorStop(1,'rgba(120,240,255,0)');g.fillStyle=rg;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return NF.gtx=t};
+ const nfGlowMesh=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:nfGlowTex(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));m.rotation.x=-Math.PI/2;m.renderOrder=8;m.visible=false;fsS().add(m);return m};
+ const nfGlow=(t,dt)=>{if(!NF.gl0){NF.gl0=nfGlowMesh();NF.glp=[0,1,2,3].map(()=>{const m=nfGlowMesh();m.userData.a=-1;return m});NF.glT=0}
+  const on=!FS.cave&&(FS.st==='wait'||FS.st==='bite')&&FS.wx!=null,ph=FS.e?FS.e.ph:'';const bite=on&&ph==='bite';
+  const g=NF.gl0;g.visible=on&&!bite;if(g.visible){const k=.5+.5*Math.sin(t*2.4);g.material.opacity=.28+.5*k;const sc=2.2+.12*k;g.scale.set(sc,sc,1);g.position.set(FS.wx,FS.wy+.05,FS.wz)}
+  if(bite){NF.glT-=dt;if(NF.glT<=0){NF.glT=.32;const m=NF.glp.find(q=>q.userData.a<0)||NF.glp[0];m.userData.a=0;m.userData.x=FS.wx+(Math.random()-.5)*.5;m.userData.z=FS.wz+(Math.random()-.5)*.5}}else NF.glT=0;
+  for(const m of NF.glp){const u=m.userData;if(u.a<0){m.visible=false;continue}u.a+=dt/1.1;if(u.a>=1){u.a=-1;m.visible=false;continue}m.visible=true;const sc=1.2+u.a*3.6;m.scale.set(sc,sc,1);m.material.opacity=(1-u.a)*.9;m.position.set(u.x,FS.wy+.05,u.z)}};
  const nfAim=()=>{if(NF.ring)return NF.ring;const r=new THREE.Mesh(new THREE.RingGeometry(.55,.8,28),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.renderOrder=7;r.visible=false;fsS().add(r);return NF.ring=r};
  const nfBang=()=>{if(NF.bang)return NF.bang;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff7e0';g.beginPath();g.arc(32,32,28,0,6.283);g.fill();g.fillStyle='#e85a4f';g.font='bold 46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('!',32,35);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));s.renderOrder=999;s.scale.set(1.3,1.3,1);s.visible=false;fsS().add(s);return NF.bang=s};
  /* ---- 결과 카드 (미리 만들어 두고 공개 순간 한꺼번에) ---- */
@@ -3456,7 +3480,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const FCX=document.createElement('button');FCX.id='fscx';FCX.textContent='✕';FCX.title='낚시 그만하기';document.body.appendChild(FCX);['pointerdown','touchstart','mousedown'].forEach(t=>FCX.addEventListener(t,e=>e.stopPropagation(),{passive:true}));FCX.onclick=()=>{fsCancel('낚싯대를 거뒀어요')};
  /* ---- 상태 ---- */
  const fsCancel=msg=>{if(FS.cave){fsClear0();return}const E2=FS.e;if(E2&&E2.o){E2.o.st='wander';E2.o.hide=false;E2.o.m.material=NF.matN;E2.o.tx=E2.o.x+Math.cos(E2.o.h)*6;E2.o.tz=E2.o.z+Math.sin(E2.o.h)*6}
-  for(const k of ['rod','bob','line'])if(FS[k]){fsS().remove(FS[k]);FS[k]=null}if(NF.ring)NF.ring.visible=false;if(NF.ar){NF.ar.visible=false;NF.glow.visible=false}if(NF.wa)NF.wa.visible=false;if(NF.bang)NF.bang.visible=false;if(FS.fishM)FS.fishM.visible=false;NFC.classList.remove('on');
+  for(const k of ['rod','bob','line'])if(FS[k]){fsS().remove(FS[k]);FS[k]=null}if(NF.ring)NF.ring.visible=false;if(NF.gl0){NF.gl0.visible=false;for(const m of NF.glp){m.userData.a=-1;m.visible=false}}if(NF.ar){NF.ar.visible=false;NF.glow.visible=false}if(NF.wa)NF.wa.visible=false;if(NF.bang)NF.bang.visible=false;if(FS.fishM)FS.fishM.visible=false;NFC.classList.remove('on');
   if(window.__fsFocus){window.__fsFocus.on=0;window.__fsFocus.off=0;window.__fsFocus.top=0}window.__fishLock=0;FCX.style.display='none';FS.st='idle';FS.e=null;FS.fishM=null;if(msg)toast(msg)};
  const fsClear=()=>{if(FS.cave)return fsClear0();fsCancel()};
  const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 누른 채 스틱으로 조준',aim:'🎯 원하는 곳에서 손을 떼요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 당기는 중…',reveal:'✨ (누르면 넘기기)'}[FS.st]||'🎣 낚시하기');
@@ -3498,7 +3522,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   NF.acc=(NF.acc||0)+dt;if(NF.acc>1.5){NF.acc=0;nfSpawn();for(const o of NF.sh.slice())if(o.st==='wander'&&Math.hypot(o.x-P.x,o.z-P.z)>62)nfKill(o)}
   for(const o of NF.sh){const far=Math.hypot(o.x-P.x,o.z-P.z)>34;o.u=(o.u||0)+dt;if(o.st==='wander'&&far&&o.u<.25)continue;/* 먼 그림자는 4번에 1번만 계산 */const d2=o.u;o.u=0;if(o.st==='wander')nfUpd(o,t,d2);else{o.m.position.set(o.x,o.y,o.z);o.m.rotation.set(-Math.PI/2,0,-o.h+Math.PI);o.op+=((o.hide?0:1)-o.op)*Math.min(1,d2*3);o.m.visible=o.op>.02}}
   {/* 12/4 밤낚시: 찌가 은은하게 빛나고(야광찌), 찌 둘레 물이 달빛처럼 은은하게 밝아지며 반짝임 → 물고기 그림자가 밤에도 보임 */
-   const L=WLIT.value,lum=(L.r+L.g+L.b)/3,nt=Math.max(0,Math.min(1,(.62-lum)/.4));NF.nt=nt;if(NF.matN){NF.matN.opacity=.5+.28*nt;NF.matF.opacity=.5+.28*nt}
+   const L=WLIT.value,lum=(L.r+L.g+L.b)/3,nt=Math.max(0,Math.min(1,(.62-lum)/.4));NF.nt=nt;if(NF.matN){NF.matN.opacity=.74+.16*nt;NF.matF.opacity=.74+.16*nt}
    const act=!FS.cave&&FS.st!=='idle'&&nt>.02;
    if(!NF.wg&&act){const wm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:{value:0},uN:{value:0}},
      vertexShader:'varying vec2 vP;void main(){vP=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -3581,7 +3605,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    if(E2.acc>=E2.need){NF.wa.visible=false;nfReveal();return}}
   else if(FS.st==='reveal'){const r=nfRevealStep(t,dt);if(r){bx=r[0];by=r[1];bz=r[2]}else return}
   if(FS.bob)FS.bob.position.set(bx,by,bz);const pa=FS.line.geometry.attributes.position;{/* 12/4 낚싯줄: 직선 대신 처진 곡선 (기다릴 땐 느슨, 당길 땐 팽팽) */const n=pa.count,ex=bx,ey=by+.15,ez=bz,L=Math.hypot(ex-tip.x,ey-tip.y,ez-tip.z),sl=FS.st==='fight'?.04:FS.st==='reveal'?.02:FS.st==='fly'?.05:FS.st==='bite'?.1:.16;
-   for(let i=0;i<n;i++){const u=n>1?i/(n-1):1,sag=4*u*(1-u)*L*sl;const lx=tip.x+(ex-tip.x)*u,lz=tip.z+(ez-tip.z)*u;let ly=tip.y+(ey-tip.y)*u-sag;/* 12/5 처진 줄이 수면(물가는 땅) 아래로 들어가 끊겨 보이던 것 → 물 위에 얹힘 */if(i>0&&i<n-1){let fy;try{fy=nfIn(lx,lz,0)?nfSurf(lx,lz):evGy(lx,lz)}catch(e){fy=-1e9}if(isFinite(fy)&&ly<fy+.06)ly=fy+.06}pa.setXYZ(i,lx,ly,lz)}}pa.needsUpdate=true;
+   for(let i=0;i<n;i++){const u=n>1?i/(n-1):1,sag=4*u*(1-u)*L*sl;const lx=tip.x+(ex-tip.x)*u,lz=tip.z+(ez-tip.z)*u;let ly=tip.y+(ey-tip.y)*u-sag;/* 12/5 처진 줄이 수면(물가는 땅) 아래로 들어가 끊겨 보이던 것 → 물 위에 얹힘 */if(i>0&&i<n-1){let fy;try{fy=nfIn(lx,lz,0)?nfSurf(lx,lz):evGy(lx,lz)}catch(e){fy=-1e9}if(isFinite(fy)&&ly<fy+.06)ly=fy+.06}pa.setXYZ(i,lx,ly,lz)}}pa.needsUpdate=true;try{nfGlow(t,dt)}catch(e){window.__glErr=e.message}
   {const f=window.__fsFocus||(window.__fsFocus={});if(FS.st!=='reveal'){f.on=1;const aim=FS.st==='aim'&&FS.ax!=null,water=FS.st==='wait'||FS.st==='bite'||FS.st==='fight'||aim;/* 찌가 물에 닿으면 + 조준하는 동안(12/4) 수면 클로즈업(위에서 내려다봄) *//* 12/4 찌가 날아가는 동안엔 찌 자리(FS.wx)가 아직 없음 → 조준했던 자리를 봄 (빈 값이라 카메라가 깨져 화면이 하얗게 되던 것) */const fly=FS.st==='fly'&&FS.fly;const fx=aim?FS.ax:fly?FS.fly.x1:FS.wx,fz=aim?FS.az:fly?FS.fly.z1:FS.wz;const water2=water||!!fly;f.x=water2&&isFinite(fx)?(fx*.75+P.x*.25):isFinite(fx)?(P.x+fx)/2:P.x;f.z=water2&&isFinite(fz)?(fz*.75+P.z*.25):isFinite(fz)?(P.z+fz)/2:P.z;f.zt=water2?.34:.6;f.top=water2?1.45:0;f.ly=aim||fly?nfSurf(fx,fz):(isFinite(FS.wy)?FS.wy:nfSurf(fx,fz))}}};
  /* 쁘띠플래닛식 공개 */
  const nfReveal=()=>{const E2=FS.e,o=E2.o;FS.st='reveal';const F=FISH.find(q=>q[0]===o.f)||[o.f,o.key,'',0,0];const isNew=!(typeof BD!=='undefined'&&BD.fk&&BD.fk[o.f]);const meta=(NF.H&&NF.H[o.key])||{cm:30};const cm=Math.max(5,Math.round(meta.cm*(.85+Math.random()*.3)));
@@ -3589,7 +3613,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   NFC.innerHTML=`<b>${o.f}${isNew?'<span class="nw">NEW</span>':''}</b><span class="st">${'★'.repeat(rar)}${'☆'.repeat(3-rar)}</span> · 약 ${cm}cm${isNew?'<small>📖 도감에 등록했어요</small>':''}`;
   FS.rv={t:0,ph:'rise',o,f:o.f,cm,rar,isNew,disp,dur:(isNew||rar>=2)?2.6:1.5,given:0};FCX.style.display='none';SND.play('tap',.6)};
  const nfRevealStep=(t,dt)=>{const rv=FS.rv;rv.t+=dt;const o=rv.o;const gy=evGy(P.x,P.z);const D=new THREE.Vector3(P.x-2.2-rv.disp*.35,gy+4.4,P.z-3.2);/* 주인공 얼굴 옆(화면 오른쪽)·카메라 쪽 */
-  if(rv.ph==='rise'){o.op=Math.min(1,o.op+dt*3);const k=Math.min(1,rv.t/.35);o.m.scale.set(o.len*(1+k*.15),o.len*.42*(1+k*.15),1);o.x+=(FS.wx-o.x)*dt*3;o.z+=(FS.wz-o.z)*dt*3;
+  if(rv.ph==='rise'){o.op=Math.min(1,o.op+dt*3);const k=Math.min(1,rv.t/.35);o.m.scale.set(o.len*(1+k*.15),o.len*.42*(1+k*.15),o.len*.42*(1+k*.15));o.x+=(FS.wx-o.x)*dt*3;o.z+=(FS.wz-o.z)*dt*3;
    if(rv.t>=.35){/* 수면을 뚫는 순간 그림자 숨기고 실제 GLB */const m=NF.ready?nfGLB(o.key):null;if(!m){rv.t=.3;return [o.x,FS.wy,o.z]}rv.m=m;FS.fishM=m;o.hide=true;o.m.visible=false;nfKill(o);m.visible=true;m.userData.U.uA.value=1.6;rv.s=rv.disp/m.userData.L0;m.scale.setScalar(rv.s*.75);rv.p0=new THREE.Vector3(o.x,FS.wy,o.z);m.position.copy(rv.p0);m.rotation.set(0,-2.5,0);nfSplash(o.x,FS.wy,o.z,26,1);nfRipple(o.x,FS.wy,o.z,.8);nfSnd.plop(1.4);rv.ph='jump';rv.t=0}return [o.x,FS.wy,o.z]}
   const m=rv.m;m.userData.U.uT.value=t;
   if(rv.ph==='jump'){const u=Math.min(1,rv.t/.9),e=u*(2-u);m.position.lerpVectors(rv.p0,D,e);m.position.y+=Math.sin(u*Math.PI)*3.2;m.scale.setScalar(rv.s*(.75+.25*u));m.rotation.set(Math.sin(u*9)*.25,-2.5,Math.sin(u*7)*.3);if(Math.random()<.5)NRM.emit({x:m.position.x,y:m.position.y,z:m.position.z,vx:(Math.random()-.5)*2,vy:-1,vz:(Math.random()-.5)*2,dr:.3,by:-12,t:0,L:.5,s0:.1,s1:.05,r:.85,g:.95,b:1,a:.9});
