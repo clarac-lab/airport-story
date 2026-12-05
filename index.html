@@ -4860,12 +4860,16 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     fragmentShader:`uniform float uT;uniform vec3 uL;uniform vec3 cS;uniform vec3 cM;uniform vec3 cD;uniform vec3 fC;uniform float fN;uniform float fF;varying float vD;varying float vS;varying vec2 vXZ;varying float vFd;
      float uh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
      float un(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(uh(i),uh(i+vec2(1,0)),f.x),mix(uh(i+vec2(0,1)),uh(i+vec2(1,1)),f.x),f.y);}
+     /* 12/6 물속 빛 그물(코스틱): 움직이는 칸 경계가 밝게 — 쁘띠플래닛 얕은 바다처럼 */
+     float cau(vec2 p,float t){vec2 i=floor(p),f=fract(p);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 r=g+.5+.42*sin(t+6.283*vec2(uh(i+g),uh(i+g+3.7)))-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return 1.-smoothstep(0.,.09,sqrt(d2)-sqrt(d1));}
      void main(){float d=max(vD,0.);float o=-vS;/* 물가에서 바다 쪽 거리 */
       vec3 c=mix(cS,cM,smoothstep(0.,2.2,d));c=mix(c,cD,smoothstep(2.,7.,d));
       float n=un(vXZ*.35+vec2(uT*.15,uT*.08))*.6+un(vXZ*.9-vec2(uT*.1,uT*.22))*.4;c*=.92+.16*n;
       /* 해안 쪽으로 밀려오는 물결 줄 (가까울수록 촘촘·밝게) */
       float b=sin(o*.55+uT*1.5+n*2.2);float crest=smoothstep(.82,.98,b)*smoothstep(26.,4.,o)*smoothstep(.5,3.,o);c=mix(c,vec3(1.),crest*.55);
       /* 반짝임 */float sp=un(vXZ*3.+vec2(uT*.7,-uT*.5));c+=vec3(.55)*smoothstep(.9,.98,sp)*smoothstep(.5,4.,o)*.7;
+      /* 물속 빛 그물: 얕을수록 또렷, 깊으면 사라짐 */{float cs=cau(vXZ*.32,uT*.9)*.65+cau(vXZ*.55+7.,uT*1.25)*.45;float sh=(1.-smoothstep(.4,6.,d))*smoothstep(.3,2.5,o);c+=vec3(.55,.95,1.)*cs*sh*.42;}
+      /* 밤바다: 어두울수록 물 위에 별빛 반짝이가 흩뿌려짐 */{float lum=dot(uL,vec3(.3,.59,.11));float nt=1.-smoothstep(.25,.6,lum);vec2 g=vXZ*.8,gi=floor(g),gf=fract(g)-vec2(uh(gi),uh(gi+5.1));float r=uh(gi+9.3);float tw=pow(max(0.,sin(uT*(1.+2.*r)+r*40.)),6.);c+=vec3(.75,.9,1.)*exp(-dot(gf,gf)*90.)*step(.55,r)*(.4+2.2*tw)*nt*smoothstep(2.,8.,o)/max(.25,lum);}
       /* 물가 거품 띠 */c=mix(c,vec3(1.),smoothstep(1.4,.1,o)*.55*(.6+.4*un(vec2(vXZ.x*1.5,uT))));
       float a=mix(.35,.94,smoothstep(0.,1.6,o));
       c*=uL;c=mix(c,fC,smoothstep(fN,fF,vFd));gl_FragColor=linearToOutputTexel(vec4(c,a));}`});
