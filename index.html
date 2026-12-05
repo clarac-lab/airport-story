@@ -4651,7 +4651,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const rgLv=(x,z)=>{for(let t=LMX;t>RVOID;t--)if(rgBil(RGF[t],x,z)>.5)return t;return RVOID};
  /* 걷는 높이 (지역 좌표). 그림(마칭 스퀘어)과 같은 0.5 선 기준 */
  const rgH=(x,z)=>{const rh=rgRampH(x,z);if(rh!==null)return rh;const t=rgLv(x,z);if(t<=RVOID)return null;if(rgBil(RGWF,x,z)>.35)return null;return t*RH};
- const rgGo=(x,z)=>{const lx=x-RGO.x,lz=z-RGO.z,r=.4;let hm=-1e9;for(const [a,b] of [[r,r],[-r,r],[r,-r],[-r,-r]]){const h=rgH(lx+a,lz+b);if(h===null)return null;if(h>hm)hm=h}return hm};
+ const rgGo=(x,z)=>{const lx=x-RGO.x,lz=z-RGO.z,r=.9;/* 12/6 0.4→0.9: 몸이 벽에 파고들던 것 */let hm=-1e9;for(const [a,b] of [[r,r],[-r,r],[r,-r],[-r,-r]]){const h=rgH(lx+a,lz+b);if(h===null)return null;if(h>hm)hm=h}return hm};
  const rgBuild=()=>{rgGrid();
   const S2=new THREE.Scene();RG.S=S2;S2.background=lin('#e4c6f6');S2.fog=new THREE.Fog(lin('#ebcdf7'),70,330);/* 분홍 라벤더 안개 */
   const hm=new THREE.HemisphereLight(lin('#f2f0ff'),lin('#8f86c8'),.62);S2.add(hm);RG.hm=hm;const dl=new THREE.DirectionalLight(lin('#fff4e6'),.62);RG.dl=dl;dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);const sc2=dl.shadow.camera;sc2.left=-100;sc2.right=100;sc2.top=100;sc2.bottom=-100;sc2.near=1;sc2.far=360;dl.shadow.bias=-.0008;dl.target.position.set(RGO.x,0,RGO.z);dl.position.set(RGO.x-50,110,RGO.z-80);S2.add(dl);S2.add(dl.target);
@@ -4676,7 +4676,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     const RB=RC.clone().multiplyScalar(.86);/* 아래쪽은 조금 어둡게 (세로 그라데이션, 가로 줄 없음) */
     for(const [A,B,C,cA,cB,cC] of [[[p[0],ya,p[1]],[q[0],ya,q[1]],[q[0],yb,q[1]],RB,RB,RC],[[p[0],ya,p[1]],[q[0],yb,q[1]],[p[0],yb,p[1]],RB,RC,RC]]){for(const [P0,cc] of [[A,cA],[B,cB],[C,cC]]){wpos.push(P0[0],P0[1],P0[2]);wnor.push(nn[0],0,nn[2]);wcol.push(cc.r,cc.g,cc.b);wuv.push((P0[0]*(-n[2])+P0[2]*n[0])/9,Math.max(.03,Math.min(.8,.03+(P0[1]-ya)/(yb-ya)*.77)))}}}
    if(cov||shore)return;const LIPc=RG.lipC||(RG.lipC=lin('#b37ce9')),LIPDc=RG.lipD||(RG.lipD=lin('#9563d6'));/* 잔디 턱: 잔디보다 살짝 밝은 라벤더 (흰색처럼 뜨던 것 고침) *//* 턱: 밝은 연두, 옆면도 거의 같은 밝기 (검은 줄 없음) */
-   const o=.42,ex2=Math.min(.2,tl*.05),dxn=tx/tl,dzn=tz/tl,Ao=[p[0]+n[0]*o-dxn*ex2,p[1]+n[2]*o-dzn*ex2],Bo=[q[0]+n[0]*o+dxn*ex2,q[1]+n[2]*o+dzn*ex2],Am=[p[0]+n[0]*o*.6,p[1]+n[2]*o*.6],Bm=[q[0]+n[0]*o*.6,q[1]+n[2]*o*.6];const nU=[n[0]*.3,.95,n[2]*.3],nS=[n[0]*.85,.5,n[2]*.85];
+   const o=.42,ex2=.5,/* 12/6 모서리에서 잔디 턱이 끊겨 보이던 것: 양 끝을 이웃 턱과 겹치게 늘림 */dxn=tx/tl,dzn=tz/tl,Ao=[p[0]+n[0]*o-dxn*ex2,p[1]+n[2]*o-dzn*ex2],Bo=[q[0]+n[0]*o+dxn*ex2,q[1]+n[2]*o+dzn*ex2],Am=[p[0]+n[0]*o*.6,p[1]+n[2]*o*.6],Bm=[q[0]+n[0]*o*.6,q[1]+n[2]*o*.6];const nU=[n[0]*.3,.95,n[2]*.3],nS=[n[0]*.85,.5,n[2]*.85];
    /* 둥근 턱: 옆면(아래가 살짝 안쪽) → 바깥 모서리 → 위 */
    wtri([p[0]+n[0]*.06,y1-lip,p[1]+n[2]*.06],[Bo[0],y1-.2,Bo[1]],[q[0]+n[0]*.06,y1-lip,q[1]+n[2]*.06],nS,LIPDc,1);wtri([p[0]+n[0]*.06,y1-lip,p[1]+n[2]*.06],[Ao[0],y1-.2,Ao[1]],[Bo[0],y1-.2,Bo[1]],nS,LIPDc,1);
    wtri([Ao[0],y1-.2,Ao[1]],[Bm[0],y1,Bm[1]],[Bo[0],y1-.2,Bo[1]],nU,LIPc,1);wtri([Ao[0],y1-.2,Ao[1]],[Am[0],y1,Am[1]],[Bm[0],y1,Bm[1]],nU,LIPc,1);
