@@ -2318,7 +2318,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   '05_research_station_open':{nm:'연구대',ic:'🔬',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.2,.1]}};
  const ICON={'사과':'🍎','체리':'🍒','당근':'🥕','양배추':'🥬','옥수수':'🌽','호박':'🎃','양파':'🧅','당근 씨앗':'🌱','양배추 씨앗':'🌱','옥수수 씨앗':'🌱','호박 씨앗':'🌱','양파 씨앗':'🌱','딸기':'🍓','블루베리':'🫐','오렌지':'🍊','우유':'🥛','달걀':'🥚','밀':'🌾','밀가루':'🥣','버터':'🧈','치즈':'🧀','요구르트':'🍶','꿀':'🍯','커피 체리':'🍒','로스팅 원두':'🫘','생선':'🐟','허브':'🌿','토마토':'🍅','감자':'🥔','버섯':'🍄','라즈베리':'🍓',
   '식빵':'🍞','애플파이':'🥧','블루베리 머핀':'🧁','딸기 케이크':'🍰','치즈 오믈렛':'🍳','꿀 팬케이크':'🥞','버섯수프':'🍲','허브 생선구이':'🍢','토마토 파스타':'🍝','매시드포테이토':'🥔','아메리카노':'☕','카페라떼':'☕','허니라떼':'☕','사과주스':'🧃','오렌지주스':'🧃','딸기라떼':'🥤','당근 케이크':'🥕','호박 파이':'🥧','옥수수빵':'🍞','카레라이스':'🍛','양배추 롤':'🥬','호박수프':'🎃','양파수프':'🧅','버터 옥수수구이':'🌽','코울슬로':'🥗','콩 크로켓':'🧆','당근주스':'🥕','두유':'🥛',
-  '기내식 도시락':'🍱','디저트 박스':'🎁','딸기잼':'🫙','사과잼':'🫙','건조 사과':'🍏','건조 허브':'🌿','훈제 생선':'🐠','철광석':'🪨','구리 광석':'🟠','은 광석':'⚪','금 광석':'🟡','은 주괴':'🥈','금 주괴':'🥇','철 주괴':'🔩','쇠못':'📌','공구':'🔧','돌':'🪨','돌 블록':'🧱','통나무':'🪵','목재 판자':'🪵','바구니':'🧺','연구 노트':'📒','황금 달걀':'🥚','빨간 점박이버섯':'🍄','밤색버섯':'🍄','크림버섯':'🍄','라벤더버섯':'🍄','금빛 꾀꼬리버섯':'🍄','지렁이':'🪱','작은 민물새우':'🦐','쌀':'🍚','콩':'🫘'};
+  '기내식 도시락':'🍱','디저트 박스':'🎁','딸기잼':'🫙','사과잼':'🫙','건조 사과':'🍏','건조 허브':'🌿','훈제 생선':'🐠','철광석':'🪨','구리 광석':'🟠','은 광석':'⚪','금 광석':'🟡','은 주괴':'🥈','금 주괴':'🥇','철 주괴':'🔩','쇠못':'📌','공구':'🔧','돌':'🪨','돌 블록':'🧱','통나무':'🪵','목재 판자':'🪵','바구니':'🧺','연구 노트':'📒','황금 달걀':'🥚','빨간 점박이버섯':'🍄','밤색버섯':'🍄','크림버섯':'🍄','라벤더버섯':'🍄','금빛 꾀꼬리버섯':'🍄','지렁이':'🪱','작은 민물새우':'🦐','꽃게':'🦀','바지락':'🦪','소라':'🐚','쌀':'🍚','콩':'🫘'};
  /* 시험용 가방 (아직 채집·수확이 없어서 재료를 조금 넣어 둠) */
  const BAG=window.BAG={'곡물 미끼':5,'지렁이 미끼':3,'새우 미끼':3,'특제 혼합 미끼':2,'사과':6,'딸기':6,'블루베리':5,'오렌지':4,'우유':8,'달걀':6,'밀':8,'밀가루':3,'버터':1,'꿀':3,'커피 체리':6,'로스팅 원두':1,'생선':4,'허브':4,'토마토':4,'감자':4,'버섯':4,'철 스크랩':2,'돌':6,'통나무':6,'빨간 점박이버섯':1};
  /* 레시피: [결과, 개수, {재료:개수}, 걸리는 초] */
@@ -2640,7 +2640,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const CAT_OF={'사과':'raw','딸기':'raw','블루베리':'raw','라즈베리':'raw','오렌지':'raw','체리':'raw','당근':'raw','양배추':'raw','옥수수':'raw','호박':'raw','양파':'raw','우유':'raw','달걀':'raw','밀':'raw','밀가루':'raw','버터':'raw','치즈':'raw','요구르트':'raw','꿀':'raw','커피 체리':'raw','로스팅 원두':'raw','생선':'raw','허브':'raw','토마토':'raw','감자':'raw','버섯':'raw','빨간 점박이버섯':'raw','건조 사과':'raw','건조 허브':'raw','딸기잼':'raw','사과잼':'raw',
   '식빵':'dish','애플파이':'dish','블루베리 머핀':'dish','딸기 케이크':'dish','치즈 오믈렛':'dish','꿀 팬케이크':'dish','버섯수프':'dish','허브 생선구이':'dish','토마토 파스타':'dish','매시드포테이토':'dish','훈제 생선':'dish','기내식 도시락':'dish','디저트 박스':'dish',
   '아메리카노':'drink','카페라떼':'drink','허니라떼':'drink','사과주스':'drink','오렌지주스':'drink','딸기라떼':'drink','당근 케이크':'dish','호박 파이':'dish','옥수수빵':'dish','카레라이스':'dish','양배추 롤':'dish','호박수프':'dish','양파수프':'dish','버터 옥수수구이':'dish','코울슬로':'dish','콩 크로켓':'dish','당근주스':'drink','두유':'drink',
-  '철광석':'mat','철 주괴':'mat','쇠못':'mat','공구':'mat','돌':'mat','돌 블록':'mat','통나무':'mat','목재 판자':'mat','곡물 미끼':'etc','지렁이 미끼':'etc','새우 미끼':'etc','특제 혼합 미끼':'etc','지렁이':'mat','작은 민물새우':'mat','쌀':'raw','콩':'raw'};for(const f of FISH)CAT_OF[f[0]]='raw';for(const k of ['첫째 날개깃','덮깃','솜깃','철 스크랩','알루미늄 스크랩','구리 스크랩','은 스크랩','알루미늄 주괴','구리 주괴','구리선'])CAT_OF[k]='mat';
+  '철광석':'mat','철 주괴':'mat','쇠못':'mat','공구':'mat','돌':'mat','돌 블록':'mat','통나무':'mat','목재 판자':'mat','곡물 미끼':'etc','지렁이 미끼':'etc','새우 미끼':'etc','특제 혼합 미끼':'etc','지렁이':'mat','작은 민물새우':'mat','꽃게':'raw','바지락':'raw','소라':'raw','쌀':'raw','콩':'raw'};for(const f of FISH)CAT_OF[f[0]]='raw';for(const k of ['첫째 날개깃','덮깃','솜깃','철 스크랩','알루미늄 스크랩','구리 스크랩','은 스크랩','알루미늄 주괴','구리 주괴','구리선'])CAT_OF[k]='mat';
  const IDESC={'지렁이':'통나무 옆 흙에서 꿈틀거려요. 🪵 연못·호수·강가·숲속 통나무에서 하루 한 번 주워요 (맑은 날 1~2마리, 비 오는 날 2~3마리). 지렁이 미끼·특제 혼합 미끼 재료.','작은 민물새우':'물가 이끼 돌 사이에 숨어 있어요. 🪨 연못·호수·강가 이끼 돌 무더기에서 하루 한 번 잡아요 (1~2마리). 새우 미끼·특제 혼합 미끼 재료.','지렁이 미끼':'제작대에서 지렁이 1 + 밀 1 → 2개. 낚시와 통발에 써요.','새우 미끼':'제작대에서 작은 새우 1 + 밀가루 1 → 2개. 낚시와 통발에 써요.','특제 혼합 미끼':'제작대에서 지렁이 1 + 작은 새우 1 + 꿀 1 → 2개. 낚시와 통발에 써요.'};
  const CDESC={raw:'요리와 제작에 쓰는 식재료예요.',dish:'정성껏 만든 요리예요. 주민 선물이나 기내식에 써요.',drink:'따뜻하거나 시원한 음료예요.',mat:'제작에 쓰는 재료예요.',etc:'쓸모가 많은 물건이에요.'};
  const NEW={};let newC=0;for(const k in BAG)NEW[k]=newC++;/* 최신순: 마지막으로 들어온 순서 */
@@ -4848,9 +4848,11 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const ugSandW=x=>36+6*Math.sin(x*.045+2)+3*Math.sin(x*.13);
  const ugN=(x,z)=>Math.sin(x*.31+z*.17)*.5+Math.sin(x*.13-z*.29+1.7)*.35+Math.sin(x*.71+z*.53)*.15;
  const ugS=(x,z)=>ugShore(x)-z;/* +면 뭍 쪽(남쪽)으로 물가에서 떨어진 거리 */
- const ugH=(x,z)=>{const s=ugS(x,z);if(s<0)return Math.max(-9,s*.085);const w=ugSandW(x);if(s<w)return s*.03;const g=s-w;return w*.03+.42*Math.min(1,g/1.6)*(1-Math.pow(1-Math.min(1,g/1.6),2))+.9*Math.min(1,Math.max(0,(g-12)/40))+.12*ugN(x*.4,z*.4)*Math.min(1,g/4)};
+ /* 12/6 🦀 얕은 물가(갯벌 여울): 바닷가 동쪽 일부(x 48~108)만 물이 아주 얕게 멀리(약 32m)까지 이어짐 → 걸어 들어가 집게로 게·조개 잡기 (쁘띠플래닛 참고) */
+ const ugTF=x=>{const a=Math.min(1,Math.max(0,(x-48)/14)),b=Math.min(1,Math.max(0,(108-x)/14));return a*a*(3-2*a)*b*b*(3-2*b)};
+ const ugH=(x,z)=>{const s=ugS(x,z);if(s<0){const f=ugTF(x),h0=s*.085;if(f<=0)return Math.max(-9,h0);const h1=s>-32?s*.018-.02*ugN(x*.5,z*.5)*Math.min(1,-s/3):-.576+(s+32)*.085;return Math.max(-9,h0+(h1-h0)*f)}const w=ugSandW(x);if(s<w)return s*.03;const g=s-w;return w*.03+.42*Math.min(1,g/1.6)*(1-Math.pow(1-Math.min(1,g/1.6),2))+.9*Math.min(1,Math.max(0,(g-12)/40))+.12*ugN(x*.4,z*.4)*Math.min(1,g/4)};
  const ugG=(x,z)=>{const g=ugS(x,z)-ugSandW(x)+1.1*ugN(x*1.3,z*1.3)+.6*Math.sin(x*.9+z*.4);return Math.max(0,Math.min(1,(g+.35)/.7))};/* 풀 덮임 (들쭉날쭉한 경계) */
- const UX0=-125,UX1=125,UZ0=-75,UZ1=36;
+ const UX0=-125,UX1=125,UZ0=-75,UZ1=70;/* 12/6 여울 바닥이 보이게 36 → 70 */
  const ugGo=(x,z)=>{const lx=x-UGO.x,lz=z-UGO.z;if(lx<UX0+8||lx>UX1-8||lz<UZ0+10||lz>UZ1+2)return null;const h=ugH(lx,lz);if(h<-.75)return null;return Math.max(h,-.75)};
  const ugBuild=()=>{const S2=new THREE.Scene();UG.S=S2;
   {const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3d93e6');gr.addColorStop(.55,'#7cc0f2');gr.addColorStop(1,'#c9ecfb');g.fillStyle=gr;g.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;S2.background=t}
@@ -4860,16 +4862,16 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   /* --- 땅: 모래 + 풀 (풀은 본맵 잔디 무늬) --- */
   let GA=[.5,.5,.5];try{const {d}=TEXG.__px;let r=0,g=0,b=0,n=0;for(let k=0;k<d.length;k+=16){r+=Math.pow(d[k]/255,2.2);g+=Math.pow(d[k+1]/255,2.2);b+=Math.pow(d[k+2]/255,2.2);n++}GA=[r/n,g/n,b/n]}catch(e){}
   const SAND=lin('#e6cc9c'),SAND2=lin('#dbbf8c'),GRS=lin('#62a843'),GRS2=lin('#7dbb4f');
-  const D=1,NXu=Math.round((UX1-UX0)/D)+1,NZu=Math.round((UZ1-UZ0)/D)+1;const P2=[],C2=[],U2=[],G2=[],S3=[],I2=[];const tc=new THREE.Color();
+  const D=1,NXu=Math.round((UX1-UX0)/D)+1,NZu=Math.round((UZ1-UZ0)/D)+1;const P2=[],C2=[],U2=[],G2=[],S3=[],I2=[],F2=[];const tc=new THREE.Color();
   for(let j=0;j<NZu;j++)for(let i=0;i<NXu;i++){const x=UX0+i*D,z=UZ0+j*D,h=ugH(x,z),g=ugG(x,z);P2.push(x,h,z);
    tc.copy(SAND).lerp(SAND2,.5+.5*ugN(x*.08,z*.08));const gc=GRS.clone().lerp(GRS2,.5+.5*ugN(x*.05+3,z*.05));tc.lerp(new THREE.Color(gc.r/GA[0]*.5,gc.g/GA[1]*.5,gc.b/GA[2]*.5),g);
-   C2.push(tc.r,tc.g,tc.b);U2.push(x/5,z/5);G2.push(g);S3.push(ugS(x,z))}
+   C2.push(tc.r,tc.g,tc.b);U2.push(x/5,z/5);G2.push(g);S3.push(ugS(x,z));F2.push(ugTF(x))}
   for(let j=0;j<NZu-1;j++)for(let i=0;i<NXu-1;i++){const a=j*NXu+i,b=a+1,c=a+NXu,d=c+1;I2.push(a,c,b,b,c,d)}
-  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));tg.setAttribute('color',new THREE.Float32BufferAttribute(C2,3));tg.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2));tg.setAttribute('aG',new THREE.Float32BufferAttribute(G2,1));tg.setAttribute('aS',new THREE.Float32BufferAttribute(S3,1));tg.setIndex(I2);tg.computeVertexNormals();
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));tg.setAttribute('color',new THREE.Float32BufferAttribute(C2,3));tg.setAttribute('uv',new THREE.Float32BufferAttribute(U2,2));tg.setAttribute('aG',new THREE.Float32BufferAttribute(G2,1));tg.setAttribute('aS',new THREE.Float32BufferAttribute(S3,1));tg.setAttribute('aF',new THREE.Float32BufferAttribute(F2,1));tg.setIndex(I2);tg.computeVertexNormals();
   const tm=new THREE.MeshLambertMaterial({vertexColors:true,map:TEXG});
   tm.onBeforeCompile=sh=>{sh.uniforms.uT=WTIME;sh.uniforms.uWL=WLIT;
-   sh.vertexShader='attribute float aG;attribute float aS;varying float vG;varying float vS;varying vec2 vXZ;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvG=aG;vS=aS;vXZ=position.xz;');
-   sh.fragmentShader='uniform float uT;uniform vec3 uWL;varying float vG;varying float vS;varying vec2 vXZ;\nfloat uh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat un(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(uh(i),uh(i+vec2(1,0)),f.x),mix(uh(i+vec2(0,1)),uh(i+vec2(1,1)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+   sh.vertexShader='attribute float aG;attribute float aS;attribute float aF;varying float vG;varying float vS;varying float vF;varying vec2 vXZ;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvG=aG;vS=aS;vF=aF;vXZ=position.xz;');
+   sh.fragmentShader='uniform float uT;uniform vec3 uWL;varying float vG;varying float vS;varying float vF;varying vec2 vXZ;\nfloat uh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat un(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(uh(i),uh(i+vec2(1,0)),f.x),mix(uh(i+vec2(0,1)),uh(i+vec2(1,1)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <map_fragment>',`
     vec4 txc=mapTexelToLinear(texture2D(map,vUv));float gw=vG;
     vec3 sandC=diffuseColor.rgb;
     /* 12/4 모래 결: 큰 얼룩(금빛·옅은 빛) + 바람 물결 + 고운 알갱이 점 */
@@ -4888,23 +4890,24 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     float fl=exp(-abs(s-wv)*2.)*step(.15,up+.2)*(.65+.35*un(vec2(vXZ.x*1.4,uT*.6)));
     float fo=smoothstep(.45,.75,un(vXZ*2.2+vec2(uT*.2,0.)))*smoothstep(0.,1.2,wv-s)*(1.-smoothstep(1.2,2.6,wv-s))*up;
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),clamp(fl*.95+fo*.7,0.,1.)*(1.-gw));
+    /* 12/6 여울 바닥: 물속 모래가 이끼 낀 초록 바닥 + 둥근 자갈 얼룩 */{float sea=(1.-smoothstep(-4.,-.5,vS))*vF;vec3 moss=mix(vec3(.26,.50,.30),vec3(.42,.64,.36),un(vXZ*.14));float pb=smoothstep(.6,.7,un(vXZ*.55+20.));moss=mix(moss,vec3(.30,.34,.30),pb*.55);float sd=smoothstep(.55,.75,un(vXZ*.07+40.));moss=mix(moss,diffuseColor.rgb*.9,sd*.6);diffuseColor.rgb=mix(diffuseColor.rgb,moss,sea*.9);}
     /* 12/4 금빛 반짝이: 모래 알갱이가 자리마다 따로 반짝 (물막·풀 위엔 없음) */
     {float on=(1.-gw)*step(wv+.6,s)*smoothstep(-.5,1.5,s);
      for(int L=0;L<2;L++){float sc=L==0?1.5:3.6;vec2 cg=vXZ*sc+float(L)*31.7,ci=floor(cg),cf=fract(cg);float r1=uh(ci),r2=uh(ci+7.3),r3=uh(ci+13.1);
       vec2 d=cf-vec2(.2+.6*r1,.2+.6*r2);float k=L==0?1.:.55;
       float star=max(exp(-abs(d.x)*40.)*exp(-abs(d.y)*6.5),exp(-abs(d.y)*40.)*exp(-abs(d.x)*6.5))+1.2*exp(-dot(d,d)*500.);/* 십자 반짝이 */
       float tw=pow(max(0.,sin(uT*(1.3+2.4*r3)+r1*60.)),8.);ugGl+=star*(.18+1.6*tw)*step(L==0?.35:.55,r3)*on*k;}}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.66,.16)*ugGl*2.2;').replace('void main() {','float ugGl=0.;\nvoid main() {')};
-  tm.customProgramCacheKey=()=>'ugTerr4';
+  tm.customProgramCacheKey=()=>'ugTerr5';
   const tmesh=new THREE.Mesh(tg,tm);tmesh.receiveShadow=true;root.add(tmesh);
   /* --- 바다: 물가 쪽은 맑은 청록, 멀어질수록 진한 파랑. 해안 쪽으로 밀려오는 물결 줄 + 반짝임 --- */
-  {const WX0=UX0-40,WX1=UX1+40,WZ0=0,WZ1=230,Dw=2;const nx=Math.round((WX1-WX0)/Dw)+1,nz=Math.round((WZ1-WZ0)/Dw)+1;const V=[],A=[],SS=[],I=[];
-   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=WX0+i*Dw,z=WZ0+j*Dw;V.push(x,0,z);A.push(Math.max(-.6,-ugH(Math.max(UX0,Math.min(UX1,x)),z)));SS.push(ugS(x,z))}
+  {const WX0=UX0-40,WX1=UX1+40,WZ0=0,WZ1=230,Dw=2;const nx=Math.round((WX1-WX0)/Dw)+1,nz=Math.round((WZ1-WZ0)/Dw)+1;const V=[],A=[],SS=[],I=[],FF=[];
+   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=WX0+i*Dw,z=WZ0+j*Dw;V.push(x,0,z);A.push(Math.max(-.6,-ugH(Math.max(UX0,Math.min(UX1,x)),z)));SS.push(ugS(x,z));FF.push(ugTF(x)*(1-Math.min(1,Math.max(0,(-ugS(x,z)-30)/10))))}
    for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;I.push(a,c,b,b,c,d)}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('aD',new THREE.Float32BufferAttribute(A,1));g.setAttribute('aS',new THREE.Float32BufferAttribute(SS,1));g.setIndex(I);
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('aD',new THREE.Float32BufferAttribute(A,1));g.setAttribute('aS',new THREE.Float32BufferAttribute(SS,1));g.setAttribute('aF',new THREE.Float32BufferAttribute(FF,1));g.setIndex(I);
    const wm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
     uniforms:{uT:WTIME,uL:WLIT,cS:{value:lin('#8fe3ee')},cM:{value:lin('#3fb6dc')},cD:{value:lin('#1f7fd0')},fC:{value:lin('#c9ecfb')},fN:{value:140},fF:{value:620}},
-    vertexShader:'attribute float aD;attribute float aS;varying float vD;varying float vS;varying vec2 vXZ;varying float vFd;void main(){vD=aD;vS=aS;vXZ=position.xz;vec4 mv=modelViewMatrix*vec4(position,1.);vFd=-mv.z;gl_Position=projectionMatrix*mv;}',
-    fragmentShader:`uniform float uT;uniform vec3 uL;uniform vec3 cS;uniform vec3 cM;uniform vec3 cD;uniform vec3 fC;uniform float fN;uniform float fF;varying float vD;varying float vS;varying vec2 vXZ;varying float vFd;
+    vertexShader:'attribute float aD;attribute float aS;attribute float aF;varying float vD;varying float vS;varying float vF;varying vec2 vXZ;varying float vFd;void main(){vD=aD;vS=aS;vF=aF;vXZ=position.xz;vec4 mv=modelViewMatrix*vec4(position,1.);vFd=-mv.z;gl_Position=projectionMatrix*mv;}',
+    fragmentShader:`uniform float uT;uniform vec3 uL;uniform vec3 cS;uniform vec3 cM;uniform vec3 cD;uniform vec3 fC;uniform float fN;uniform float fF;varying float vD;varying float vS;varying float vF;varying vec2 vXZ;varying float vFd;
      float uh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
      float un(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(uh(i),uh(i+vec2(1,0)),f.x),mix(uh(i+vec2(0,1)),uh(i+vec2(1,1)),f.x),f.y);}
      /* 12/6 물속 빛 그물(코스틱): 움직이는 칸 경계가 밝게 — 쁘띠플래닛 얕은 바다처럼 */
@@ -4919,6 +4922,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
       /* 밤바다: 어두울수록 물 위에 별빛 반짝이가 흩뿌려짐 */{float lum=dot(uL,vec3(.3,.59,.11));float nt=1.-smoothstep(.25,.6,lum);vec2 g=vXZ*.8,gi=floor(g),gf=fract(g)-vec2(uh(gi),uh(gi+5.1));float r=uh(gi+9.3);float tw=pow(max(0.,sin(uT*(1.+2.*r)+r*40.)),6.);c+=vec3(.75,.9,1.)*exp(-dot(gf,gf)*90.)*step(.55,r)*(.4+2.2*tw)*nt*smoothstep(2.,8.,o)/max(.25,lum);}
       /* 물가 거품 띠 */c=mix(c,vec3(1.),smoothstep(1.4,.1,o)*.55*(.6+.4*un(vec2(vXZ.x*1.5,uT))));
       float a=mix(.35,.94,smoothstep(0.,1.6,o));
+      /* 12/6 여울: 맑은 청록빛, 바닥이 비침 */c=mix(c,vec3(.20,.62,.50)*(.92+.16*n),vF*.75);a=mix(a,.34+.12*smoothstep(.2,.6,d),vF);
       c*=uL;c=mix(c,fC,smoothstep(fN,fF,vFd));gl_FragColor=linearToOutputTexel(vec4(c,a));}`});
    const wmesh=new THREE.Mesh(g,wm);wmesh.position.y=.0;wmesh.renderOrder=2;root.add(wmesh);UG.wm=wm;
    /* 먼바다 (수평선까지) */const fm=new THREE.MeshBasicMaterial({color:lin('#1f7fd0')});fm.onBeforeCompile=sh=>{sh.uniforms.uL=WLIT;sh.fragmentShader='uniform vec3 uL;\n'+sh.fragmentShader.replace('#include <fog_fragment>','gl_FragColor.rgb*=uL;\n#include <fog_fragment>')};
@@ -4930,14 +4934,52 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     for(let k=0;k<140&&ms.length<46;k++){const x=UX0+12+rr()*(UX1-UX0-24),z=UZ0+8+rr()*60;const s=ugS(x,z)-ugSandW(x);if(s<10)continue;if(Math.abs(x)<28&&z>-48)continue;/* 들어오는 자리 앞은 비움 */
      if(ms.some(m=>Math.hypot(m.elements[12]-x,m.elements[14]-z)<11))continue;const sc=12.5/TP.top*(rr()<.5?1:.78);q4.setFromAxisAngle(upv,rr()*6.283);m4.compose(v4.set(x,ugH(x,z)-.05,z),q4,s4.set(sc,sc,sc));ms.push(m4.clone())}
     for(const [g,mt] of [[TP.lg,TP.lm],[TP.sg,TP.sm]]){const im=new THREE.InstancedMesh(g,mt,ms.length);ms.forEach((m,i)=>im.setMatrixAt(i,m));im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;root.add(im)}UG.trees=ms.length}}
+
+  /* --- 12/6 🦀 여울 생물: 꽃게(옆으로 종종, 다가가면 도망) · 바지락(모래 속, 숨구멍 거품) · 소라(느릿느릿) --- */
+  {const L=(c)=>new THREE.MeshLambertMaterial({color:lin(c)});const mR=L('#e8643e'),mR2=L('#f08a5a'),mW=L('#ffffff'),mK=L('#2a2230'),mC=L('#d8b98c'),mC2=L('#b8936a'),mS=L('#efcfae'),mS2=L('#f4a7a0');
+   const crab=()=>{const g=new THREE.Group(),b=new THREE.Group();g.add(b);const bd=new THREE.Mesh(new THREE.SphereGeometry(.34,14,10),mR);bd.scale.set(1,.48,.8);bd.position.y=.2;b.add(bd);
+    const legs=[];for(const sx of [-1,1]){for(let k=0;k<3;k++){const lg=new THREE.Mesh(new THREE.CylinderGeometry(.03,.025,.42,5),mR2);lg.rotation.z=sx*1.05;lg.position.set(sx*.4,.12,-.18+k*.17);b.add(lg);legs.push(lg)}
+     const ar=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.26,6),mR2);ar.rotation.set(-1.1,0,sx*.5);ar.position.set(sx*.26,.24,.3);b.add(ar);const cl=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mR);cl.scale.set(.8,.75,1.15);cl.position.set(sx*.33,.3,.44);b.add(cl);
+     const st=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.14,5),mR2);st.position.set(sx*.1,.36,.2);b.add(st);const ey=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),mW);ey.position.set(sx*.1,.44,.21);b.add(ey);const pu=new THREE.Mesh(new THREE.SphereGeometry(.028,6,5),mK);pu.position.set(sx*.1,.45,.25);b.add(pu)}
+    g.userData.legs=legs;g.userData.b=b;g.scale.setScalar(1.5);return g};
+   const clam=()=>{const g=new THREE.Group();for(const sy of [1,-1]){const h=new THREE.Mesh(new THREE.SphereGeometry(.3,14,6,0,Math.PI*2,0,Math.PI/2),sy>0?mC:mC2);h.scale.set(1,.32*sy,.82);h.position.y=.02;g.add(h)}g.rotation.x=-.5;g.position.y=-.06;const w=new THREE.Group();w.add(g);w.scale.setScalar(1.3);return w};
+   const conch=()=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.ConeGeometry(.2,.62,10),mS);c.rotation.z=Math.PI/2;c.position.y=.17;g.add(c);for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(.19-k*.05,.035,6,12),mS);r.rotation.y=Math.PI/2;r.position.set(-.06-k*.13,.17,0);g.add(r)}const lip=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),mS2);lip.scale.set(.6,.9,1);lip.position.set(.27,.15,0);g.add(lip);g.scale.setScalar(1.35);return g};
+   let sd=616;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+   const spot=()=>{for(let k=0;k<60;k++){const x=56+rr()*46,z=ugShore(x)+3+rr()*24;if(ugTF(x)>.9&&ugH(x,z)>-.7&&ugH(x,z)<-.06)return [x,z]}return [80,ugShore(80)+10]};
+   UG.spot=spot;UG.cr=[];const add=(k,n,mk)=>{for(let i=0;i<n;i++){const [x,z]=spot();const m=mk();m.position.set(x,ugH(x,z),z);m.rotation.y=rr()*6.28;root.add(m);UG.cr.push({k,m,x,z,tx:x,tz:z,w:rr()*3,cool:0,dead:0,ph:rr()*6.28})}};
+   add('crab',7,crab);add('clam',6,clam);add('conch',4,conch);
+   /* 집게 (잡을 때만 보임) */{const tg=new THREE.Group(),mt=L('#c99a62');for(const sx of [-1,1]){const a=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,1.3),mt);a.position.set(sx*.08,0,.6);a.userData.sx=sx;tg.add(a)}tg.visible=false;S2.add(tg);UG.tong=tg}}
   UG.built=true};
  const ugSwap=on=>{const T=on?UG.S:S;{const mn=document.getElementById('mini');if(mn)mn.style.visibility=on?'hidden':''}T.add(me);if(window.__CSH)T.add(window.__CSH.me);if(ADD.pts)T.add(ADD.pts);if(NRM.pts)T.add(NRM.pts)};
  const UGSP=[0,-34];/* 들어오는 자리 (지역): 모래사장 뒤 풀밭 끝 → 바다를 바라봄 */
  const ugEnter=()=>{if(UG.on||CV.on||(window.__cvIn))return;cvFade(()=>{if(!UG.built){ugBuild();try{R.compile(UG.S,cam)}catch(e){}}UG.back={x:P.x,z:P.z,y:P.y};window.__cvBack=UG.back;UG.on=true;window.__ugIn=1;window.__cvIn=1;window.__cvGo=ugGo;window.__cvScene=UG.S;ugSwap(true);
    P.x=UGO.x+UGSP[0];P.z=UGO.z+UGSP[1];P.y=ugH(UGSP[0],UGSP[1]);P.vy=0;me.rotation.y=0;toast('🫧 수중 정원 · 바닷가 (1단계: 해안만)')})};
  const ugExit=()=>{cvFade(()=>{UG.on=false;window.__ugIn=0;window.__cvIn=0;window.__cvGo=null;window.__cvScene=null;ugSwap(false);const b=UG.back||{x:20,z:12,y:0};P.x=b.x;P.z=b.z;P.y=b.y;P.vy=0;toast('마을로 돌아왔어요')})};
- const ugNear=()=>{if(!UG.on)return null;return Math.hypot(P.x-UGO.x-UGSP[0],P.z-UGO.z-UGSP[1])<5?{cvL:'🚪 바닷가에서 나가기',act:()=>ugExit()}:null};
+ const ugNear=()=>{if(!UG.on)return null;if(Math.hypot(P.x-UGO.x-UGSP[0],P.z-UGO.z-UGSP[1])<5)return {cvL:'🚪 바닷가에서 나가기',act:()=>ugExit()};
+  if(UG.cr&&!UG.catching){const lx=P.x-UGO.x,lz=P.z-UGO.z;let b=null,bd=2.6;for(const c of UG.cr){if(c.dead>0)continue;const d=Math.hypot(lx-c.x,lz-c.z);if(d<bd){bd=d;b=c}}
+   if(b)return {cvL:b.k==='crab'?'🦀 집게로 꽃게 잡기':b.k==='clam'?'🦪 집게로 바지락 캐기':'🐚 집게로 소라 줍기',act:()=>ugCatch(b)}}return null};
+ /* 집게질: 0.45초 동안 집게가 앞으로 나가 오므림 → 꽃게는 바짝 붙어야 잘 잡힘 */
+ const ugCatch=c=>{if(UG.catching)return;const lx=P.x-UGO.x,lz=P.z-UGO.z;me.rotation.y=Math.atan2(c.x-lx,c.z-lz);UG.catching={c,t:0,ok:c.k!=='crab'||Math.hypot(lx-c.x,lz-c.z)<2.2||Math.random()<.6};try{SND.pop(1)}catch(e){}};
+ const ugGot=c=>{const it=c.k==='crab'?'꽃게':c.k==='clam'?'바지락':'소라';const n=c.k==='clam'?1+(Math.random()<.4?1:0):1;BAG[it]=(BAG[it]||0)+n;try{touch(it)}catch(e){}try{SND.play('get',.5)||SND.pop(1)}catch(e){}
+  const wp=new THREE.Vector3(c.x+UGO.x,.8,c.z+UGO.z);try{popItem(wp,it,n)}catch(e){}toast(`${(typeof ICON!=='undefined'&&ICON[it])||''} ${it} +${n}`);for(let i=0;i<12;i++)NRM.emit({x:wp.x+(Math.random()-.5)*.8,y:.05,z:wp.z+(Math.random()-.5)*.8,vx:(Math.random()-.5)*1.6,vy:1.2+Math.random()*1.4,vz:(Math.random()-.5)*1.6,dr:.4,by:-7,gr:0,t:0,L:.55,s0:.14,s1:.05,r:.88,g:.97,b:1,a:.9});
+  c.dead=40+Math.random()*30;c.m.visible=false};
  const ugStep=(t,dt)=>{if(!UG.on)return;try{POST.comp.uniforms.gv.value=0}catch(e){}try{UG.hm.color.copy(HEMI.color).lerp(UG.cS||(UG.cS=lin('#eaf6ff')),.45);UG.hm.groundColor.copy(HEMI.groundColor).lerp(UG.cG||(UG.cG=lin('#d9cba8')),.5);UG.hm.intensity=HEMI.intensity*.92;UG.dl.color.copy(sun.color);UG.dl.intensity=sun.intensity}catch(e){}
+  /* 12/6 여울 생물 움직임 */if(UG.cr){const lx=P.x-UGO.x,lz=P.z-UGO.z;const inTF=ugTF(lx)>.5&&ugS(lx,lz)<1;if(inTF&&!UG.tfHi){UG.tfHi=1;toast('🦀 얕은 물가예요! 집게로 꽃게·바지락·소라를 잡을 수 있어요')}
+   for(const c of UG.cr){if(c.dead>0){c.dead-=dt;if(c.dead<=0){const [x,z]=UG.spot();c.x=c.tx=x;c.z=c.tz=z;c.m.visible=true}continue}
+    const pd=Math.hypot(lx-c.x,lz-c.z);c.cool=Math.max(0,c.cool-dt);
+    if(c.k==='crab'){let sp=1.1;if(pd<3.4&&c.cool<=0&&!(UG.catching&&UG.catching.c===c&&UG.catching.ok)){const ax=(c.x-lx)/(pd||1),az=(c.z-lz)/(pd||1);c.tx=c.x+ax*4.5+az*(Math.random()-.5)*3;c.tz=c.z+az*4.5-ax*(Math.random()-.5)*3;c.cool=3.5+Math.random()*2;c.run=1.1}
+     if(c.run>0){c.run-=dt;sp=5.2}
+     const dx=c.tx-c.x,dz=c.tz-c.z,L=Math.hypot(dx,dz);if(L<.15){c.w-=dt;if(c.w<=0){const a=Math.random()*6.28,r=1+Math.random()*3;c.tx=c.x+Math.cos(a)*r;c.tz=c.z+Math.sin(a)*r;c.w=1+Math.random()*3}}
+     else{const st=Math.min(L,sp*dt);c.x+=dx/L*st;c.z+=dz/L*st;let a=Math.atan2(dx,dz)+Math.PI/2-c.m.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)>Math.PI/2)a+=a>0?-Math.PI:Math.PI;c.m.rotation.y+=a*Math.min(1,dt*6)}
+     if(ugTF(c.x)<.85||ugH(c.x,c.z)>-.05||ugH(c.x,c.z)<-.7){const [x,z]=UG.spot();c.tx=x;c.tz=z;if(ugTF(c.x)<.6){c.x=x;c.z=z}}/* 여울 밖으로 안 나감 */
+     const mv=L>.15;c.m.userData.legs.forEach((g,i)=>{g.rotation.x=mv?Math.sin(t*(sp>2?28:14)+i*1.7)*.45:0});c.m.userData.b.position.y=mv?Math.abs(Math.sin(t*14))*.03:Math.sin(t*1.5+c.ph)*.01}
+    else if(c.k==='conch'){c.w-=dt;if(c.w<=0){const a=Math.random()*6.28;c.tx=c.x+Math.cos(a)*.8;c.tz=c.z+Math.sin(a)*.8;c.w=4+Math.random()*5}const dx=c.tx-c.x,dz=c.tz-c.z,L=Math.hypot(dx,dz);if(L>.05&&ugTF(c.tx)>.85&&ugH(c.tx,c.tz)<-.06){const st=Math.min(L,.12*dt);c.x+=dx/L*st;c.z+=dz/L*st;c.m.rotation.y=Math.atan2(dx,dz)-Math.PI/2}}
+    else{/* 바지락: 가끔 숨구멍에서 거품 뽀글 */if(pd<40&&Math.random()<dt*.5)for(let i=0;i<3;i++)NRM.emit({x:c.x+UGO.x+(Math.random()-.5)*.2,y:ugH(c.x,c.z)+.1,z:c.z+UGO.z+(Math.random()-.5)*.2,vx:0,vy:.6+Math.random()*.5,vz:0,dr:.2,by:0,gr:-9,t:0,L:.5+Math.random()*.5,s0:.07,s1:.11,r:.92,g:.98,b:1,a:.8});c.m.children[0].rotation.x=-.5+Math.max(0,Math.sin(t*.7+c.ph))*.12}
+    c.m.position.set(c.x,ugH(c.x,c.z),c.z)}
+   const K=UG.catching;if(K){K.t+=dt;const tg=UG.tong,u=Math.min(1,K.t/.45);tg.visible=true;const hd=me.rotation.y;tg.position.set(P.x+Math.sin(hd)*(.8+u*.6),P.y+2.2-u*1.9+Math.max(0,K.t-.45)*3,P.z+Math.cos(hd)*(.8+u*.6));tg.rotation.set(.9*u,hd,0,'YXZ');
+    tg.children.forEach(a=>{a.position.x=a.userData.sx*(.08+.14*(1-Math.min(1,Math.max(0,(K.t-.3)/.15))))});
+    if(K.t>.45&&!K.done){K.done=1;const d=Math.hypot(P.x-UGO.x-K.c.x,P.z-UGO.z-K.c.z);if(K.ok&&d<3.2&&K.c.dead<=0)ugGot(K.c);else toast('🦀 앗, 도망갔어요! 살금살금 바짝 붙어서 다시')}
+    if(K.t>.8){tg.visible=false;UG.catching=null}}}
   /* 물에 들어가면 발밑 물보라 */if(Math.random()<dt*8){const lx=P.x-UGO.x,lz=P.z-UGO.z;if(ugH(lx,lz)<-.05&&Math.hypot(P.vx||0,P.vz||0)>=0)NRM.emit({x:P.x+(Math.random()-.5)*.8,y:.05,z:P.z+(Math.random()-.5)*.8,vx:(Math.random()-.5)*1.2,vy:1+Math.random(),vz:(Math.random()-.5)*1.2,dr:.4,by:-7,gr:0,t:0,L:.45,s0:.14,s1:.05,r:.9,g:.97,b:1,a:.85})}};
  window.__ugEnter=ugEnter;
 
