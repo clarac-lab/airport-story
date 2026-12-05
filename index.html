@@ -3414,15 +3414,15 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const nfGeo=cls=>{NF.GS=NF.GS||{};if(NF.GS[cls])return NF.GS[cls];const P=[],I=[];const V=(x,y,z)=>(P.push(x,y,z),P.length/3-1);
   /* 12/6 옆으로 납작하고 위아래로 높은 몸 (붕어처럼). 머리 = -x, 꼬리 = +x, 몸 두께 = y(얇음), 높이 = z. 꼬리·등·뒷지느러미는 위아래(세로)로 */
   const sh=[[.74,.11],[.8,.12],[.88,.13],[.96,.14]][cls];/* [몸 높이(길이 대비), 몸 두께] */
-  const NS=24,NR=16,x0=-.5,x1=.26,ZC=.5,BH=sh[0]*.5,BW=sh[1];const ring=[];
+  const NS=24,NR=16,x0=-.5,x1=.26,ZC=.5,BH=sh[0]*.5,BW=sh[1];const ring=[];const KX=x=>{const u=Math.min(1,Math.max(0,(x-x0)/(x1-x0)));let k;if(u<.32)k=Math.sqrt(Math.sin(u/.32*Math.PI/2));else{const v=(u-.32)/.68;k=.2+.8*Math.cos(v*Math.PI/2)**1.3}return Math.max(.03,k)};const TOP=x=>ZC+BH*KX(x),BOT=x=>ZC-BH*.9*KX(x);/* 지느러미 뿌리는 몸 안쪽에서 시작 (떠 보이지 않게) */
   for(let i=0;i<=NS;i++){const u=i/NS,x=x0+(x1-x0)*u;let k;if(u<.32)k=Math.sqrt(Math.sin(u/.32*Math.PI/2));else{const v=(u-.32)/.68;k=.2+.8*Math.cos(v*Math.PI/2)**1.3}k=Math.max(.03,k);const r=[];
    for(let j=0;j<NR;j++){const a=j/NR*6.283;r.push(V(x,Math.cos(a)*BW*k,ZC+Math.sin(a)*BH*k*(Math.sin(a)>0?1:.9)))}ring.push(r)}
   for(let i=0;i<NS;i++)for(let j=0;j<NR;j++){const j2=(j+1)%NR;const a=ring[i][j],b=ring[i+1][j],c=ring[i+1][j2],d=ring[i][j2];I.push(a,b,d,b,c,d)}
   {const c0=V(x0,0,ZC);for(let j=0;j<NR;j++)I.push(c0,ring[0][(j+1)%NR],ring[0][j]);}
   const fin=pts=>{const ids=pts.map(p=>V(p[0],0,p[1]));for(let k=1;k<ids.length-1;k++)I.push(ids[0],ids[k],ids[k+1],ids[0],ids[k+1],ids[k])};
   /* 꼬리지느러미: 위아래로 갈라진 부채 */const pz=BH*.2;fin([[x1-.03,ZC+pz],[.5,ZC+BH*.95],[.42,ZC],[.5,ZC-BH*.95],[x1-.03,ZC-pz]]);
-  /* 등지느러미 */fin([[-.12,ZC+BH*.92],[-.02,ZC+BH*1.32],[.12,ZC+BH*1.18],[.2,ZC+BH*.62]]);
-  /* 뒷지느러미·배지느러미 (아래) */fin([[.06,ZC-BH*.8],[.16,ZC-BH*1.15],[.22,ZC-BH*.5]]);fin([[-.2,ZC-BH*.9],[-.12,ZC-BH*1.22],[-.04,ZC-BH*.95]]);
+  /* 등지느러미 */fin([[-.14,TOP(-.14)-.03],[-.04,TOP(-.04)+BH*.34],[.1,TOP(.1)+BH*.3],[.2,TOP(.2)-.03]]);
+  /* 뒷지느러미·배지느러미 (아래) */fin([[.04,BOT(.04)+.03],[.15,BOT(.15)-BH*.3],[.22,BOT(.22)+.03]]);fin([[-.22,BOT(-.22)+.03],[-.13,BOT(-.13)-BH*.28],[-.04,BOT(-.04)+.03]]);
   /* 가슴지느러미 양쪽 (작게) */for(const sg of[1,-1]){const a=V(-.28,sg*BW*.8,ZC-BH*.25),b=V(-.12,sg*(BW+.16),ZC-BH*.45),c=V(-.14,sg*BW*.7,ZC-BH*.55);I.push(a,b,c,a,c,b)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return NF.GS[cls]=g};
  const nfCls=key=>{const c=NFCLS[key]||1.3;return c<=1.05?0:c<=1.2?1:c<=1.35?2:3};const NFSZ=[.85,1.1,1.45,1.9];/* 소·중·대·특대 길이 배율 */
@@ -4754,6 +4754,21 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    RG.fallB=[RGO.x,yB,RGO.z+zc-.9,W]}
   /* 섬 아래: 작은 구름 몇 개만 맵보다 훨씬 낮게 (절벽을 가리지 않게) */
   {const cm=new THREE.MeshLambertMaterial({color:lin('#f6f4ff'),emissive:lin('#d9d4f6'),emissiveIntensity:.3});const sg=new THREE.SphereGeometry(1,12,8);for(let k=0;k<14;k++){const a=k/14*Math.PI*2+.3,r=118+(k%3)*12;const s=6+((k*7)%5);const m=new THREE.Mesh(sg,cm);m.position.set(Math.cos(a)*r,RVOID*RH-30-(k%3)*5,Math.sin(a)*r*.8);m.scale.set(s*1.8,s*.6,s);root.add(m)}}
+  /* 12/6 거꾸로 내리는 비: 본맵 비(빗줄기 선)와 같은 방식, 방향만 아래→위. 보슬비·폭우 두 가지 */
+  {const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);const N=mob?2200:5000,BOX=56,BH=30;
+   const sd=new Float32Array(N*2*4),ae=new Float32Array(N*2);for(let i=0;i<N;i++){const a=Math.random(),b=Math.random(),c=Math.random(),d=Math.random();for(let e=0;e<2;e++){sd.set([a,b,c,d],(i*2+e)*4);ae[i*2+e]=e}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*2*3),3));g.setAttribute('aS',new THREE.BufferAttribute(sd,4));g.setAttribute('aE',new THREE.BufferAttribute(ae,1));
+   const U={uT:{value:0},uCam:{value:new THREE.Vector3()},uBox:{value:BOX},uH:{value:BH},uRise:{value:6},uWind:{value:new THREE.Vector2()},uLen:{value:.4},uDen:{value:0},uOp:{value:0},uC:{value:lin('#f4ecff')},uFogC:{value:lin('#ebcdf7')}};
+   const m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+    vertexShader:`uniform float uT,uBox,uH,uRise,uLen,uDen;uniform vec3 uCam;uniform vec2 uWind;attribute vec4 aS;attribute float aE;varying float vE,vA,vFd;
+     void main(){if(aS.w>uDen){gl_Position=vec4(2.,2.,2.,1.);return;}
+      float sp=.75+.5*aS.y;vec3 v=vec3(uWind.x,uRise,uWind.y)*sp;vec3 p=vec3(aS.x*uBox,aS.y*uH,aS.z*uBox)+v*uT;
+      vec3 o=uCam-vec3(uBox*.5,uH*.7,uBox*.5);p.xz=mod(p.xz-o.xz,uBox)+o.xz;float yy=mod(p.y-o.y,uH);p.y=yy+o.y;
+      p-=normalize(v)*uLen*(.7+.6*aS.z)*aE;vE=1.-aE;
+      vec4 mv=viewMatrix*vec4(p,1.);vFd=-mv.z;gl_Position=projectionMatrix*mv;
+      float ed=max(abs(p.x-uCam.x),abs(p.z-uCam.z))/(uBox*.5);vA=smoothstep(1.5,5.,vFd)*(1.-smoothstep(.8,1.,ed))*smoothstep(0.,.12,yy/uH)*(1.-smoothstep(.75,1.,yy/uH));}`,
+    fragmentShader:`uniform vec3 uC,uFogC;uniform float uOp;varying float vE,vA,vFd;void main(){vec3 col=mix(uC,uFogC,smoothstep(70.,240.,vFd));gl_FragColor=vec4(col,uOp*vA*(.2+.7*vE));}`});
+   const L=new THREE.LineSegments(g,m);L.frustumCulled=false;L.renderOrder=2;S2.add(L);RG.rr={U,L,mode:0,k:0,hv:0,t:0,next:40}}
   RG.built=true};
  const rgSwap=on=>{const T=on?RG.S:S;{const mn=document.getElementById('mini');if(mn)mn.style.visibility=on?'hidden':''}T.add(me);if(window.__CSH)T.add(window.__CSH.me);if(ADD.pts)T.add(ADD.pts);if(NRM.pts)T.add(NRM.pts)};
  const rgEnter=()=>{if(RG.on||CV.on)return;cvFade(()=>{if(!RG.built){rgBuild();try{R.compile(RG.S,cam)}catch(e){}}RG.back={x:P.x,z:P.z,y:P.y};window.__cvBack=RG.back;RG.on=true;window.__rgIn=1;window.__cvIn=1;window.__cvGo=rgGo;window.__cvScene=RG.S;rgSwap(true);
@@ -4762,6 +4777,12 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const rgNear=()=>{if(!RG.on)return null;return (P.z-RGO.z<-93)?{cvL:'🚪 정원에서 나가기',act:()=>rgExit()}:null};
  const rgStep=(t,dt)=>{if(!RG.on)return;try{POST.comp.uniforms.gv.value=0}catch(e){}try{RG.hm.color.copy(HEMI.color).lerp(RG.cS||(RG.cS=lin('#f6e4ff')),.55);RG.hm.groundColor.copy(HEMI.groundColor).lerp(RG.cG||(RG.cG=lin('#c49cf0')),.6);RG.hm.intensity=HEMI.intensity*1.1;RG.dl.color.copy(sun.color).lerp(RG.cD||(RG.cD=lin('#ffe6f4')),.5);RG.dl.intensity=sun.intensity*.9}catch(e){}/* 시간 따라 밝기는 본맵과 같게, 빛 색만 분홍 라벤더 쪽으로 */if(RG.wt&&RG.wt.offset){RG.wt.offset.x=t*.01;RG.wt.offset.y=t*.006}
   if(RG.foam)for(const [f,s0,k] of RG.foam){const w=1+.18*Math.sin(t*3.1+k*1.7);f.scale.set(s0*1.3*w,s0*.45*(2-w),s0*w)}
+  /* 12/6 거꾸로 내리는 비: 보슬비 ↔ 폭우가 번갈아 (본맵에 폭우가 오면 여기도 폭우). 땅에서 물방울이 튀어 오르며 하늘로 */
+  if(RG.rr){const R2=RG.rr;R2.t+=dt;if(R2.t>R2.next){R2.t=0;R2.mode=1-R2.mode;R2.next=R2.mode?30+Math.random()*20:45+Math.random()*30;toast(R2.mode?'🌧 거꾸로 폭우가 쏟아져 올라가요':'🌦 거꾸로 보슬비가 피어올라요')}
+   let H=R2.mode;try{if(typeof WX!=='undefined'&&WX.r>.5)H=WX.heavy?1:H}catch(e){}R2.hv+=(H-R2.hv)*Math.min(1,dt*.35);R2.k+=(1-R2.k)*Math.min(1,dt*.5);const hv=R2.hv,U=R2.U;
+   U.uT.value=t;U.uCam.value.set(cam.position.x,cam.position.y,cam.position.z);U.uRise.value=5+15*hv;U.uLen.value=.35+.85*hv;U.uDen.value=R2.k*(.22+.78*hv);U.uOp.value=R2.k*(.5+.3*hv);
+   const gs=Math.max(0,Math.sin(t*.4))*hv;U.uWind.value.set(.6+3.5*gs,.3+1.2*gs);
+   /* 발밑 땅에서 톡톡 튀어 오르는 물방울 */const nn=dt*(8+40*hv);for(let q=0;q<4&&Math.random()<nn/4*4;q++){const a=Math.random()*6.283,r=2+Math.random()*16,x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r;const y=rgGo(x,z);if(y===null)continue;NRM.emit({x,y:y+.05,z,vx:(Math.random()-.5)*.4,vy:2+Math.random()*2+3*hv,vz:(Math.random()-.5)*.4,dr:.5,by:1,t:0,L:.6+Math.random()*.5,s0:.12+.06*hv,s1:.04,r:.95,g:.92,b:1,a:.85})}}
   /* 역비: 폭포 밑에서 물방울이 위로 솟아오름 */if(RG.fallB&&Math.random()<dt*26){const [bx,by,bz,W]=RG.fallB;NRM.emit({x:bx+(Math.random()-.5)*W,y:by+.1,z:bz+(Math.random()-.5)*.8,vx:(Math.random()-.5)*.6,vy:3.5+Math.random()*3,vz:-(Math.random())*.6,dr:.6,by:1.2,t:0,L:1.1+Math.random()*.8,s0:.22,s1:.08,r:.85,g:.97,b:1,a:.8})}};
  window.__rgEnter=rgEnter;
  /* ==== 🫧 수중 정원 · 해안 (정적 맵 · 12/4 1단계: 바닷가만) ====
