@@ -1120,7 +1120,7 @@ const HG=new THREE.Group();HG.visible=false;S.add(HG);window.__HG=HG;/* 12/6 건
 {const rc=new THREE.Raycaster(),to=new THREE.Vector3(),fr=new THREE.Vector3(),dir=new THREE.Vector3();let tk=0;const ON=new Set();
  setInterval(()=>{try{if(!HG.visible||typeof P==='undefined'||window.__cvIn)return;tk++;
   if(tk%3===0){ON.clear();fr.copy(cam.position);for(const hy of [1.2,3.2,5.2]){to.set(P.x,P.y+hy,P.z);dir.copy(to).sub(fr);const L=dir.length();dir.normalize();rc.set(fr,dir);rc.far=L-.6;for(const h of rc.intersectObjects(HG.children,true)){let o=h.object;while(o.parent&&o.parent!==HG)o=o.parent;ON.add(o)}}}
-  for(const o of HG.children){const tgt=ON.has(o)?.12:1;o.traverse(m=>{const mt=m.material;if(!mt||Array.isArray(mt))return;if(mt.userData.op0==null)mt.userData.op0=mt.opacity;let op=mt.opacity+(tgt-mt.opacity)*.25;if(Math.abs(op-tgt)<.01)op=tgt;if(op!==mt.opacity){mt.opacity=op;const fade=op<.99;if(mt.transparent!==fade){mt.transparent=fade;mt.depthWrite=!fade;mt.stencilWrite=!fade;mt.needsUpdate=true}}})}}catch(e){window.__hgErr=e.message}},50)}window.__HEXP=M.BLD.filter(b=>HOUSES[b[0]]).length;/* v259: 건물은 다 받을 때까지 숨겨 두었다가 한 프레임에 같이 보임 */
+  for(const o of HG.children){const tgt=ON.has(o)?0:1;o.traverse(m=>{const mt=m.material;if(!mt||Array.isArray(mt))return;let op=mt.opacity+(tgt-mt.opacity)*.3;if(Math.abs(op-tgt)<.02)op=tgt;if(op!==mt.opacity){mt.opacity=op;const fade=op<.99;if(mt.transparent!==fade){mt.transparent=fade;mt.stencilWrite=!fade;mt.side=fade?THREE.FrontSide:THREE.DoubleSide;mt.needsUpdate=true}}m.visible=op>.02})}/* 12/6 반투명으로 남기면 속 면이 보라 유리 조각처럼 비쳐서 → 완전히 사라졌다 다시 나타나게 */}catch(e){window.__hgErr=e.message}},50)}window.__HEXP=M.BLD.filter(b=>HOUSES[b[0]]).length;/* v259: 건물은 다 받을 때까지 숨겨 두었다가 한 프레임에 같이 보임 */
 M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot(x-20,z-12)).then(buf=>{const H=HBQ(buf),P=H.P,N=H.N,U=H.U,I=H.I;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingBox();
   const em=(H.e||HE[f])?ldTex('b/'+f+'_e.jpg'):null;
@@ -5233,7 +5233,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   m.geometry=mk(A,0,0,0);const pg=mk(B,.1025,-.386,-.2817),pm=new THREE.Mesh(pg,mat);pm.scale.setScalar(sc);pm.rotation.y=m.rotation.y;
   const gy=(typeof standH==='function'?standH(HPX,HPZ):null)??2.6;pm.position.set(HPX,gy+.04,HPZ);pm.castShadow=pm.receiveShadow=true;(window.__HG||S).add(pm);if(window.__worldShown){pm.visible=false;(window.__HLATE=window.__HLATE||[]).push(pm)}
   window.__HPAD={top:gy+.04+(.386-.222)*sc,gy};pm.updateMatrixWorld(true);const wb=new THREE.Box3().setFromObject(pm);(window.SOLID=window.SOLID||[]).push({nm:'헬기장',x0:wb.min.x+.4,x1:wb.max.x-.4,z0:wb.min.z+.4,z1:wb.max.z-.4})};
- const HELI={st:'park',t:0,rs:0,ra:0,next:200+Math.random()*120,built:false};window.__HELI=HELI;
+ const HELI={st:'park',t:0,rs:0,ra:0,next:40+Math.random()*30,built:false};/* 12/6 첫 출동 40~70초 뒤 */window.__HELI=HELI;
  const HPX=20,HPZ=111,HPR=8.4,HSC2=1.35,HYAW=.5,HFY=-1.2;/* HFY: 날아갈 때 머리 방향(북쪽, 화면 안쪽) */
  const heliBuild=()=>{if(HELI.built)return;HELI.built=true;const HP=window.__HPAD;const gy=HP?HP.gy:((typeof standH==='function'?standH(HPX,HPZ):null)??2.6);HELI.gy=gy;
   const L=c=>new THREE.MeshLambertMaterial({color:lin(c)});const W=L('#eed3c9')/* 몸체: 병원 벽 크림색 */,PK=L('#ec9cbf')/* 스키드: 병원 십자 분홍 */,LIL=L('#eed3c9')/* 배도 병원 벽 크림색 (몸통 전체 통일) */,SK=L('#e6e2ef'),DK=L('#8c84a6'),GOLD=L('#f3cf72'),HRT=L('#f49bc0'),EP=L('#c4b8f4');
@@ -5266,7 +5266,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   for(const sz of [1,-1])add(new THREE.TorusGeometry(.3,.09,8,18,Math.PI*1.25),GOLD,-7.1,2.25,.1*sz,1,1,1,0,0,1.4);/* 초승달 */
   add(new THREE.BoxGeometry(.75,.09,2.1),W,-5.0,.62,0);for(const sz of [1,-1])add(new THREE.BoxGeometry(.55,.6,.09),EP,-5.05,.72,1.05*sz);
   /* 스키드 */
-  for(const sz of [1,-1]){add(new THREE.CylinderGeometry(.11,.11,5.4,10),PK,.05,-2.38,1.28*sz,1,1,1,0,0,Math.PI/2);add(new THREE.CylinderGeometry(.11,.11,.9,10),PK,2.95,-2.2,1.28*sz,1,1,1,0,0,Math.PI/2-.65);
+  for(const sz of [1,-1]){add(new THREE.CylinderGeometry(.11,.11,5.4,10),PK,.05,-2.38,1.28*sz,1,1,1,0,0,Math.PI/2);add(new THREE.CylinderGeometry(.11,.11,.9,10),PK,2.75+Math.cos(.65)*.43,-2.38+Math.sin(.65)*.43,1.28*sz,1,1,1,0,0,Math.PI/2-.65);add(new THREE.SphereGeometry(.11,10,8),PK,2.75,-2.38,1.28*sz);/* 12/6 앞쪽 들린 스키드가 본 스키드 끝에서 이어지게 (끊겨 보이던 것) + 이음매 공 */
    for(const x of [1.15,-1.2])add(new THREE.CylinderGeometry(.1,.1,1.3,10),PK,x,-1.78,1.12*sz,1,1,1,-.3*sz,0,0)}
   /* 주 날개 4장 + 빨리 돌 때 보이는 둥근 잔상 */
   const rot=new THREE.Group();rot.position.set(0,2.62,0);mdl.add(rot);HELI.rot=rot;add(SP,SK,0,2.62,0,.3,.22,.3);
@@ -5283,12 +5283,12 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   /* 비행기처럼: 수직으로 부드럽게 떠오르며 북쪽으로 머리를 돌림 → 고개 숙이고 점점 빨라지며 앞으로 날아가 사라짐 → 북쪽에서 천천히 다가와 속도를 줄이며 고개 들고(플레어) 헬기장 위에 멈춤 → 돌면서 부드럽게 내려앉음 */
   else if(H.st==='up'){tr=1;const u=Math.min(1,H.t/5),e=ez(u);y=H.y0+13*e;yaw=HYAW+(HFY-HYAW)*ez(Math.min(1,u*1.15));pt=-.06*Math.sin(u*Math.PI*.5)*e;if(u>=1){H.st='away';H.t=0}}
   else if(H.st==='away'){tr=1;const u=Math.min(1,H.t/11),d=330*u*u;yaw=HFY;y=H.y0+13+34*u*u;x=HPX+Math.cos(HFY)*d;z=HPZ-Math.sin(HFY)*d;pt=-.06-.16*ez(Math.min(1,u*3.5))+.06*ez(Math.max(0,u-.6)/.4);if(u>=1){H.st='gone';H.t=0;o.visible=false}}
-  else if(H.st==='gone'){tr=1;if(H.t>45){H.st='back';H.t=0;o.visible=true}}
+  else if(H.st==='gone'){tr=1;if(H.t>20){H.st='back';H.t=0;o.visible=true}}
   else if(H.st==='back'){tr=1;const v=Math.min(1,H.t/12),w=(1-v)*(1-v),d=330*w;yaw=HFY+Math.PI;y=H.y0+13+34*w;x=HPX+Math.cos(HFY)*d;z=HPZ-Math.sin(HFY)*d;pt=-.14*(1-ez(Math.min(1,v*2.2)))+.16*Math.sin(Math.PI*Math.max(0,Math.min(1,(v-.55)/.45)));if(v>=1){H.st='down';H.t=0;toast('🚁 구급 헬기가 돌아왔어요')}}
   else if(H.st==='down'){tr=1;const u=Math.min(1,H.t/7),e=ez(u);y=H.y0+13*(1-e);const yu=ez(Math.min(1,u/.75));let dy=HYAW-(HFY+Math.PI);dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw=HFY+Math.PI+dy*yu;pt=.03*Math.sin(u*Math.PI);if(u>=1){H.st='spool';H.t=0}}
-  else if(H.st==='spool'){tr=0;if(H.rs<.02){H.st='park';H.t=0;H.next=240+Math.random()*120}}
+  else if(H.st==='spool'){tr=0;if(H.rs<.02){H.st='park';H.t=0;H.next=90+Math.random()*60}/* 12/6 1분 반~2분 반마다 */}
   if(H.st==='park'&&H.rs<.001)H.rs=0;H.rs+=(tr-H.rs)*(1-Math.exp(-dt*(tr?.55:.35)));
-  const hov=y-H.y0;if(H.st!=='park'&&H.st!=='spool'&&H.st!=='spin'){x+=Math.sin(t*.9)*.15*Math.min(1,hov/5);rl=Math.sin(t*.7)*.03*Math.min(1,hov/5)}
+  const hov=y-H.y0;if(H.st!=='park'&&H.st!=='spool'&&H.st!=='spin'){const k=Math.min(1,hov/5);x+=Math.sin(t*.9)*.15*k;rl=Math.sin(t*.7)*.03*k;/* 12/6 날아가고 오는 동안 위아래로 크게 출렁 */if(H.st==='away'||H.st==='back')y+=Math.sin(t*1.3)*2.2*k+Math.sin(t*.47)*1.4*k}
   o.position.set(x,y+Math.sin(t*3.1)*.04*H.rs*(hov<1?0:1),z);o.rotation.set(0,yaw,0);o.rotateZ(pt);o.rotateX(rl);
   H.ra+=H.rs*24*dt;H.rot.rotation.y=H.ra;H.fan.rotation.z=H.ra*2.3;const bl=Math.max(0,(H.rs-.35)/.65);H.blur.material.opacity=bl*.3;for(const b of H.rot.children)b.visible=bl<.92||(Math.floor(t*30)%3===0);
   /* 서 있을 때만 몸통 충돌 */if(H.sol){const on=hov<1;H.sol.x0=on?HPX-5.2:1e9;H.sol.x1=on?HPX+5.2:1e9}
