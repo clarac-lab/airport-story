@@ -299,7 +299,7 @@ function bakeAO(g,K){K=K===undefined?1:K;const P=g.attributes.position,N=g.attri
    ③ 감싸는 빛(Wrap) ④ 외곽광(Rim, 하늘빛·해 색) ⑤ 지면 반사광(반구광 땅색, 아래 향한 면만 아주 약하게)
    ⑥ 발밑 그림자 세기 ⑦ 거칠기.  주소 끝에 ?cl 붙이면 조절판 */
 window.CHL=(()=>{const lw=c=>c;const U={uCFill:{value:0},uCFillC:{value:new THREE.Color('#FFF4E8').convertSRGBToLinear()},uCFloor:{value:0},uCWrap:{value:1},uCRim:{value:1},uCBounce:{value:0}};
- const D={fill:.22,floor:.38,wrap:1,rim:1,bounce:.12,contact:1,rough:.78};const on={fill:1,floor:1,wrap:1,rim:1,bounce:1,contact:1,rough:1};const v=Object.assign({},D);const mats=[];
+ const D={fill:.4,floor:.56,wrap:1,rim:1,bounce:.15,contact:.8,rough:.74};/* 12/6 사용자가 조절판으로 맞춘 값 */const on={fill:1,floor:1,wrap:1,rim:1,bounce:1,contact:1,rough:1};const v=Object.assign({},D);const mats=[];
  const val=k=>on[k]?v[k]:(k==='rough'?.78:k==='contact'?1:0);
  const apply=()=>{U.uCFill.value=val('fill');U.uCFloor.value=val('floor');U.uCWrap.value=val('wrap');U.uCRim.value=val('rim');U.uCBounce.value=val('bounce');for(const m of mats)m.roughness=val('rough')};
  const add=(mt,own)=>{mats.push(mt);mt.roughness=val('rough');const ob=mt.onBeforeCompile,ck=mt.customProgramCacheKey;mt.customProgramCacheKey=()=>(ck?ck.call(mt):'')+'_cl1'+(own?'o':'n');
