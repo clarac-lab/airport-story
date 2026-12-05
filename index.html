@@ -272,9 +272,9 @@ function genMap(){
  const BRDEF=[[-128,100,'z'],[-95,150,'x'],[-165,30,'x'],[100,90,'z'],[100,60,'z'],[80,140,'x']].map(b=>{const q=MF(b[0],b[1]);return [q[0],q[1],b[2]]});
  const BRIDGES=BRDEF.map(([bx,bz,fl])=>{/* 흐름에 수직으로 양쪽 물가 찾기 */const ax=fl==='x'?0:1,az=fl==='x'?1:0;let a=0,b=0;
   const at=(x,z)=>{const i=Math.round((x-X0)/D),j=Math.round((z-Z0)/D);return (i<0||j<0||i>=NX||j>=NZ)?-1:j*NX+i};
-  while(a<30&&WM[at(bx-ax*a,bz-az*a)])a+=D;while(b<30&&WM[at(bx+ax*b,bz+az*b)])b+=D;
-  const k1=at(bx-ax*(a+1),bz-az*(a+1)),k2=at(bx+ax*(b+1),bz+az*(b+1)),y=Math.max(W[k1],W[k2])*TS;
-  return {x0:Math.min(bx-ax*(a+2),bx+ax*(b+2))-(az?2:0),x1:Math.max(bx-ax*(a+2),bx+ax*(b+2))+(az?2:0),z0:Math.min(bz-az*(a+2),bz+az*(b+2))-(ax?2:0),z1:Math.max(bz-az*(a+2),bz+az*(b+2))+(ax?2:0),y,along:ax?'x':'z'}});
+  while(a<80&&WM[at(bx-ax*a,bz-az*a)])a+=D;while(b<80&&WM[at(bx+ax*b,bz+az*b)])b+=D;/* 12/6 강이 넓어져 30에서 끊기면 반대편 땅에 못 닿음 → 80까지 */
+  const k1=at(bx-ax*(a+1),bz-az*(a+1)),k2=at(bx+ax*(b+1),bz+az*(b+1)),y=Math.max(W[k1],W[k2])*TS,ya=W[k1]*TS,yb=W[k2]*TS;
+  return {ya,yb,x0:Math.min(bx-ax*(a+2),bx+ax*(b+2))-(az?2:0),x1:Math.max(bx-ax*(a+2),bx+ax*(b+2))+(az?2:0),z0:Math.min(bz-az*(a+2),bz+az*(b+2))-(ax?2:0),z1:Math.max(bz-az*(a+2),bz+az*(b+2))+(ax?2:0),y,along:ax?'x':'z'}});
  return {FX,FZ,BRIDGES,D,X0,Z0,NX,NZ,TS,L:W,WM,LK,PD,PL,RIVS:RIVS.map(R=>({P:R.P,w:R.w,lev:R.lev})),lakeLv,pondLv,fix,AIR,BLD,MESA}
 }
 if(typeof module!=='undefined')module.exports=genMap;
@@ -1045,10 +1045,13 @@ const wdAt=(x,z)=>bil(WDIST,x,z);
 /* ---- 돌다리 (Stylized Low Poly Stone Bridges · Bridge.04, 팔레트 색 구움) ---- */
 try{const dec=b=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new Float32Array(u.buffer)};
  const BP=dec(BRG.p),BN=dec(BRG.n),BC=dec(BRG.c);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(BP,3));bg.setAttribute('normal',new THREE.BufferAttribute(BN,3));bg.setAttribute('color',new THREE.BufferAttribute(BC,3));
+ /* 12/6 코지한 색: 짙은 회색 돌 → 따뜻한 크림·모래색 돌 (밝기 순서는 그대로, 줄눈은 따뜻한 갈색) */{const lo=[.22,.11,.05],hi=[.72,.50,.30];for(let i=0;i<BC.length;i+=3){const l=.299*BC[i]+.587*BC[i+1]+.114*BC[i+2];const t=Math.min(1,Math.max(0,(l-.03)/.17));const tt=Math.pow(t,.8);const j=((((i/9)|0)*2654435761)>>>0)%1000/1000*.08-.04;/* 면마다 살짝 다른 돌 */for(let k=0;k<3;k++)BC[i+k]=Math.max(0,(lo[k]+(hi[k]-lo[k])*tt)*(1+j))}}bg.attributes.color.needsUpdate=true;
  const bm=new THREE.MeshLambertMaterial({vertexColors:true});
  (M.BRIDGES||[]).forEach(B=>{const L=B.along==='x'?B.x1-B.x0:B.z1-B.z0,sl=L/15.3,sw=sl,sy=sl;/* 원래 비율 그대로 */
-  const m=new THREE.Mesh(bg,bm);m.scale.set(sw,sy,sl);if(B.along==='x')m.rotation.y=Math.PI/2;/* 아치 다리: 양 끝 발판(모델 높이 1.45)이 물가 땅에 닿게 → 가운데는 물 위로 약 1m 솟음 */m.position.set((B.x0+B.x1)/2,B.y+.04-1.45*sy,(B.z0+B.z1)/2);B.s=sy;S.add(m)})}catch(e){console.error('bridge',e)}
-const onBridge=(x,z)=>{for(const B of (M.BRIDGES||[]))if(x>=B.x0&&x<=B.x1&&z>=B.z0&&z<=B.z1){const c=B.along==='x'?(B.x0+B.x1)/2:(B.z0+B.z1)/2,h=(B.along==='x'?B.x1-B.x0:B.z1-B.z0)/2,u=Math.min(1,Math.abs((B.along==='x'?x:z)-c)/h);/* 아치 높이를 따라 걸음 */return B.y+.04+1.38*(B.s||.8)*Math.max(0,1-u*u*1.15)}return null};
+  const m=new THREE.Mesh(bg,bm);m.scale.set(sw,sy,sl);m.rotation.order='YXZ';if(B.along==='x')m.rotation.y=Math.PI/2;/* 아치 다리: 양 끝 발판(모델 높이 1.45)이 물가 땅에 닿게 → 가운데는 물 위로 약 1m 솟음 */
+  /* 12/6 양쪽 물가 높이가 다르면 다리를 살짝 기울여 두 끝이 모두 땅에 닿게 */const ya=B.ya!=null?B.ya:B.y,yb=B.yb!=null?B.yb:B.y;B.ya=ya;B.yb=yb;m.rotation.x=-Math.atan2(yb-ya,L);m.position.set((B.x0+B.x1)/2,(ya+yb)/2+.04-1.45*sy,(B.z0+B.z1)/2);B.s=sy;S.add(m);
+  /* 12/6 걷는 폭 = 보이는 다리 폭(모델 폭 8.46)의 75% (예전엔 4m라 옆으로 빠져 물에 떨어짐) */const hw=4.23*sw*.75;if(B.along==='x'){const c=(B.z0+B.z1)/2;B.z0=c-hw;B.z1=c+hw}else{const c=(B.x0+B.x1)/2;B.x0=c-hw;B.x1=c+hw}})}catch(e){console.error('bridge',e)}
+const onBridge=(x,z)=>{for(const B of (M.BRIDGES||[]))if(x>=B.x0&&x<=B.x1&&z>=B.z0&&z<=B.z1){const c=B.along==='x'?(B.x0+B.x1)/2:(B.z0+B.z1)/2,h=(B.along==='x'?B.x1-B.x0:B.z1-B.z0)/2,u=Math.min(1,Math.abs((B.along==='x'?x:z)-c)/h);/* 아치 높이를 따라 걸음 */const sg=Math.max(-1,Math.min(1,((B.along==='x'?x:z)-c)/h)),by=B.ya!=null?B.ya+(B.yb-B.ya)*(sg+1)/2:B.y;return by+.04+1.38*(B.s||.8)*Math.max(0,1-u*u*1.15)}return null};
 
 /* ---- 활주로 (짙은 회색 아스팔트 + 흰 표시) ---- */
 {const A=M.AIR;/* 활주로·유도로 바닥: 이음매 없는 짙은 콘크리트 얼룩 텍스처 (12m마다 반복). 색은 텍스처 평균 밝기로 나눠서 원래 지정색 밝기 그대로 */
@@ -5687,16 +5690,23 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const MS=new THREE.MeshLambertMaterial({vertexColors:true});MS.customProgramCacheKey=()=>'bgStatic';
   /* 꿈틀: 몸 길이(x) 따라 물결이 지나감. 생물마다 위치로 박자를 다르게 */
   const UT={value:0};const wig=(amp,freq,spd,key)=>{const m=new THREE.MeshLambertMaterial({vertexColors:true});m.customProgramCacheKey=()=>key;m.onBeforeCompile=sh=>{sh.uniforms.uT=UT;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   float ph=modelMatrix[3].x*1.7+modelMatrix[3].z*2.3;float w=sin(position.x*${freq}+uT*${spd}+ph);transformed.z+=w*${amp}*(0.35+abs(position.x)*8.0);transformed.y+=max(0.0,cos(position.x*${freq}*.5+uT*${spd}*.5+ph))*${amp}*.35;`)};return m};
-  const MW=wig('.010','34.0','3.2','bgWorm'),MSH=wig('.004','60.0','9.0','bgShrimp');
+   float ph=modelMatrix[3].x*1.7+modelMatrix[3].z*2.3;float w=sin(position.x*${freq}+uT*${spd}+ph);transformed.z+=w*${amp}*(0.35+abs(position.x)*8.0);transformed.y+=max(0.0,cos(position.x*${freq}*.5+uT*${spd}*.5+ph))*${amp}*.35;
+   ${key==='bgWorm'?`/* 12/6 지렁이답게: 몸 마디가 뒤→앞으로 줄었다 늘었다(연동운동) + 머리 들고 두리번 */float u=position.x;transformed.x+=sin(u*48.-uT*4.2+ph)*.007;transformed.y+=max(0.,sin(u*48.-uT*4.2+ph))*.006;
+   float hd=smoothstep(.03,.11,u),lk=max(0.,sin(uT*.8+ph*1.3));transformed.y+=hd*hd*lk*.045;transformed.z+=hd*hd*sin(uT*1.6+ph)*.03*lk;`:''}`)};return m};
+  const MW=wig('.012','30.0','3.6','bgWorm'),MSH=wig('.004','60.0','9.0','bgShrimp');
   const LS=3.1,RS=7,WS=3.1*1.6,SS=3.1;/* 1m = 3.1 (주인공 1.75m = 5.4). 지렁이는 잘 보이게 조금 크게(약 35cm), 새우는 22cm 그대로. 돌 무더기는 약 2.1m */
   const ci=(x,z)=>cellAt(x,z);const isW=(x,z)=>{const k=ci(x,z);return k>=0&&!!M.WM[k]};
   /* 12/6 땅 1.5배·강 넓힘: 물에 빠진 통나무·지렁이 자리는 가장 가까운 마른 땅으로 */const dry=(x,z)=>{for(const [a,b] of [[0,0],[3,0],[-3,0],[0,3],[0,-3]])if(isW(x+a,z+b))return false;return true};for(const e of BGSPOT){if(e[1]==='shrimp'||dry(e[2],e[3]))continue;let f=null;for(let r=2;r<=40&&!f;r+=2)for(let k=0;k<24;k++){const t=k/24*6.283,x=e[2]+Math.cos(t)*r,z=e[3]+Math.sin(t)*r;if(dry(x,z)){f=[x,z];break}}if(f){e[2]=f[0];e[3]=f[1]}}
+  /* 12/6 다리 앞을 막던 통나무 → 다리에서 12m 넘게 떨어진 마른 땅으로 */const nearBr=(x,z)=>(M.BRIDGES||[]).some(B=>x>B.x0-12&&x<B.x1+12&&z>B.z0-12&&z<B.z1+12);
+  for(const e of BGSPOT){if(e[1]!=='worm'||!nearBr(e[2],e[3]))continue;let f=null;for(let r=4;r<=60&&!f;r+=2)for(let k=0;k<32;k++){const t=k/32*6.283,x=e[2]+Math.cos(t)*r,z=e[3]+Math.sin(t)*r;if(dry(x,z)&&!nearBr(x,z)&&groundLv(x,z)===groundLv(e[2],e[3])){f=[x,z];break}}if(f){e[2]=f[0];e[3]=f[1]}}
   let seed=1202;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
   for(const [id,kind,x0,z0,deg,nm] of BGSPOT){const g=new THREE.Group();const s={id,kind,nm,g,cr:[],x:x0,z:z0};
    if(kind==='worm'){const y=groundLv(x0,z0)*TS;g.position.set(x0,y-.05,z0);g.rotation.y=deg*Math.PI/180;
     for(const gg of GL){const m=new THREE.Mesh(gg,MS);m.scale.setScalar(LS);m.castShadow=m.receiveShadow=true;g.add(m)}
-    const n=1+(rnd()<.6?1:0);for(let i=0;i<n;i++){const fr=-(Math.sign(Math.cos(deg*Math.PI/180))||1);const side=i?-fr:fr;/* 첫 마리는 화면 쪽 */const lx=(rnd()-.5)*1.8,lz=side*(.441*LS+.55+rnd()*.35);const m=new THREE.Mesh(GW,MW);m.scale.setScalar(WS);m.position.set(lx,.06,lz);m.rotation.y=(rnd()-.5)*1.6;m.castShadow=false;m.receiveShadow=true;g.add(m);s.cr.push({m,near:1})}
+    const n=1+(rnd()<.6?1:0);for(let i=0;i<n;i++){const fr=-(Math.sign(Math.cos(deg*Math.PI/180))||1);const side=i?-fr:fr;/* 첫 마리는 화면 쪽 */const lx=(rnd()-.5)*1.8,lz=side*(.441*LS+.55+rnd()*.35);const m=new THREE.Mesh(GW,MW);m.scale.setScalar(WS);m.position.set(lx,.06,lz);m.rotation.y=(rnd()-.5)*1.6;m.castShadow=false;m.receiveShadow=true;g.add(m);s.cr.push({m,near:1,wx:lx,wz:lz,wp:rnd()*6.28})}
+    {/* 12/6 코지 효과: 통나무 둘레에 햇살 먼지·작은 빛 알갱이가 천천히 떠다님 (밤엔 반딧불처럼 은은히) */const N=10,pg=new THREE.BufferGeometry(),pa=new Float32Array(N*3),sa=new Float32Array(N);for(let i=0;i<N;i++){pa[i*3]=(rnd()-.5)*4.2;pa[i*3+1]=.4+rnd()*1.6;pa[i*3+2]=(rnd()-.5)*4.2;sa[i]=rnd()*6.28}pg.setAttribute('position',new THREE.BufferAttribute(pa,3));pg.setAttribute('aS',new THREE.BufferAttribute(sa,1));
+     const pm=new THREE.ShaderMaterial({uniforms:{uT:UT},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:`uniform float uT;attribute float aS;varying float vA;void main(){vec3 p=position;p.x+=sin(uT*.35+aS)*.5;p.z+=cos(uT*.3+aS*1.7)*.5;p.y+=sin(uT*.5+aS*2.3)*.35;vA=.5+.5*sin(uT*1.1+aS*3.);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(70./-mv.z,1.,5.);}`,fragmentShader:`varying float vA;void main(){vec2 c=gl_PointCoord-.5;float d=dot(c,c);if(d>.25)discard;gl_FragColor=vec4(vec3(1.,.86,.55)*(1.-d*4.)*vA*.55,1.);}`});
+     const pt=new THREE.Points(pg,pm);pt.frustumCulled=false;g.add(pt);s.motes=pt}
     SCN.add(g);(window.SOLID||[]).push({nm:'baitlog',x0:x0-2.4,x1:x0+2.4,z0:z0-2.4,z1:z0+2.4,door:[1e9,1e9]});s.r=5.4}
    else{/* 물가: 가장 가까운 물 방향으로 돌 무더기를 물 쪽에 걸쳐 놓음 */let wx=0,wz=0;for(let a=0;a<24;a++){const t=a/24*6.283;for(let r=1;r<=4;r+=.5){if(isW(x0+Math.cos(t)*r,z0+Math.sin(t)*r)){wx+=Math.cos(t)/r;wz+=Math.sin(t)/r;break}}}const L=Math.hypot(wx,wz)||1;wx/=L;wz/=L;
     let ex=x0,ez=z0;for(let r=0;r<5;r+=.25){if(isW(x0+wx*r,z0+wz*r)){ex=x0+wx*r;ez=z0+wz*r;break}}/* 물가 선 */
@@ -5708,7 +5718,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   BG.UT=UT;bgSync()};
  const bgLoad=()=>{if(window.BAITM){bgBuild();return}if(!window.__bgReq){window.__bgReq=1;const sc=document.createElement('script');sc.src='b/baitgath.js';document.head.appendChild(sc)}setTimeout(bgLoad,500)};setTimeout(bgLoad,2500);
  const bgStep=(t,dt)=>{if(!BG.on)return;BG.UT.value=t;const day=bgDay();if(BG._d!==day){BG._d=day;bgSync()}
-  for(const s of BG.list){const d=Math.hypot(P.x-s.x,P.z-s.z),on=bgReady(s);for(const c of s.cr){c.near=d<70;c.m.visible=on&&c.near}
+  for(const s of BG.list){const d=Math.hypot(P.x-s.x,P.z-s.z),on=bgReady(s);for(const c of s.cr){c.near=d<70;c.m.visible=on&&c.near;if(s.kind==='worm'&&c.wx!==undefined&&c.m.visible){/* 꿈틀대며 앞뒤로 조금씩 기어감 */const ry=c.m.rotation.y,k=Math.sin(t*.22+c.wp)*.28+Math.sin(t*.61+c.wp*2.)*.06;c.m.position.x=c.wx+Math.cos(ry)*k;c.m.position.z=c.wz-Math.sin(ry)*k}}if(s.motes)s.motes.visible=d<60
    if(s.kind!=='shrimp'||!on||d>45)continue;
    for(const c of s.cr){/* 새우: 천천히 가다 멈추고 방향 바꿈. 돌 앞 1m 안에서만 */if(c.wait>0){c.wait-=dt;if(c.wait<=0){const a=Math.random()*6.283,r=Math.random()*.55;c.tx=Math.max(-1.9,Math.min(1.9,c.hx+Math.cos(a)*r));c.tz=Math.max(2.3,Math.min(3.1,c.hz+Math.sin(a)*r))}}
     else{const dx=c.tx-c.m.position.x,dz=c.tz-c.m.position.z,L=Math.hypot(dx,dz);const want=Math.atan2(-dz,dx);let da=want-c.ry;da=Math.atan2(Math.sin(da),Math.cos(da));c.ry+=Math.max(-dt*2.2,Math.min(dt*2.2,da));
