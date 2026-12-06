@@ -36,7 +36,8 @@ for poly in polys:
 P=np.array(P);Nn=np.array(Nn);U=np.array(U);F=np.array(F)
 mn,mx=P.min(0),P.max(0);s=1.6/(mx[1]-mn[1]);P=(P-[ (mn[0]+mx[0])/2,mn[1],(mn[2]+mx[2])/2])*s
 Nn=Nn/np.maximum(1e-9,np.linalg.norm(Nn,axis=1,keepdims=True))
-tex=Image.open(io.BytesIO(O.find('Video')[0].get('Content').props[0])).convert('RGB')
+import os
+tex=Image.open(os.environ['TEX']).convert('RGB') if os.environ.get('TEX') else Image.open(io.BytesIO(O.find('Video')[0].get('Content').props[0])).convert('RGB')
 tb=io.BytesIO();tex.save(tb,'JPEG',quality=93);tj=tb.getvalue()
 obj=[f'mtllib {key}_Tpose.mtl',f'o {key}',f'usemtl {key}']
 obj+=[f'v {a:.5f} {b:.5f} {c:.5f}' for a,b,c in P]+[f'vt {a:.5f} {b:.5f}' for a,b in U]+[f'vn {a:.4f} {b:.4f} {c:.4f}' for a,b,c in Nn]
