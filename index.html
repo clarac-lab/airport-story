@@ -3566,7 +3566,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const fsAct=()=>{if(FS.cave)return fsAct0();if(performance.now()-(FS.stkT||0)<400)return;/* 버튼을 끌어서 쓴 뒤 떼는 클릭은 무시 */if(FS.st==='idle'){fsOpen();return}if(FS.st==='wait'){toast('🎣 아직이에요. 찌가 쑥 잠기면 눌러요');return}if(FS.st==='bite'){nfFightStart();return}if(FS.st==='reveal'&&FS.rv&&FS.rv.ph==='show'){FS.rv.skip=1}};
  const fsOpen=()=>{FS.cave=0;return fsOpen0()};
  /* 길게 누르기: 버튼(B) · E/F 키 */
- const nfDown=()=>{if(FS.cave||FS.st!=='ready')return false;FS.st='aim';FS.aimT=0;FS.aimX=null;FS.aimMv=0;nfAim().visible=true;return true};
+ const nfDown=()=>{if(FS.cave||FS.st!=='ready')return false;FS.st='aim';FS.avx=FS.avz=0;FS.aimT=0;FS.aimX=null;FS.aimMv=0;nfAim().visible=true;return true};
  const nfUp=()=>{if(FS.st!=='aim')return;NF.ring.visible=false;const v=FS.aimOK;if(!v){FS.st='ready';SND.play('no',.5)||SND.no();toast('물 위로 던져 주세요');return}
   const c=Math.cos(FS.a),s=Math.sin(FS.a);FS.fly={t:0,x0:FS.tip.x,y0:FS.tip.y,z0:FS.tip.z,x1:FS.ax,z1:FS.az,y1:nfSurf(FS.ax,FS.az)};FS.st='fly';FS.bob=XO.bobber();fsS().add(FS.bob);FS.line.visible=true;SND.play('start',.45)};
  B.addEventListener('pointerdown',e=>{if(nfDown()){e.preventDefault();FS.drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,mv:0};try{B.setPointerCapture(e.pointerId)}catch(er){}return}
@@ -3648,7 +3648,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   if(FS.st==='ready'||FS.st==='aim'){/* 12/4 조준: 오른쪽 버튼을 누르고 있는 동안 수면 클로즈업 + 왼쪽 스틱으로 동그라미를 상하좌우로 옮김 → 떼면 그 자리로 던짐 (버튼을 손가락으로 끌어도 됨) */
    if(FS.st==='ready'){const I=window.__inW;if(I&&I[2]>.3){const a2=Math.atan2(I[1],I[0]);FS.a+=nfAng(FS.a,a2)*Math.min(1,dt*6)}}
    if(FS.st==='aim'){FS.aimT+=dt;const ca=Math.cos(FS.a),sa=Math.sin(FS.a);if(FS.aimX==null){/* 시작점: 보는 방향 우선, 없으면 가장 가까운 물 */let best=null;for(let q=4;q<=14&&!best;q++)for(const da of [0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4,1.75,-1.75,2.1,-2.1,2.45,-2.45,2.8,-2.8,Math.PI]){const aa=FS.a+da,x=P.x+Math.cos(aa)*(q+1.5),z=P.z+Math.sin(aa)*(q+1.5);if(nfIn(x,z,.8)){best=[x,z];break}}if(!best)best=[P.x+ca*7,P.z+sa*7];FS.aimX=best[0];FS.aimZ=best[1]}
-     if(!(FS.drag&&FS.drag.mv)){const I=window.__inW;if(I&&I[2]>.15){/* 물 밖으로는 안 나가게: 막히면 한 축씩 미끄러짐 */const vx=I[0]*dt*7,vz=I[1]*dt*7,w0=nfIn(FS.aimX,FS.aimZ,.6);if(!w0||nfIn(FS.aimX+vx,FS.aimZ+vz,.6)){FS.aimX+=vx;FS.aimZ+=vz}else if(nfIn(FS.aimX+vx,FS.aimZ,.6))FS.aimX+=vx;else if(nfIn(FS.aimX,FS.aimZ+vz,.6))FS.aimZ+=vz;FS.aimMv=1}}
+     if(!(FS.drag&&FS.drag.mv)){const I=window.__inW;/* 12/6 살짝 묵직하게: 동그라미가 스틱을 바로 따라가지 않고 천천히 속도가 붙고, 놓으면 조금 미끄러지다 멈춤 */const on=I&&I[2]>.15;FS.avx=FS.avx||0;FS.avz=FS.avz||0;const ka=Math.min(1,dt*(on?3.2:4.5));FS.avx+=((on?I[0]*6:0)-FS.avx)*ka;FS.avz+=((on?I[1]*6:0)-FS.avz)*ka;if(Math.hypot(FS.avx,FS.avz)>.05){/* 물 밖으로는 안 나가게: 막히면 한 축씩 미끄러짐 */const vx=FS.avx*dt,vz=FS.avz*dt,w0=nfIn(FS.aimX,FS.aimZ,.6);if(!w0||nfIn(FS.aimX+vx,FS.aimZ+vz,.6)){FS.aimX+=vx;FS.aimZ+=vz}else if(nfIn(FS.aimX+vx,FS.aimZ,.6))FS.aimX+=vx;else if(nfIn(FS.aimX,FS.aimZ+vz,.6))FS.aimZ+=vz;FS.aimMv=1}}
      {const dx=FS.aimX-P.x,dz=FS.aimZ-P.z,l=Math.hypot(dx,dz)||1,cl=Math.max(3,Math.min(16,l));FS.aimX=P.x+dx/l*cl;FS.aimZ=P.z+dz/l*cl;FS.a=Math.atan2(dz,dx)}
      let d=Math.hypot(FS.aimX-P.x,FS.aimZ-P.z);
      if(FS.drag&&FS.drag.mv){/* 끌어다 놓기: 손가락 아래 수면 지점 */const r0=R.domElement.getBoundingClientRect(),v2=new THREE.Vector2((FS.drag.x-r0.left)/r0.width*2-1,-(FS.drag.y-r0.top)/r0.height*2+1);const rc=NF.rc||(NF.rc=new THREE.Raycaster());rc.setFromCamera(v2,cam);
@@ -5559,6 +5559,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    #ifdef USE_INSTANCING
    ph=instanceMatrix[3].x*.37+instanceMatrix[3].z*.53;
    #endif
+   /* 12/6 숨쉬듯: 포기마다 다른 빠르기·때로 아주 살짝 부풀었다 가라앉음 (위로 늘면 옆으로 조금 줄어 말랑하게) */
+   {float hs=fract(sin(ph*12.9898)*43758.5453);float w=${(0.75+((key.length*37)%10)/40).toFixed(3)}*(.8+.45*hs);float br=sin(uT*w+ph*3.1)*.6+sin(uT*w*.53+ph*1.7)*.4;transformed.y*=1.+.035*br*uA;transformed.xz*=1.-.018*br*uA;}
    float hgt=max(0.,position.y-.04);float k=hgt*hgt*${amp.toFixed(3)}*uA*6.;transformed.x+=sin(uT*1.7+ph+position.z*2.3)*k;transformed.z+=cos(uT*1.3+ph*1.3+position.x*2.1)*k*.7;`)};return m};
   const MSOIL=new THREE.MeshLambertMaterial({vertexColors:true});/* 프로그램 키는 three가 정함(인스턴스 색 유무가 달라서 같이 쓰면 깨짐) */
   const nF=FIELD.nx*FIELD.nz,nP=PADDY.nx*PADDY.nz;
@@ -5606,6 +5608,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const pr=prog(p);if(pr<0)continue;const st=fmStage(pr),c=s.c;
    /* 거대 작물: 마지막 단계(후기)에 들어설 때 딱 한 번 판정 → 결과 저장 */if(st==='ripe'&&s.gd===undefined){s.gd=1;s.gi=gRoll(p,s)<GIANT.rate(p,s)?1:0}
    const IMS=p.gh?FM.IMG:FM.IM,CN=p.gh?cg:cnt;const gi=st==='ripe'&&s.gi&&IMS['giant_'+c];const im=IMS[gi?'giant_'+c:c+'_'+st];if(!im)continue;let sc=FS2;if(st==='ripe')sc*=pr>=1?1:.85+.15*(pr-.75)/.25;
+   /* 12/6 자라서 단계가 바뀌는 순간 톡 부풀었다 자리 잡음 */if(p.lst!==st){if(p.lst&&nr(60)){p.popT=t;for(let i=0;i<6;i++)ADD.emit({x:p.x+(Math.random()-.5)*2.4,y:p.y+.5+Math.random()*1.2,z:p.z+(Math.random()-.5)*2.4,vx:0,vy:.6,vz:0,dr:.2,t:0,L:.8,s0:.18,s1:.04,r:.75,g:1,b:.6,a:.85})}p.lst=st}if(p.popT!=null){const k=(t-p.popT)/.6;if(k>=1)p.popT=null;else{FM.dirty=1;sc*=1+.22*Math.sin(k*Math.PI)*(1-k)}}
    let yo=c==='rice'?(st==='sown'?.155:.185)*FS2:.235*FS2;if(FM.fall&&FM.fall.id===p.id){const k=Math.min(1,(t-FM.fall.t0)/.35);yo+=(1-k*k)*1.6;if(k>=1)FM.fall=null}
    fmM.compose(fmV.set(p.x,p.y+yo,p.z),fmQ,fmS.set(sc,sc,sc));const kk=gi?'giant_'+c:c+'_'+st,lo=p.gh?null:FM.LO[kk];if(lo&&(cp.x-p.x)**2+(cp.y-p.y)**2+(cp.z-p.z)**2>LOD2)lo.setMatrixAt(cl[kk]++,fmM);else im.setMatrixAt(CN[kk]++,fmM);
    if(gi&&pr>=1&&nr(45)&&Math.random()<.6){const a=Math.random()*6.283,r=2.2+Math.random()*1.2;ADD.emit({x:p.x+Math.cos(a)*r,y:p.y+.6+Math.random()*2.2,z:p.z+Math.sin(a)*r,vx:0,vy:.35,vz:0,dr:.15,t:0,L:1.1,s0:.16,s1:.03,r:1,g:.88,b:.45,a:.85})}/* 거대 작물: 둘레에 작은 금빛 별 */
