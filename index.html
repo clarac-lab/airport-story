@@ -171,6 +171,9 @@ function genMap(){
  /* 새 좌표: 활주로·유도로는 줄(V2·V3)이 지나가 양쪽 끝이 16씩 길어짐 */
  const mLine=r=>{const a=MF(r.x0,r.z),b=MF(r.x1,r.z);return Object.assign({},r,{x0:a[0],x1:b[0],z:a[1]})};
  const AIR={RW:mLine(AIR0.RW),TW:mLine(AIR0.TW),APRON:(()=>{const A=AIR0.APRON,a=MF(A.x0,A.z0),b=MF(A.x1,A.z1);return {x0:a[0],x1:b[0],z0:a[1],z1:b[1]}})(),PRW:AIR0.PRW.map(mLine)};
+ /* 12/6 공항 키우기 (새 좌표로 직접): 활주로 폭 2배(18→36)·길이 1.5배(295→442), 유도로 폭 2배(9→18), 비행기 2배(0.6→1.2배).
+    활주로는 남쪽으로 34 옮김(유도로·연결로 자리), 계류장은 유도로 가장자리(z −118)부터 원래 뒤쪽 끝(z −57)까지. 격납고 앞에 정비 주기장(MNT) */
+ AIR.RW={x0:-221,x1:221,z:-168,w:36};AIR.TW={x0:-221,x1:221,z:-127,w:18};AIR.APRON={x0:AIR.APRON.x0,x1:AIR.APRON.x1,z0:-118,z1:AIR.APRON.z1};AIR.MNT={x0:-160,x1:-61,z0:-118,z1:-54};
 
  /* 0단↔1단 경계(사용자 스케치), 1↔2, 2↔3 경계: 32m 칸마다 꺾이는 곧은 선 */
  const T1P=[[-200,56],[-140,56],[-129,47],[-78,8],[-54,12],[-36,44],[-20,56],[64,56],[76,46],[109,21],[140,6],[176,0],[200,0]];
@@ -1059,13 +1062,13 @@ const onBridge=(x,z)=>{for(const B of (M.BRIDGES||[]))if(x>=B.x0&&x<=B.x1&&z>=B.
  const surf=(x0,x1,z0,z1,c)=>{const g=new THREE.PlaneGeometry(x1-x0,z1-z0);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(x1-x0)/12,uv.getY(i)*(z1-z0)/12);
   /* 눈: 활주로에도 쌓이고 제설차로 치움 */const m=new THREE.Mesh(g,snowify(wetify(new THREE.MeshLambertMaterial({map:CT,color:lin(c).multiplyScalar(1/.2)})),1));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,.03,(z0+z1)/2);m.receiveShadow=true;S.add(m)};
  const mk=(x0,x1,z0,z1,c,y)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),snowify(wetify(new THREE.MeshLambertMaterial({color:lin(c)})),1));m.rotation.x=-Math.PI/2;m.position.set((x0+x1)/2,y||.03,(z0+z1)/2);S.add(m)};/* 색은 sRGB로 변환해야 화면에서 지정한 그대로 짙게 보임 */
- const rw=(R,c)=>{const h=R.w/2;surf(R.x0,R.x1,R.z-h,R.z+h,c);
-  /* 가운데선 */for(let x=R.x0+14;x<R.x1-14;x+=7)mk(x,x+3.5,R.z-.25,R.z+.25,'#f4f4f0',.05);
-  /* 양끝 문턱 줄무늬 */for(const s2 of [-1,1]){const ex=s2<0?R.x0+1.5:R.x1-5.5;for(let k=0;k<6;k++){const zz=R.z-h+1.5+k*(R.w-3)/5.5;mk(ex,ex+4,zz,zz+.7,'#f4f4f0',.05)}}
-  /* 가장자리선 */mk(R.x0+1,R.x1-1,R.z-h+.5,R.z-h+.75,'#f4f4f0',.05);mk(R.x0+1,R.x1-1,R.z+h-.75,R.z+h-.5,'#f4f4f0',.05)};
+ const rw=(R,c)=>{const h=R.w/2,q=R.w/18;/* 12/6 폭에 맞춰 표시도 키움 */surf(R.x0,R.x1,R.z-h,R.z+h,c);
+  /* 가운데선 */for(let x=R.x0+14*q;x<R.x1-14*q;x+=7*q)mk(x,x+3.5*q,R.z-.25*q,R.z+.25*q,'#f4f4f0',.05);
+  /* 양끝 문턱 줄무늬 */for(const s2 of [-1,1]){const ex=s2<0?R.x0+1.5*q:R.x1-5.5*q;const n=q>1.5?8:6;for(let k=0;k<n;k++){const zz=R.z-h+1.5*q+k*(R.w-3*q)/(n-.5);mk(ex,ex+4*q,zz,zz+.7*q,'#f4f4f0',.05)}}
+  /* 가장자리선 */mk(R.x0+1,R.x1-1,R.z-h+.5,R.z-h+.5+.25*q,'#f4f4f0',.05);mk(R.x0+1,R.x1-1,R.z+h-.5-.25*q,R.z+h-.5,'#f4f4f0',.05)};
  rw(A.RW,'#3c3f45');A.PRW.forEach(R=>rw(R,'#44474d'));
- surf(A.TW.x0,A.TW.x1,A.TW.z-A.TW.w/2,A.TW.z+A.TW.w/2,'#4d5056');/* 유도로 중심선: ICAO 규정대로 끊김 없는 노란 실선 (주기장 진입선이 여기서 매끄럽게 갈라져 나감) */mk(A.TW.x0+2,A.TW.x1-2,A.TW.z-.15,A.TW.z+.15,'#f2c94c',.05);
- /* 활주로↔유도로 연결 유도로 (양 끝, 비행기가 드나드는 길) + 노란 중심선 + 활주로 정지선(실선 2줄·점선 2줄) */for(const cx of [A.RW.x0+8,A.RW.x1-8]){const za=A.RW.z+A.RW.w/2-.1,zb=A.TW.z-A.TW.w/2+.1;surf(cx-6,cx+6,za,zb,'#4d5056');mk(cx-.15,cx+.15,za+.3,zb,'#f2c94c',.05);const hz=A.RW.z+A.RW.w/2+3.2;mk(cx-5.5,cx+5.5,hz,hz+.18,'#f2c94c',.051);mk(cx-5.5,cx+5.5,hz+.4,hz+.58,'#f2c94c',.051);for(let x=cx-5.5;x<cx+5.5;x+=1.2){mk(x,x+.7,hz+.95,hz+1.13,'#f2c94c',.051);mk(x,x+.7,hz+1.35,hz+1.53,'#f2c94c',.051)}}
+ surf(A.TW.x0,A.TW.x1,A.TW.z-A.TW.w/2,A.TW.z+A.TW.w/2,'#4d5056');/* 유도로 중심선: ICAO 규정대로 끊김 없는 노란 실선 (주기장 진입선이 여기서 매끄럽게 갈라져 나감) */mk(A.TW.x0+2,A.TW.x1-2,A.TW.z-.2,A.TW.z+.2,'#f2c94c',.05);
+ /* 활주로↔유도로 연결 유도로 (양 끝, 비행기가 드나드는 길) + 노란 중심선 + 활주로 정지선(실선 2줄·점선 2줄) */const CQ=A.RW.w/18;for(const cx of [A.RW.x0+8*CQ,A.RW.x1-8*CQ]){const za=A.RW.z+A.RW.w/2-.1,zb=A.TW.z-A.TW.w/2+.1;surf(cx-6*CQ,cx+6*CQ,za,zb,'#4d5056');mk(cx-.15,cx+.15,za+.3,zb,'#f2c94c',.05);const hz=A.RW.z+A.RW.w/2+3.2;mk(cx-5.5,cx+5.5,hz,hz+.18,'#f2c94c',.051);mk(cx-5.5,cx+5.5,hz+.4,hz+.58,'#f2c94c',.051);for(let x=cx-5.5;x<cx+5.5;x+=1.2){mk(x,x+.7,hz+.95,hz+1.13,'#f2c94c',.051);mk(x,x+.7,hz+1.35,hz+1.53,'#f2c94c',.051)}}
  }
 /* ---- 계류장: 연보라 콘크리트 판 + ICAO Annex 14 표시 (활주로 단계별로 커짐, 지금은 1단계)
    색 규칙: 노랑 = 항공기 선(진입선·정지선·주기장 번호), 빨강 = 안전선(날개끝 여유·장비 대기), 흰색 = 차량선.
@@ -1073,7 +1076,7 @@ const onBridge=(x,z)=>{for(const B of (M.BRIDGES||[]))if(x>=B.x0&&x<=B.x1&&z>=B.
    주기장은 유도로에서 바로 들어가는 기수진입(nose-in) 방식: 진입선은 유도로 중심선에서 곡선으로 시작 → 정지선(앞바퀴 멈춤) ---- */
 {const A=M.AIR,TW=A.TW;
  const RWG=(()=>{let g=1;try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('rwg'))g=+h.get('rwg')}catch(e){}return window.RWG||g})();
- const K=.6;
+ const K=1.2;/* 12/6 비행기 2배 (0.6→1.2) */
  /* 단계별 기준 기종 (실제 m): 날개폭, 길이, 날개끝 여유(ICAO C급 4.5m, E·F급 7.5m), 주기장 수 */
  /* 단계별로 오는 비행기 (설계서 기준, 12/2 정정): 활주로는 스토리 승격과 함께 3단계 — 1단계 ATR 72(+경비행기) / 2단계 A320neo·737-800 / 3단계 대형기 787·A350·777·747·A380.
     (아래 LV 표의 4번째 칸 A380은 계류장 치수용 예비값). 새 기종은 '오늘의 비행기'(3일마다 특별 손님 착륙)로 처음 온다. 모델은 b/acmodel.js JT (실제 m, 게임엔 0.6배)
@@ -1126,6 +1129,20 @@ const onBridge=(x,z)=>{for(const B of (M.BRIDGES||[]))if(x>=B.x0&&x<=B.x1&&z>=B.
   const pm=new THREE.MeshLambertMaterial({color:lin('#d9d9de')}),bm2=new THREE.MeshStandardMaterial({color:lin('#5b8cff'),emissive:new THREE.Color('#3d78ff'),emissiveIntensity:.55,roughness:.4});(window.__navM=window.__navM||[]).push(bm2);
   const I1=new THREE.InstancedMesh(lg,pm,pos.length),I2=new THREE.InstancedMesh(hg,bm2,pos.length),m4=new THREE.Matrix4();pos.forEach(([x,z],i)=>{m4.makeTranslation(x,.03,z);I1.setMatrixAt(i,m4);I2.setMatrixAt(i,m4)});S.add(I1);S.add(I2)}
  window.__apron={lv:RWG,ac:L1.ac,stands:cxs.length,zStop}}
+/* ---- 12/6 🔧 정비 주기장 (격납고 앞): 계류장과 같은 연보라 판 + 노란 진입선·정지선 + 빨간 안전구역. 비행기 3대(ATR 2 · 경비행기 1)가 기수를 격납고 쪽(+z)으로 두고 서 있음 ---- */
+{const A=M.AIR,N=A.MNT;if(N){const PPM=16,x0=N.x0,x1=N.x1,z0=N.z0,z1=N.z1,CW=Math.round((x1-x0)*PPM),CH=Math.round((z1-z0)*PPM);
+ const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const g=cv.getContext('2d');const X=x=>(x-x0)*PPM,Z=z=>(z-z0)*PPM;
+ const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy());
+ const ST=window.__MNTS=[{k:'atr',x:-138,span:27.05*1.2,len:27.17*1.2},{k:'atr',x:-99,span:27.05*1.2,len:27.17*1.2},{k:'ga',x:-71,span:20,len:16}];const zStop=-68;
+ const draw=img=>{g.fillStyle='#b9adc0';g.fillRect(0,0,CW,CH);if(img){const tw=15*PPM,th=tw*img.height/img.width;for(let y=0;y<CH;y+=th)for(let x=0;x<CW;x+=tw)g.drawImage(img,x,y,tw,th)}
+  const ln=(pts,w,c,dash)=>{g.save();g.strokeStyle=c;g.lineWidth=w*PPM;if(dash)g.setLineDash(dash.map(d=>d*PPM));g.beginPath();pts.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.stroke();g.restore()};
+  const Y='#f2c94c',RD='#e0524f',WH='#f6f4f2';
+  ST.forEach((p,i)=>{const hw=p.span/2+2;ln([[p.x-hw,z0+1],[p.x+hw,z0+1],[p.x+hw,z1-1.2],[p.x-hw,z1-1.2],[p.x-hw,z0+1]],.25,RD);ln([[p.x,z0+.5],[p.x,zStop+1.5]],.3,Y);ln([[p.x-2.4,zStop],[p.x+2.4,zStop]],.4,Y);
+   g.save();g.translate(X(p.x+2.2),Z(z0+3));g.rotate(Math.PI);g.fillStyle='#2b2830';g.fillRect(-1.3*PPM,-1.1*PPM,2.6*PPM,2.2*PPM);g.fillStyle=Y;g.font='bold '+Math.round(1.5*PPM)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('M'+(i+1),0,.08*PPM);g.restore()});
+  ln([[x0+.4,z1-.4],[x1-.4,z1-.4]],.2,WH);tex.needsUpdate=true};
+ draw(null);{const im=new Image();im.onload=()=>draw(im);im.src='b/apron_slab.jpg'}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([x0,.034,z0,x1,.034,z0,x1,.034,z1,x0,.034,z1],3));geo.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,1,0,0,0],2));geo.setAttribute('normal',new THREE.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));geo.setIndex([0,2,1,0,3,2]);
+ const m=new THREE.Mesh(geo,wetify(new THREE.MeshLambertMaterial({map:tex,color:new THREE.Color(.7,.68,.72)})));m.receiveShadow=true;S.add(m);window.__MNTZ=zStop}}
 
 /* ---- 건물 자리 판 (항상 보임): 건물 크기만 한 낮은 판 + 테두리 ---- */
 {const p=[],c=[],n=[];const TOP=lin('#efe3c4'),RIM=lin('#9c7a52'),SIDE=lin('#c9b28a');
@@ -1180,7 +1197,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  M.BLD.forEach(([n,x,z,w,dd])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w*1.45,dd*1.55),mt);m.rotation.x=-Math.PI/2;m.position.set(x,groundLv(x,z)*TS+.03,z+dd*.12);S.add(m)})}
 /* ---- 흙길 (동숲식 조각길): 건물 앞 마당 + 같은 단끼리 A* 로 잇는 2칸 폭 길. 이웃을 보고 조각 자동 선택 ---- */
 {const PC=new Uint8Array(NX*NZ);/* 1=길 */const YD=new Uint8Array(NX*NZ);/* 1=건물 앞마당 (파스텔 벽돌) */
- const air=(x,z)=>{const A=M.AIR;const inR=(r,x,z)=>x>=r.x0-2&&x<=r.x1+2&&Math.abs(z-r.z)<=r.w/2+3;if(inR(A.RW,x,z)||inR(A.TW,x,z))return 1;if(x>=A.APRON.x0-2&&x<=A.APRON.x1+2&&z>=A.APRON.z0-2&&z<=A.APRON.z1+2)return 1;for(const r of A.PRW)if(inR(r,x,z))return 1;return 0};
+ const air=(x,z)=>{const A=M.AIR;const inR=(r,x,z)=>x>=r.x0-2&&x<=r.x1+2&&Math.abs(z-r.z)<=r.w/2+3;if(inR(A.RW,x,z)||inR(A.TW,x,z))return 1;if(x>=A.APRON.x0-2&&x<=A.APRON.x1+2&&z>=A.APRON.z0-2&&z<=A.APRON.z1+2)return 1;if(A.MNT&&x>=A.MNT.x0-2&&x<=A.MNT.x1+2&&z>=A.MNT.z0-2&&z<=A.MNT.z1+2)return 1;for(const r of A.PRW)if(inR(r,x,z))return 1;return 0};
  const onBr=(x,z)=>{for(const B of (M.BRIDGES||[]))if(x>=B.x0-1&&x<=B.x1+1&&z>=B.z0-1&&z<=B.z1+1)return 1;return 0};
  const padAt=(x,z)=>{for(const [n,bx,bz,bw,bd] of M.BLD)if(Math.abs(x-bx)<bw/2+.6&&Math.abs(z-bz)<bd/2+.6)return 1;return 0};
  /* 칸 정보: 단(평평할 때), 물, 다리 */
@@ -1293,13 +1310,13 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   put(s,box(.66,1.2,.08),WHITE,-w/2+sw*1.5,.16+.6,d/2+.08);put(s,box(.12,.04,.06),GREY,-w/2+sw*1.5+.2,.16+.62,d/2+.13);
   put(s,box(.08,.36,.46),GREY,w/2+.08,.5,0);put(s,box(.5,.36,.32),GREY,-w/4,.16+h+.44,0);return s};
  /* 글라이드슬로프: 착지점 옆, 활주로에서 옆으로 떨어진 곳. 주황·흰 띠 기둥(가운데 잘록) + 회색 안테나 판 3장은 착륙해 오는 쪽(최종 접근 방향)을 향함 + 장비실 */
- {const x=TH+34,z=cz-hw-22,g=site(x,z,0);put(g,box(6.4,.18,3.2),PALE,1.3,.09,0);
+ {const Q=RW.w/18,x=TH+34*Q,z=cz-hw-22,g=site(x,z,0);put(g,box(6.4,.18,3.2),PALE,1.3,.09,0);
   const seg=[[0,1.6,.3,.3,WHITE],[1.6,1.4,.3,.3,OR2],[1.6+1.4,1,.32,.32,WHITE],[4,1.4,.3,.3,OR2],[5.4,.5,.32,.32,WHITE],[5.9,1.2,.18,.3,OR2],[7.1,.6,.18,.18,WHITE],[7.7,1,.18,.18,OR2],[8.7,.5,.19,.19,WHITE],[9.2,.8,.17,.17,OR2]];
   for(const [y0,h,rt,rb,mm] of seg)put(g,cyl(rt,rb,h,14),mm,0,.18+y0+h/2,0);put(g,sph(.17),OR2,0,.18+10,0);put(g,cyl(.36,.36,.14,14),GREY,0,.25,0);
   const MET=new THREE.MeshStandardMaterial({color:new THREE.Color('#c3c7d0').convertSRGBToLinear(),metalness:.55,roughness:.38});snowify(MET,1.3,.18,.5);wetify(MET,.75);for(const [y,r] of[[2.4,.3],[5.3,.32],[8.4,.18]]){put(g,box(.14,.52,2),MET,-r-.2,y,0);put(g,box(.2,.14,.24),MET,-r-.06,y,0)}
   put(g,sph(.16),GR,0,10.35,0);shelter(g,2.8,0,2.6,1.7,2,0)}
  /* 로컬라이저: 활주로 끝(정지 끝) 너머 중심선 위. 안테나 줄은 활주로와 직각, 안테나 하나하나(T자 가로대 = 로그주기 안테나 붐)는 활주로 방향을 따라 착륙해 오는 쪽을 향함 + 장비실 */
- {const x=END+16,g=site(x,cz,0),N=10,gap=1.45;g.scale.setScalar(1.5);/* 1.5배 */
+ {const x=END+30,g=site(x,cz,0),N=10,gap=1.45;g.scale.setScalar(1.5);/* 1.5배 */
   for(let u=0;u<N;u++){const z0=(u-(N-1)/2)*gap;
    put(g,cyl(.24,.28,.14,14),OR2,0,.07,z0);put(g,cyl(.12,.12,2,12),OR2,0,1.1,z0);put(g,cyl(.16,.16,.16,12),OR2,0,1.35,z0);
    const bar=put(g,cyl(.18,.18,2.2,14),OR2,0,2.25,z0);bar.rotation.z=Math.PI/2;
@@ -1446,7 +1463,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   /* 자리 고르기 */
   const PCx=window.__PC,LKx=M.LK,A=M.AIR,TRx=TREES;const ci=(x,z)=>{const i=Math.round((x-X0)/D),j=Math.round((z-Z0)/D);return (i<1||j<1||i>=NX-1||j>=NZ-1)?-1:j*NX+i};
   const inR=(r,x,z,m)=>x>=r.x0-m&&x<=r.x1+m&&Math.abs(z-r.z)<=r.w/2+m;
-  const air=(x,z)=>inR(A.RW,x,z,8)||inR(A.TW,x,z,8)||A.PRW.some(r=>inR(r,x,z,8))||(x>=A.APRON.x0-8&&x<=A.APRON.x1+8&&z>=A.APRON.z0-8&&z<=A.APRON.z1+8);
+  const air=(x,z)=>inR(A.RW,x,z,8)||inR(A.TW,x,z,8)||A.PRW.some(r=>inR(r,x,z,8))||(x>=A.APRON.x0-8&&x<=A.APRON.x1+8&&z>=A.APRON.z0-8&&z<=A.APRON.z1+8)||(A.MNT&&x>=A.MNT.x0-8&&x<=A.MNT.x1+8&&z>=A.MNT.z0-8&&z<=A.MNT.z1+8);
   const placed=[];const okS=(x,z)=>{const k=ci(x,z);if(k<0||WM[k]||LKx[k])return false;{const o=MI(x,z);if(Math.abs(o[0]+120)<9.5&&o[1]>-18&&o[1]<2)return false}/* 낚시 데크 */if(PCx&&(PCx[k]||PCx[k+1]||PCx[k-1]||PCx[k+NX]||PCx[k-NX]))return false;
    const lv=L[k];for(const o of[1,-1,NX,-NX,NX+1,-NX-1,NX-1,-NX+1])if(L[k+o]!==lv)return false;if(air(x,z))return false;
    if(M.BLD.some(([n,bx,bz,w,d])=>Math.abs(x-bx)<w/2+1.6&&Math.abs(z-bz)<d/2+1.6))return false;if(TRx.some(t=>Math.abs(t[0]-x)<3.5&&Math.abs(t[1]-z)<3.5))return false;
@@ -1718,7 +1735,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const A=M.AIR,inR=(r,x,z,m)=>x>=r.x0-m&&x<=r.x1+m&&Math.abs(z-r.z)<=r.w/2+m;
   const CONN=[A.RW.x0+8,A.RW.x1-8].map(cx=>({x0:cx-6,x1:cx+6,z0:A.RW.z+A.RW.w/2-1,z1:A.TW.z-A.TW.w/2+1}));/* 활주로↔유도로 연결 유도로 (12/2: 여기 풀이 났었음) */
   let NAVB=null;const navHit=(x,z)=>{if(!NAVB){NAVB=[];const bb=new THREE.Box3();for(const g of (window.__NAVSITES||[])){g.updateMatrixWorld(true);bb.setFromObject(g);if(!bb.isEmpty())NAVB.push([bb.min.x-1.2,bb.max.x+1.2,bb.min.z-1.2,bb.max.z+1.2])}}return NAVB.some(b=>x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])};/* 항행시설(ILS 글라이드슬로프·VOR·로컬라이저 등) 받침 둘레엔 풀 없음 */
-  const air=(x,z)=>navHit(x,z)||CONN.some(c=>x>=c.x0-2&&x<=c.x1+2&&z>=c.z0-2&&z<=c.z1+2)||inR(A.RW,x,z,2.2)||inR(A.TW,x,z,2.2)||A.PRW.some(r=>inR(r,x,z,2.2))||(x>=A.APRON.x0-1.5&&x<=A.APRON.x1+1.5&&z>=A.TW.z-A.TW.w/2-1.5&&z<=A.APRON.z1+1.5);/* 계류장은 유도로 가장자리부터 (그 사이 띠에 풀이 났었음) */
+  const air=(x,z)=>navHit(x,z)||CONN.some(c=>x>=c.x0-2&&x<=c.x1+2&&z>=c.z0-2&&z<=c.z1+2)||inR(A.RW,x,z,2.2)||inR(A.TW,x,z,2.2)||A.PRW.some(r=>inR(r,x,z,2.2))||(x>=A.APRON.x0-1.5&&x<=A.APRON.x1+1.5&&z>=A.TW.z-A.TW.w/2-1.5&&z<=A.APRON.z1+1.5)||(A.MNT&&x>=A.MNT.x0-1.5&&x<=A.MNT.x1+1.5&&z>=A.MNT.z0-1.5&&z<=A.MNT.z1+1.5);/* 계류장은 유도로 가장자리부터 (그 사이 띠에 풀이 났었음) */
   const cellK=(x,z)=>{const i=Math.round((x-X0)/D),j=Math.round((z-Z0)/D);return (i<1||j<1||i>=NX-1||j>=NZ-1)?-1:j*NX+i};
   const PB=window.__PB;const brick=(x,z)=>{if(!PB)return false;const I=Math.floor(((x-X0)/D+.5)/2),J=Math.floor(((z-Z0)/D+.5)/2);return I>=0&&J>=0&&I<PB.BX&&J<PB.BZ&&PB.PB[J*PB.BX+I]};
   const PCg=window.__PC;const SOL=(window.SOLID||[]);let VOCC=null;const VW=NX*D,VH=NZ*D;
@@ -1763,7 +1780,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  const PCq=()=>window.__PC,LKq=M.LK,A=M.AIR,TRq=window.__TREES||[];
  const ci=(x,z)=>{const i=Math.round((x-X0)/D),j=Math.round((z-Z0)/D);return (i<1||j<1||i>=NX-1||j>=NZ-1)?-1:j*NX+i};
  const inR=(r,x,z,m)=>x>=r.x0-m&&x<=r.x1+m&&Math.abs(z-r.z)<=r.w/2+m;
- const air=(x,z,m)=>inR(A.RW,x,z,m+4)||inR(A.TW,x,z,m)||A.PRW.some(r=>inR(r,x,z,m+4))||(x>=A.APRON.x0-m&&x<=A.APRON.x1+m&&z>=A.TW.z-m&&z<=A.APRON.z1+m);
+ const air=(x,z,m)=>inR(A.RW,x,z,m+4)||inR(A.TW,x,z,m)||A.PRW.some(r=>inR(r,x,z,m+4))||(x>=A.APRON.x0-m&&x<=A.APRON.x1+m&&z>=A.TW.z-m&&z<=A.APRON.z1+m)||(A.MNT&&x>=A.MNT.x0-m&&x<=A.MNT.x1+m&&z>=A.MNT.z0-m&&z<=A.MNT.z1+m);
  const NAV=ZT([[-54.5,-92,14],[15,-118,16],[-48,-88,8]]);/* 항행시설 보호(대략): PAPI·VOR·글라이드슬로프 */
  const nearNav=(x,z)=>NAV.some(([a,b,r])=>Math.hypot(x-a,z-b)<r)||MIz(x,z)<-60&&Math.abs(z-A.RW.z)<40;
  const bldHit=(x,z,m)=>M.BLD.some(([n,bx,bz,w,d])=>Math.abs(x-bx)<w/2+m&&Math.abs(z-bz)<d/2+m);
@@ -3745,7 +3762,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const mtTod=()=>(typeof DAY!=='undefined')?DAY.t:.5;
  const mtNight=()=>{const T=mtTod();return T>.8||T<.22};
  const mtAur=()=>{try{return SKY.U.uAur.value>.35}catch(e){return !!window.__aurMode}};
- const mtOK=(x,z)=>{if(nWater(x,z)||nWater(x+2,z)||nWater(x-2,z)||nWater(x,z+2)||nWater(x,z-2))return false;const A=M.AIR;for(const Rr of [A.RW,A.TW].concat(A.PRW||[]))if(x>Rr.x0-5&&x<Rr.x1+5&&Math.abs(z-Rr.z)<Rr.w/2+5)return false;if(A.APRON&&x>A.APRON.x0-4&&x<A.APRON.x1+4&&z>A.TW.z-4&&z<A.APRON.z1+4)return false;
+ const mtOK=(x,z)=>{if(nWater(x,z)||nWater(x+2,z)||nWater(x-2,z)||nWater(x,z+2)||nWater(x,z-2))return false;const A=M.AIR;for(const Rr of [A.RW,A.TW].concat(A.PRW||[]))if(x>Rr.x0-5&&x<Rr.x1+5&&Math.abs(z-Rr.z)<Rr.w/2+5)return false;if(A.APRON&&x>A.APRON.x0-4&&x<A.APRON.x1+4&&z>A.TW.z-4&&z<A.APRON.z1+4)return false;if(A.MNT&&x>A.MNT.x0-4&&x<A.MNT.x1+4&&z>A.MNT.z0-4&&z<A.MNT.z1+4)return false;
   if(nSolid(x,z,2.5))return false;for(const p of PROPS)if(Math.hypot(p.x-x,p.z-z)<3.5)return false;for(const g of GATH)if(Math.hypot(g.x-x,g.z-z)<3)return false;
   for(const m of L){const c=m.ctr||m;if(c&&c.x!==undefined&&Math.hypot(c.x-x,c.z-z)<4.5)return false}for(const d of (window.__DECKS||[]))if(Math.abs(x-d[0])<d[2]/2+1.5&&Math.abs(z-d[1])<d[3]/2+1.5)return false;
   try{if(window.koHit&&window.koHit(x,z,1.5))return false}catch(e){}for(const s of MT.stars)if(Math.hypot(s.x-x,s.z-z)<10)return false;return true};
@@ -3833,38 +3850,38 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     · 착륙·이륙은 서→동(+x). 활주로는 한 번에 한 대만(FLT.rw). 활주로 이벤트 중엔 활주로 닫힘
     · 앞에 다른 비행기나 사람이 있으면 멈춰서 기다림 (지상 이동 때) */
  const FLT={pl:[],rw:null,req:0,warnT:0};
- const flGeo=()=>{const A=M.AIR,R=A.RW,T=A.TW,K=.6,span=27.05*K,len=27.17*K,clr=4.5*K,pitch=Math.ceil(span+clr+1),zStop=T.z+(span/2+clr)+len-1.2,W=A.APRON.x1-A.APRON.x0;
-  return {R,T,rz:R.z,tz:T.z,cw:R.x0+8,ce:R.x1-8,hold:R.z+R.w/2+5,zStop,cxs:[0,1,2].map(i=>A.APRON.x0+W/2+(i-1)*pitch)}};
+ const flGeo=()=>{const A=M.AIR,R=A.RW,T=A.TW,K=1.2/* 12/6 비행기 2배 */,Q=R.w/18,span=27.05*K,len=27.17*K,clr=4.5*K,pitch=Math.ceil(span+clr+1),zStop=T.z+(span/2+clr)+len-1.2,W=A.APRON.x1-A.APRON.x0;
+  return {R,T,Q,rz:R.z,tz:T.z,cw:R.x0+8*Q,ce:R.x1-8*Q,hold:R.z+R.w/2+5,zStop,cxs:[0,1,2].map(i=>A.APRON.x0+W/2+(i-1)*pitch)}};
  const flBz=(a,c,b,n)=>{const o=[];for(let i=1;i<=(n||10);i++){const t=i/(n||10),u=1-t;o.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return o};
  const flLeg=(pts,o)=>{const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return Object.assign({pts,cum,len:cum[cum.length-1],vmax:7,vend:7,acc:2.5,dec:2.5},o||{})};
  const flAt=(L,s)=>{s=Math.max(0,Math.min(L.len,s));let i=1;while(i<L.cum.length-1&&L.cum[i]<s)i++;const a=L.pts[i-1],b=L.pts[i],seg=(L.cum[i]-L.cum[i-1])||1,u=(s-L.cum[i-1])/seg;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])]};
  /* 경로 만들기 */
- const flDepart=p=>{const G=flGeo(),cx=G.cxs[p.stand],pz=G.zStop-p.nose;
-  return [flLeg([[cx,pz],[cx,G.tz+9]].concat(flBz([cx,G.tz+9],[cx,G.tz],[cx+12,G.tz],8)),{rev:1,vmax:2.4,vend:0,acc:1,dec:1,tag:'push',gnd:1}),
-   /* 우리 활주로-유도로 사이가 좁아(7.5m) 비행기가 연결로에 다 안 들어감 → 유도로 위 꺾이기 전 자리에서 대기 */
-   flLeg([[cx+12,G.tz],[G.cw+16,G.tz]],{vmax:7,vend:0,tag:'taxi',gnd:1,needRW:1}),
-   flLeg([[G.cw+16,G.tz]].concat(flBz([G.cw+16,G.tz],[G.cw,G.tz],[G.cw,G.tz-10],10),[[G.cw,G.rz+6]],flBz([G.cw,G.rz+6],[G.cw,G.rz],[G.cw+12,G.rz],10)),{vmax:5,vend:3,tag:'lineup',gnd:1}),
-   flLeg([[G.cw+12,G.rz],[G.R.x1+520,G.rz]],{vmax:48,vend:48,acc:6,tag:'takeoff',alt:x=>{const r=G.R.x0+70;return x<r?0:Math.min(110,(x-r)*.16)},endRW:G.R.x1})]};
- const flArrive=p=>{const G=flGeo(),cx=G.cxs[p.stand],pz=G.zStop-p.nose,td=G.R.x0+30,ga=Math.tan(5*Math.PI/180);
-  return [flLeg([[G.R.x0-460,G.rz],[td,G.rz]],{vmax:30,vend:30,acc:9,tag:'approach',v0:30,alt:x=>{const d=td-x;return d>40?d*ga:d>0?d*ga*(d/40)*.6+d*ga*.4*(d/40):0}}),
-   flLeg([[td,G.rz],[G.ce-14,G.rz]],{vmax:30,vend:6,acc:2,dec:3.2,tag:'rollout',gnd:1}),
-   flLeg(flBz([G.ce-14,G.rz],[G.ce,G.rz],[G.ce,G.rz+12],10).concat([[G.ce,G.tz-8]],flBz([G.ce,G.tz-8],[G.ce,G.tz],[G.ce-10,G.tz],10)),{vmax:6,vend:6,tag:'exit',gnd:1,relZ:G.R.z+G.R.w/2+3}),
-   flLeg([[G.ce-10,G.tz],[cx+12,G.tz]].concat(flBz([cx+12,G.tz],[cx,G.tz],[cx,G.tz+10],10),[[cx,pz]]),{vmax:7,vend:0,tag:'tostand',gnd:1})]};
+ const flDepart=p=>{const G=flGeo(),Q=G.Q,cx=G.cxs[p.stand],pz=G.zStop-p.nose;/* 12/6 곡선·간격은 Q(=활주로 폭/18)배 */
+  return [flLeg([[cx,pz],[cx,G.tz+9*Q]].concat(flBz([cx,G.tz+9*Q],[cx,G.tz],[cx+12*Q,G.tz],8)),{rev:1,vmax:3,vend:0,acc:1,dec:1,tag:'push',gnd:1}),
+   flLeg([[cx+12*Q,G.tz],[G.cw+16*Q,G.tz]],{vmax:9,vend:0,tag:'taxi',gnd:1,needRW:1}),
+   flLeg([[G.cw+16*Q,G.tz]].concat(flBz([G.cw+16*Q,G.tz],[G.cw,G.tz],[G.cw,G.tz-10*Q],10),[[G.cw,G.rz+6*Q]],flBz([G.cw,G.rz+6*Q],[G.cw,G.rz],[G.cw+12*Q,G.rz],10)),{vmax:6,vend:3,tag:'lineup',gnd:1}),
+   flLeg([[G.cw+12*Q,G.rz],[G.R.x1+520,G.rz]],{vmax:56,vend:56,acc:7,tag:'takeoff',alt:x=>{const r=G.R.x0+70*Q;return x<r?0:Math.min(130,(x-r)*.16)},endRW:G.R.x1})]};
+ const flArrive=p=>{const G=flGeo(),Q=G.Q,cx=G.cxs[p.stand],pz=G.zStop-p.nose,td=G.R.x0+30*Q,ga=Math.tan(5*Math.PI/180);
+  return [flLeg([[G.R.x0-520,G.rz],[td,G.rz]],{vmax:34,vend:34,acc:9,tag:'approach',v0:34,alt:x=>{const d=td-x;return d>40?d*ga:d>0?d*ga*(d/40)*.6+d*ga*.4*(d/40):0}}),
+   flLeg([[td,G.rz],[G.ce-14*Q,G.rz]],{vmax:34,vend:7,acc:2,dec:3.2,tag:'rollout',gnd:1}),
+   flLeg(flBz([G.ce-14*Q,G.rz],[G.ce,G.rz],[G.ce,G.rz+12*Q],10).concat([[G.ce,G.tz-8*Q]],flBz([G.ce,G.tz-8*Q],[G.ce,G.tz],[G.ce-10*Q,G.tz],10)),{vmax:7,vend:7,tag:'exit',gnd:1,relZ:G.R.z+G.R.w/2+3}),
+   flLeg([[G.ce-10*Q,G.tz],[cx+12*Q,G.tz]].concat(flBz([cx+12*Q,G.tz],[cx,G.tz],[cx,G.tz+10*Q],10),[[cx,pz]]),{vmax:9,vend:0,tag:'tostand',gnd:1})]};
  const FLDEF=[{k:'atr',col:'#ff9ebd',body:'#ffffff',nm:'핑크 하트기'},{k:'atr',col:'#7fcca8',body:'#ffffff',nm:'민트 구름기'},{k:'ga',col:'#f6c64e',body:'#fffaf5',nm:'경비행기'}];
  const flMake=d=>{const g=d.k==='ga'?window.ACM.ga(d.col,d.body):window.ACM.ac(d.k,d.col,d.body);const bb=new THREE.Box3().setFromObject(g),L=bb.max.x-bb.min.x;
-  const JTk=window.ACM.JT&&window.ACM.JT[d.k];const sc=d.k==='ga'?11/L:JTk?.6:27.17*.6/L;/* 제트기(v261): 모델이 실제 m 크기 → 계류장·활주로 설계와 같은 0.6배 *//* 경비행기: 7.5m → 11m (캐릭터 옆에서 너무 작아 보였음, v224) */const w=new THREE.Group();g.scale.setScalar(sc);w.add(g);
+  const JTk=window.ACM.JT&&window.ACM.JT[d.k];const sc=d.k==='ga'?22/L:JTk?1.2:27.17*1.2/L;/* 12/6 비행기 2배 *//* 제트기(v261): 모델이 실제 m 크기 → 계류장·활주로 설계와 같은 0.6배 *//* 경비행기: 7.5m → 11m (캐릭터 옆에서 너무 작아 보였음, v224) */const w=new THREE.Group();g.scale.setScalar(sc);w.add(g);
   const y0=-bb.min.y*sc,nose=d.k==='ga'?2.1*sc:JTk?g.userData.nose*sc:((window.ACM.ACT[d.k].L/2-.4)*sc);const props=(g.userData.props||[]).concat(g.userData.prop?[g.userData.prop]:[]);return {w,g,sc,y0,nose,props}};
  const flSetup=()=>{if(FLT.pl.length||!M.AIR)return;if(!window.ACM){if(!flSetup.ld){flSetup.ld=1;const sc=document.createElement('script');sc.src='b/acmodel.js';document.head.appendChild(sc)}return}
   const G=flGeo();FLDEF.forEach((d,i)=>{const m=flMake(d);const p=Object.assign(m,{d,stand:i,legs:null,li:0,s:0,v:0,x:G.cxs[i],z:G.zStop-m.nose,h:Math.PI/2,yA:0,st:'park',wait:i===0?8:i===1?50:0});
-   if(i===2){p.st='away';p.wait=6;p.w.visible=false}S.add(p.w);FLT.pl.push(p);p.liv=-1;flLivery(p,i);flPose(p)})};
+   if(i===2){p.st='away';p.wait=6;p.w.visible=false}S.add(p.w);FLT.pl.push(p);p.liv=-1;flLivery(p,i);flPose(p)});
+  /* 12/6 정비 주기장 비행기 (움직이지 않음) */try{const cols=[['#a6c8ff','#ffffff'],['#ffc38a','#ffffff'],['#c7a6ff','#fffaf5']];(window.__MNTS||[]).forEach((q,i)=>{const m=flMake({k:q.k,col:cols[i][0],body:cols[i][1]});const p=Object.assign(m,{x:q.x,z:(window.__MNTZ||-68)-m.nose,h:Math.PI/2,yA:0});S.add(p.w);flPose(p);FLT.mnt=(FLT.mnt||[]).concat([p])})}catch(e){window.__mntErr=e.message}};
  const flPose=p=>{p.w.position.set(p.x,groundLv(p.x,p.z)*TS+p.y0+p.yA,p.z);p.w.rotation.set(0,-p.h,0);p.g.rotation.z=p.pitch||0};
  const flRW=()=>!(typeof EV!=='undefined'&&EV)&&!(typeof flRWhold!=='undefined'&&flRWhold);
- const flBlocked=p=>{const fx=Math.cos(p.h),fz=Math.sin(p.h);for(const q of FLT.pl){if(q===p||!q.w.visible||q.yA>2)continue;const dx=q.x-p.x,dz=q.z-p.z,a=dx*fx+dz*fz,lat=Math.abs(-dx*fz+dz*fx);if(a>0&&a<24&&lat<11)return 1}
-  {const dx=P.x-p.x,dz=P.z-p.z,a=dx*fx+dz*fz,lat=Math.abs(-dx*fz+dz*fx);if(a>0&&a<13&&lat<8)return 2}return 0};
+ const flBlocked=p=>{const fx=Math.cos(p.h),fz=Math.sin(p.h);for(const q of FLT.pl){if(q===p||!q.w.visible||q.yA>2)continue;const dx=q.x-p.x,dz=q.z-p.z,a=dx*fx+dz*fz,lat=Math.abs(-dx*fz+dz*fx);if(a>0&&a<48&&lat<22)return 1}
+  {const dx=P.x-p.x,dz=P.z-p.z,a=dx*fx+dz*fz,lat=Math.abs(-dx*fz+dz*fx);if(a>0&&a<24&&lat<12)return 2}return 0};
  const flStep=(t,dt)=>{flSetup();if(!FLT.pl.length)return;flGuestStep();const G=flGeo();FLT.warnT-=dt;
   for(const p of FLT.pl){{/* 프로펠러 (v225): 출발 4초 전 시동 → 천천히 빨라졌다가 내려앉으면 천천히 멈춤. 빠를 땐 날 대신 반투명 원판(잔상)이 보임 */const tg=p.st==='park'?(p.wait>0&&p.wait<4?30:0):(p.legs&&p.legs[p.li]&&p.legs[p.li].tag==='push'?18:32);p.prs=(p.prs||0)+(tg-(p.prs||0))*Math.min(1,dt*(tg>(p.prs||0)?.7:.35));
     const op=Math.max(0,Math.min(1,(p.prs-10)/18))*.42;for(const pr of p.props){pr.rotation.x+=dt*p.prs;const dk=pr.userData.disc;if(dk){dk.material.opacity=op;dk.visible=op>.01}}}
-   if(p.st==='park'){p.wait-=dt;if(p.wait<=0){/* 푸시백 전: 유도로가 비었는지 */const cx=G.cxs[p.stand];if(!FLT.pl.some(q=>q!==p&&q.w.visible&&Math.abs(q.z-G.tz)<8&&Math.abs(q.x-cx)<40)){p.legs=flDepart(p);p.li=0;p.s=0;p.v=0;p.st='move';p.wait=2}}continue}
+   if(p.st==='park'){p.wait-=dt;if(p.wait<=0){/* 푸시백 전: 유도로가 비었는지 */const cx=G.cxs[p.stand];if(!FLT.pl.some(q=>q!==p&&q.w.visible&&Math.abs(q.z-G.tz)<16&&Math.abs(q.x-cx)<80)){p.legs=flDepart(p);p.li=0;p.s=0;p.v=0;p.st='move';p.wait=2}}continue}
    if(p.st==='away'){p.wait-=dt;if(p.wait<=0&&flRW()&&!FLT.rw&&!(p.guest?0:FLT.pl.some(q=>q.guest&&q.stand===p.stand))){if(p.guest)toast('🛬 '+p.gnm+' 점검 덕분에 손님 비행기가 내려와요!');FLT.rw=p;try{flLivery(p,flPickLiv(p))}catch(e){};p.legs=flArrive(p);p.li=0;p.s=0;p.v=30;p.st='move';p.w.visible=true}continue}
    const L=p.legs[p.li];if(p.wait>0){p.wait-=dt;continue}
    /* 활주로 들어가기 전 대기 */
@@ -3915,7 +3932,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     · 3D 맵의 실제 시설 옆에서 시작: VOR/DME 안테나, 글라이드슬로프(ILS), PAPI 등 4개 줄, MLAT 수신 안테나
     · 통과하면 경력(처음 +50, 최고 기록 +10). 이벤트 메뉴에서도 바로 열 수 있음 */
  const MGN={vor:'🧭 VOR/DME 비행 점검',ils:'🛬 ILS 착륙 점검',mlat:'📡 MLAT 신호 포착',papi:'🔴 PAPI 접근각 점검'};
- const mgSites=()=>{const R=M.AIR&&M.AIR.RW;if(!R)return [];return [['vor',15,-118],['ils',R.x0+34,R.z-R.w/2-22],['papi',R.x0+28,R.z-R.w/2-10],['mlat',150,-30]]};
+ const mgSites=()=>{const R=M.AIR&&M.AIR.RW;if(!R)return [];const Q=R.w/18;return [['vor',22.5,-215],['ils',R.x0+34*Q,R.z-R.w/2-22],['papi',R.x0+60,R.z-R.w/2-10],['mlat',150,-30]]};/* 12/6 활주로 2배에 맞춰 */
  let MGO=null;
  const mgOpen=k=>{if(MGO)return;const wx=(window.__GWX?window.__GWX():'clear'),day=npcDay+1;let lv=Math.min(2,day>=5?1:0);if(wx==='rain')lv=Math.max(lv,2);
   const C=window.CAREER&&window.CAREER.get();const q=new URLSearchParams({k,ap:'별빛비행장',wx:wx==='clear'?'':wx,lv:String(lv),fac:k,sense:C&&C.sense?C.sense.join(','):'',hr:String(Math.floor(window.__HOUR())),season:['spring','summer','autumn','winter'][Math.floor((day-1)/7)%4]});
@@ -4214,12 +4231,15 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   ['01_picnic_table',58,6,0],['01_picnic_table',70,6,0],['17_trash_bin',73,11,0],['13_vending_machine',69,17,-90],['13_vending_machine',58,98,90],
   ['31_flower_box',-21.5,54,0],['31_flower_box',-15.5,56,0]/* 관사 데크 위 → 관사 앞길 건너 풀밭 (v225) */,['11_bicycle',-17,66,-70,.7],['12_well',-68,28,0],['07_safety_rope',-18,126,0],['07_safety_rope',-10,126,0],
   /* 터미널 앞 */['16_airport_seats',38,85,0],['16_airport_seats',50,85,0],['17_trash_bin',33,86,0],['02_street_lamp',30,82,0],['02_street_lamp',58,82,0],
-  /* 계류장 (비행기 사이 빈 칸) *//* 탑승 계단: ATR 72는 뒤쪽 왼편 문으로 탐 → 날개 뒤 꼬리 쪽, 기수(+z) 기준 왼쪽(+x)에 동체와 직각으로, 윗단이 문에 붙게 (v225) */['14_boarding_stairs',-5.7,-35.2,0],['14_boarding_stairs',14.3,-35.2,0],['18_tow_tractor',-33,-27,90],['08_luggage_cart',-27,-27,90],['08_luggage_cart',-36,-34,90],
+  /* 계류장 (비행기 사이 빈 칸) *//* 탑승 계단: ATR 72는 뒤쪽 왼편 문으로 탐 → 날개 뒤 꼬리 쪽, 기수(+z) 기준 왼쪽(+x)에 동체와 직각으로, 윗단이 문에 붙게 (v225) */['18_tow_tractor',-33,-27,90],['08_luggage_cart',-27,-27,90],['08_luggage_cart',-36,-34,90],
   ['09_maintenance_cart',45,-27,-90],['20_aircraft_tire_rack',53,-25,180],['19_fire_extinguisher_cabinet',-39,-24,90],['19_fire_extinguisher_cabinet',59,-30,-90],['03_safety_cone',41,-33,0],['03_safety_cone',41,-37,0],['03_safety_cone',41,-41,0],
   ['30_cctv_pole',-41,-21,135],['30_cctv_pole',61,-21,-135],
   /* 격납고 앞 */['27_barricade',-70,-23,0],['27_barricade',-56,-23,0],['20_aircraft_tire_rack',-75,-14,90],['03_safety_cone',-66,-24,0],['03_safety_cone',-60,-24,0],
-  /* 활주로·유도로 */['21_taxiway_sign',-65.5,-60.5,0],['21_taxiway_sign',65.5,-60.5,0],['26_papi',-52,-88,80]/* 12/2: 서쪽(90)에서 화면 쪽으로 10°만 */,['15_weather_station',-100,-48,30],
-  /* 공항 출입구 (울타리 틈) */['29_gate',18,-12.5,0]],1);
+  /* 활주로·유도로 */['15_weather_station',-100,-48,30],
+  /* 공항 출입구 (울타리 틈) */['29_gate',18,-12.5,0]],1).concat((()=>{/* 12/6 공항 2배: 새 좌표로 직접 (활주로·계류장 기준으로 계산) */const A=M.AIR,R=A.RW,T=A.TW,Q=R.w/18,K=1.2,span=27.05*K,len=27.17*K,clr=4.5*K,pitch=Math.ceil(span+clr+1),W=A.APRON.x1-A.APRON.x0,zs=T.z+(span/2+clr)+len-1.2,cx=i=>A.APRON.x0+W/2+(i-1)*pitch,te=T.z+T.w/2+3;
+   return [['14_boarding_stairs',cx(0)-7.1,zs,0,2],['14_boarding_stairs',cx(1)+12.9,zs,0,2],/* 탑승 계단: 비행기 2배라 계단도 2배 */
+    ['21_taxiway_sign',R.x0+8*Q+8*Q,te,0,1.6],['21_taxiway_sign',R.x1-8*Q-8*Q,te,0,1.6],['26_papi',R.x0+60,R.z-R.w/2-14,80,1.3]/* PAPI: 접지점(문턱+60) 옆 남쪽 */,
+    /* 정비 주기장 둘레 */['09_maintenance_cart',-122,-95,90],['20_aircraft_tire_rack',-150,-60,0],['03_safety_cone',-157,-85,0],['03_safety_cone',-119,-85,0],['03_safety_cone',-118,-85,0],['03_safety_cone',-81,-80,0],['03_safety_cone',-59.5,-80,0],['19_fire_extinguisher_cabinet',-158,-58,90]]})());
  const P3={list:[],fnt:[],lamp:[],papi:[],gate:[],aud:null};
  const p3Dec=o=>{const b=s=>{const r=atob(s),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u.buffer};
   const q=new Int16Array(b(o.p)),nn=new Int8Array(b(o.n)),cc=new Uint8Array(b(o.c)),N=q.length/3,P=new Float32Array(q.length),Nn=new Float32Array(q.length),C=new Float32Array(q.length);
@@ -5838,7 +5858,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const hit=(x,z,r)=>{const l=H.get(Math.floor(x/HC)+','+Math.floor(z/HC));if(l)for(const c of l)if((x-c[0])**2+(z-c[1])**2<(c[2]+r)**2)return true;return !!(window.koHit&&window.koHit(x,z,r))};
    /* 공항 보호구역 (활주로·유도로·계류장 + 여유, 항행시설 주변) */const AI=M.AIR;const inRW=(R2,x,z,m)=>x>R2.x0-m&&x<R2.x1+m&&Math.abs(z-R2.z)<R2.w/2+m;
    const NAV=[];try{for(const q of P3.list)if(/papi|taxiway_sign|cctv|weather|barricade|gate|cone/.test(q.k||''))NAV.push([q.x,q.z])}catch(e){}
-   const airP=(x,z)=>inRW(AI.RW,x,z,10)||inRW(AI.TW,x,z,6)||(x>AI.APRON.x0-6&&x<AI.APRON.x1+6&&z>AI.APRON.z0-6&&z<AI.APRON.z1+6)||AI.PRW.some(R2=>inRW(R2,x,z,10))||NAV.some(n=>Math.hypot(x-n[0],z-n[1])<7);
+   const airP=(x,z)=>inRW(AI.RW,x,z,10)||inRW(AI.TW,x,z,6)||(x>AI.APRON.x0-6&&x<AI.APRON.x1+6&&z>AI.APRON.z0-6&&z<AI.APRON.z1+6)||(AI.MNT&&x>AI.MNT.x0-6&&x<AI.MNT.x1+6&&z>AI.MNT.z0-6&&z<AI.MNT.z1+6)||AI.PRW.some(R2=>inRW(R2,x,z,10))||NAV.some(n=>Math.hypot(x-n[0],z-n[1])<7);
    const airZ=(x,z)=>{const o=MI(x,z);return o[1]<-14&&o[0]>-140&&o[0]<160};
    const treesN=(x,z)=>{let n=0;const l=H.get(Math.floor(x/HC)+','+Math.floor(z/HC));for(const t of (window.__TREES||[]))if(Math.abs(t[0]-x)<12&&Math.abs(t[1]-z)<12)n++;return n};
    MK={D,NX,NZ,X0,Z0,ci,SD,PD,BL,term,hit,airP,airZ,treesN};return MK};
