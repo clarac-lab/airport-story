@@ -3002,8 +3002,66 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const nOK=(x,z)=>!nSolid(x,z,.8)&&!nWater(x,z);
  const nGy=(x,z)=>{let y=groundLv(x,z)*TS;for(const d of(window.__DECKS||[]))if(Math.abs(x-d[0])<d[2]/2&&Math.abs(z-d[1])<d[3]/2)y=Math.max(y,d[4]);return y};
  const nBlock=o=>{let t=((typeof DAY!=='undefined')?DAY.t:.5)+(o||0);t-=Math.floor(t);return (t<.25||t>=.88)?'night':t<.38?'home':t<.72?'work':'eve'};
- const nAnchor=(n,bl,strict)=>{const nm=bl==='work'?n.work:bl==='eve'?'식당':n.home;const b=nB(nm)||(strict?null:(nB(n.home)||nB('관사')));if(!b)return null;/* 12/4 strict: 처음 나올 땐 자기 집·일터 건물이 불러와질 때까지 기다림 (예전엔 못 찾으면 관사 앞으로 → 다 같이 바글바글) */let ax=b.door[0],az=b.door[1]-2.5;
-  if(bl==='eve'){for(let k=0;k<12;k++){const x=ax+(Math.random()-.5)*14,z=az-Math.random()*8;if(nOK(x,z)){ax=x;az=z;break}}}return [ax,az]};
+ const nAnchor=(n,bl,strict)=>{const fp=bl&&bl.indexOf('free:')===0?bl.slice(5):null;if(fp==='낚시'){const q=sPond(n);if(q)return [q[0],q[1]]}const nm=fp?fp:bl==='work'?n.work:bl==='eve'?'식당':n.home;const b=nB(nm)||(strict?null:(nB(n.home)||nB('관사')));if(!b)return null;/* 12/4 strict: 처음 나올 땐 자기 집·일터 건물이 불러와질 때까지 기다림 (예전엔 못 찾으면 관사 앞으로 → 다 같이 바글바글) */let ax=b.door[0],az=b.door[1]-2.5;
+  if(bl==='eve'||(fp&&fp!=='낚시')){for(let k=0;k<12;k++){const x=ax+(Math.random()-.5)*14,z=az-Math.random()*8;if(nOK(x,z)){ax=x;az=z;break}}}return [ax,az]};
+ /* ==== 🗓 주민 일과 (12/7): 직업별 근무는 실제처럼 고정 + 쉬는 시간엔 좋아하는 곳을 그날그날 무작위로 ====
+    · atc(리아·하루): 주간(07~19)·야간(19~07) 2교대, 날마다 서로 바꿔 섬 → 밤에 관제탑에 가면 야간조가 있음. 야간 다음 오전엔 집에서 잠
+    · fire(선우진): 3일 주기 당번(하루 종일·밤까지 소방서) → 비번(오전까지 근무, 오후 자유) → 휴무
+    · day: 근무 시간 + 12~13시 점심은 좋아하는 곳 / shop: 가게 지키기 / off: 쉬는 요일(0=월)
+    · 자유 시간 장소는 (게임 날짜·주민·시간칸)으로 정해짐 → 새로고침해도 같은 날엔 같은 곳. '낚시' = 낚시 연못 물가 */
+ const SCH={ria:{j:'atc',ph:0,off:5,lk:['카페','터미널','주스가게','빵집']},haru:{j:'atc',ph:1,off:6,lk:['카페','식당','빵집','기념품점']},
+  han:{j:'day',w:[6,17],off:-1,lk:['식당','격납고','낚시']},ij:{j:'day',w:[8,17],off:2,lk:['낚시','식당','카페','낚시']},noah:{j:'day',w:[9,16],off:4,lk:['터미널','카페','낚시','식당']},
+  woojin:{j:'fire',ph:0,lk:['식당','주스가게','빵집']},sion:{j:'day',w:[9,17],off:3,lk:['박물관','온실','카페']},doc:{j:'day',w:[9,17],off:5,lk:['가공소','병원','식당','온실']},
+  sky:{j:'day',w:[9,18],off:0,lk:['주스가게','카페','낚시']},astro2:{j:'day',w:[9,17],off:0,lk:['기념품점','빵집','낚시']},taeo:{j:'day',w:[8,17],off:6,lk:['빵집','카페','식당']},
+  ian:{j:'shop',w:[10,17],lk:['기념품점','주스가게','카페']},miru:{j:'shop',w:[11,16],lk:['빵집','박물관','기념품점']},ham:{j:'shop',w:[9,17],lk:['축사','병원','주스가게','낚시']},
+  oh:{j:'shop',w:[7,21],lk:['빵집','카페']},sty:{j:'shop',w:[10,19],lk:['카페','빵집','주스가게']}};
+ const sHash=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296};
+ const sPd={};const sPondP=()=>{const L=(window.PROPS_||[]).filter(p=>p.type==='trap');return L.length?(L.find(q=>q.id==='pond')||L[0]):null};
+ const sPond=n=>{const k=n?n.k:'_';if(sPd[k])return sPd[k];const p=sPondP();if(!p)return null;const k0=Math.floor(sHash(k)*24);
+  for(let r=2.5;r<18;r+=.8)for(let q=0;q<24;q++){const a=(q+k0)/24*6.283,x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;if(nOK(x,z)&&canGo(x,z)!==null&&!Object.values(sPd).some(v=>Math.hypot(v[0]-x,v[1]-z)<2.2))return sPd[k]=[x,z,p.x,p.z]}return null};
+ const sPick=(n,sl)=>{const c=(SCH[n.k]||{}).lk||['식당'];const ok=c.filter(q=>q==='낚시'?!!sPondP():!!nB(q));const L=ok.length?ok:['식당'];return L[Math.floor(sHash((npcDay+1)+'|'+n.k+'|'+sl)*L.length)]};
+ const nSch=n=>{const S=SCH[n.k];let h=((typeof DAY!=='undefined')?DAY.t:.5)*24+(n.jo||0)*24;h=(h+24)%24;const d=npcDay+1,wd=(d-1)%7;n.sh='';
+  if(!S)return h<6||h>=22?'night':h<8.5?'home':h<17?'work':'eve';
+  const fr=sl=>'free:'+sPick(n,sl),sleep=h<6.5||h>=22;
+  if(S.j==='atc'){if(wd===S.off)return h<8||h>=22?'night':fr(h<12?'a':h<16?'b':'c');const N=((d+S.ph)%2)===1;n.sh=N?'N':'D';
+   if(!N)return h>=7&&h<19?'work':h>=19&&h<22?fr('e'):'night';
+   return h<7||h>=19?'work':h<13?'night':fr(h<16?'a':'b')}
+  if(S.j==='fire'){const c=(d+S.ph)%3;if(c===0){n.sh='당번';return 'work'}if(c===1)return h<9?'work':h<14||h>=22?'night':fr(h<18?'a':'b');return sleep?'night':h<9?'home':fr(h<13?'a':h<17?'b':'c')}
+  if(S.off===wd)return sleep?'night':h<9?'home':fr(h<12?'a':h<15?'b':h<18.5?'c':'d');
+  const a=S.w[0],b=S.w[1];if(h<6||h>=22)return 'night';if(h<a-1.5)return 'home';
+  if(h<b){if(S.j!=='shop'&&h>=12&&h<13)return fr('L');return 'work'}return h<19.5?fr('e1'):fr('e2')};
+ const SHLINE=n=>{const o=[];if(n.fol)o.push('어디로 갈까요? 따라갈게요!','같이 다니니까 좋네요.');if(n.sh==='N'&&n.bl==='work')o.push('야간 근무 중이에요. 밤하늘이 조용하네요.','밤엔 비행기가 적어서 더 집중돼요.');
+  if(n.sh==='D'&&n.bl==='work')o.push('오늘은 주간조예요. 내일은 야간이고요.');if(n.sh==='당번')o.push('오늘 당번이라 소방서를 지켜요.');if(n.bl==='free:낚시')o.push('오늘은 물고기가 잘 물까요?','쉿, 입질 오는 것 같아요.');
+  if(n.bl&&n.bl.indexOf('free:')===0&&n.bl!=='free:낚시')o.push('쉬는 시간이에요. '+n.bl.slice(5)+'에 잠깐 들렀어요.');return o};
+ window.__sch=()=>NPC.map(n=>[n.k,n.bl,n.sh||'',n.fol?1:0,n.fish?1:0]);
+ /* ---- 🚶 같이 다니자 (12/7): 쉬는 시간인 주민 1명이 뒤를 따라옴. 근무·잘 시간이 되면 인사하고 떠남. 플레이어가 낚시하면 옆 물가에서 같이 낚시 ---- */
+ const vFace=(ux,uz,cf,rx,rz)=>{const fa=ux*cf.x+uz*cf.z,sa=ux*rx+uz*rz;return fa>.55?'b':fa<-.55?'f':sa>0?'r':'l'};
+ const folTP=n=>{for(let k=0;k<14;k++){const a=Math.random()*6.283,x=P.x+Math.cos(a)*2.6,z=P.z+Math.sin(a)*2.6;if(nOK(x,z)&&canGo(x,z)!==null){n.x=x;n.z=z;n.op=0;n.stk=0;return true}}return false};
+ const folEnd=(n,msg)=>{n.fol=0;n.fish=0;n.fspot=null;n.bl=null;n.mode='idle';n.wait=.5;if(msg)npcBubble(n,0,msg)};
+ const folToggle=n=>{if(n.fol){folEnd(n,'네, 다음에 또 같이 다녀요!');return}const b=nSch(n);
+  if(b==='work'){npcBubble(n,0,n.sh==='N'?'야간 근무 중이라 자리를 비울 수 없어요. 쉬는 시간에 불러 주세요!':'지금은 근무 중이에요. 쉬는 시간에 다시 불러 주세요!');return}
+  for(const q of NPC)if(q.fol&&q!==n)folEnd(q,null);n.fol=1;n.mode='idle';n.stk=0;try{emote(n.k,'music',1.2)}catch(e){}npcBubble(n,0,'좋아요! 같이 가요.')};
+ const folFish=(n,dt)=>{if(n.fdT!==npcDay){n.fdT=npcDay;n.fgN=0;const h0=n.hp;hSet(n,n.hp+10);if(n.hp>h0){try{emote(n.k,'heart',1.3)}catch(e){}toast('🎣 '+n.nm+' 같이 낚시 ♡ +'+(n.hp-h0))}}
+  n.fct=(n.fct==null?20+Math.random()*25:n.fct)-dt;if(n.fct>0)return;n.fct=35+Math.random()*35;
+  if((n.fgN||0)<2&&Math.random()<.5){n.fgN=(n.fgN||0)+1;BAG['생선']=(BAG['생선']||0)+1;touch('생선');try{emote(n.k,'heart',1.2)}catch(e){}toast('🐟 '+n.nm+': "한 마리 낚았어요! 하나 드릴게요."')}else{try{emote(n.k,Math.random()<.5?'sparkle':'sweat',1.1)}catch(e){}}};
+ const folStep=(n,dt,cf,rx,rz)=>{if(window.__cvIn||window.__ghIn){n.v='f';return false}
+  const fsOn=FS.st!=='idle'&&FS.st!=='aim'&&FS.wx!=null;let tx=null,tz=null,fx=null,fz=null;
+  if(fsOn){if(!n.fspot){let dx=FS.wx-P.x,dz=FS.wz-P.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const sx=-dz,sz=dx,h0=canGo(P.x,P.z);
+    for(const sg of [1,-1,1.6,-1.6]){const x=P.x+sx*2.8*sg-dx*.3,z=P.z+sz*2.8*sg-dz*.3,h=canGo(x,z);if(nOK(x,z)&&h!==null&&(h0===null||Math.abs(h-h0)<.6)){n.fspot=[x,z,x+dx*6,z+dz*6];break}}
+    if(!n.fspot)n.fspot=[n.x,n.z,n.x+dx*6,n.z+dz*6]}tx=n.fspot[0];tz=n.fspot[1];fx=n.fspot[2];fz=n.fspot[3]}
+  else{n.fspot=null;const d=Math.hypot(P.x-n.x,P.z-n.z);if(d>45){folTP(n);return false}if(d>3.4){const k=2.4/d;tx=P.x+(n.x-P.x)*k;tz=P.z+(n.z-P.z)*k}}
+  let walking=false;const pd=Math.hypot(P.x-n.x,P.z-n.z);
+  if(tx!==null){const dx=tx-n.x,dz=tz-n.z,d=Math.hypot(dx,dz);if(d>.25){const st=Math.min(Math.min(9,2.6+Math.max(0,pd-4)*.9)*dt,d),nx=n.x+dx/d*st,nz=n.z+dz/d*st;const hN=canGo(nx,nz),hC=canGo(n.x,n.z);
+    if(!nOK(nx,nz)||hN===null||(hC!==null&&Math.abs(hN-hC)>.4)){n.stk=(n.stk||0)+dt;if(n.stk>1.4){if(fsOn){n.x=tx;n.z=tz;n.op=0;n.stk=0}else if(pd>5)folTP(n)}}else{n.stk=0;n.x=nx;n.z=nz;walking=true;n.v=vFace(dx/d,dz/d,cf,rx,rz)}}}
+  if(!walking){if(fx!==null&&Math.hypot(tx-n.x,tz-n.z)<.6){n.fish=1;const ux=fx-n.x,uz=fz-n.z,l=Math.hypot(ux,uz)||1;n.hd=Math.atan2(ux,uz);n.fdir=[ux/l,uz/l];n.v=vFace(ux/l,uz/l,cf,rx,rz);folFish(n,dt)}else n.v='f'}
+  return walking};
+ /* 낚싯대: 낚시 중인 주민 손에 (도트·3D 공통, 몸 오른쪽 앞) */
+ const rodStep=(n,t)=>{const on=n.fish&&!n.inside&&n.op>.3&&n.fdir;if(!on){if(n.rod)n.rod.visible=false;return}
+  if(!n.rod){const g=new THREE.Group();const cg=new THREE.CylinderGeometry(.035,.07,3.8,6);cg.translate(0,1.9,0);const rm=new THREE.Mesh(cg,new THREE.MeshLambertMaterial({color:0x8a5a34}));rm.rotation.order='YXZ';g.add(rm);
+   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xf4f0e6,transparent:true,opacity:.75}));ln.frustumCulled=false;g.add(ln);g.userData={rm,ln};n.g.add(g);n.rod=g}
+  const g=n.rod;g.visible=true;const dx=n.fdir[0],dz=n.fdir[1],sx=-dz,sz=dx,pt=.9+Math.sin(t*1.3+n.x)*.05,bx=dx*.35+sx*.55,bz=dz*.35+sz*.55,by=2.1,L=3.8;
+  const rm=g.userData.rm;rm.position.set(bx,by,bz);rm.rotation.set(pt,Math.atan2(dx,dz),0);rm.material.opacity=n.op;
+  const tx=bx+dx*Math.sin(pt)*L,ty=by+Math.cos(pt)*L,tz=bz+dz*Math.sin(pt)*L,a=g.userData.ln.geometry.attributes.position;a.setXYZ(0,tx,ty,tz);a.setXYZ(1,tx+dx*1.6,-.4+Math.sin(t*2+n.z)*.06,tz+dz*1.6);a.needsUpdate=true};
  const npcTex={};const nTex=(k,v)=>{const id=k+v;if(!npcTex[id]){const t=new THREE.TextureLoader().load(window.NPCSPR[k][v]);t.encoding=THREE.sRGBEncoding;t.magFilter=THREE.NearestFilter;npcTex[id]=t}return npcTex[id]};
  /* 나중에 3D 모델로 바꿀 자리: 지금은 도트 판(Sprite) */
  const npcMesh=k=>{const m=new THREE.SpriteMaterial({map:nTex(k,'f'),transparent:true,alphaTest:.3});const sp=new THREE.Sprite(m);sp.center.set(.5,0);
@@ -3036,7 +3094,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const n3dStep=(n,M,dt)=>{const sp=n.g.userData.sp,by=sp.position.y;sp.position.y=0;/* 몸짓(통통 뛰기)은 도트 판 높이로 들어옴 → 3D 몸에 옮김 */
   const px=M.px===undefined?n.x:M.px,pz=M.pz===undefined?n.z:M.pz,ddx=n.x-px,ddz=n.z-pz,dd=Math.hypot(ddx,ddz);M.px=n.x;M.pz=n.z;
   const mv=dd>.004&&dd<2;/* 순간이동(집 안팎·이야기 자리)은 걷기로 안 침 */M.mvT=mv?.15:Math.max(0,(M.mvT||0)-dt);const wk=M.mvT>0;
-  let tg=null;if(mv)tg=Math.atan2(ddx,ddz);else if(n.mode==='talk')tg=Math.atan2(P.x-n.x,P.z-n.z);else if(n.ep&&n.hd!==undefined)tg=n.hd;
+  let tg=null;if(mv)tg=Math.atan2(ddx,ddz);else if(n.mode==='talk')tg=Math.atan2(P.x-n.x,P.z-n.z);else if((n.ep||n.fish)&&n.hd!==undefined)tg=n.hd;
   if(tg!==null){let a=tg-M.hd;a=Math.atan2(Math.sin(a),Math.cos(a));M.hd+=a*Math.min(1,dt*10)}
   M.root.rotation.y=M.hd;M.root.position.y=wk?0:by;
   M.w+=((wk?1:0)-M.w)*Math.min(1,dt*8);if(M.ac.idle)M.ac.idle.setEffectiveWeight(1-M.w);if(M.ac.walk)M.ac.walk.setEffectiveWeight(M.w);M.mx.update(dt);
@@ -3045,7 +3103,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const npcSetup=()=>{if(!window.NPCSPR){if(!npcInit){npcInit=1;const sc=document.createElement('script');sc.src='b/npc.js';document.head.appendChild(sc)}return}
   if(!(window.SOLID||[]).length||NPC.length>=NPCDEF.length)return;if(NPC.length&&(npcSetup.c=(npcSetup.c||0)+1)%90)return;/* 12/4 건물이 늦게 불러와져 집·일터를 못 찾은 주민은 나중에 다시 (예전엔 처음 한 번만 → 3명만 나옴) */const bl=nBlock();
   for(const [k,nm,home,work] of NPCDEF){if(!window.NPCSPR[k]||NPC.some(q=>q.k===k))continue;const n={k,nm,home,work,hearts:0,hp:0,td:-1,gd:-1,gw:[-1,0],ts:[],mode:'idle',wait:Math.random()*3,op:1,bl:null,v:'f',jo:(Math.random()-.5)*.05};/* 12/3 jo: 사람마다 나오고 들어가는 시각을 ±36분 어긋나게 → 한꺼번에 몰리지 않음 */
-   const bl2=nBlock(n.jo),ins=bl2==='night'||bl2==='home',a=nAnchor(n,bl2,!ins&&(npcSetup.c||0)<90*40);if(!a)continue;n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*4;n.z=a[1]+(Math.random()-.5)*4;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}
+   const bl2=nSch(n),ins=bl2==='night'||bl2==='home',a=nAnchor(n,bl2,!ins&&(npcSetup.c||0)<90*40);if(!a)continue;n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*4;n.z=a[1]+(Math.random()-.5)*4;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}
    n.g=npcMesh(k);S.add(n.g);n.bl=bl2;if(ins){n.inside=1;n.op=0;n.g.visible=false}else n.op=0;NPC.push(n)}/* 집 안 시간이면 집 안에서 시작, 아니면 자기 일터·식당 앞에서 서서히 나타남 (건물 못 찾으면 최대 약 1분 기다림) */
   if(npcLoad){npcApply(npcLoad);if(NPC.length>=NPCDEF.length)npcLoad=null}};
  const npcApply=d=>{if(!d)return;if(d.day!=null)npcDay=d.day;for(const n of NPC){const h=d.h&&d.h[n.k];if(h){n.td=h[1];n.gd=h[2];/* 12/4 하트 → 점수(예전 저장: 하트×250) */hSet(n,h[3]!=null?h[3]:(h[0]||0)*HP.heart);if(h[4])n.gw=h[4];if(h[5])n.ts=h[5]}}};
@@ -3055,33 +3113,35 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const npcStep=(t,dt)=>{npcSetup();if(!NPC.length)return;const T=(typeof DAY!=='undefined')?DAY.t:.5;if(npcLT!==null&&npcLT>.9&&T<.1){npcDay++;hDecay()}npcLT=T;dlgLoad();
   const bl=nBlock();cam.getWorldDirection(cf);cf.y=0;cf.normalize();const rx=-cf.z,rz=cf.x;
   const lit=T<.22||T>.82?.5:T<.28?.5+(T-.22)/.06*.5:T>.76?1-(T-.76)/.06*.5:1;
-  for(const n of NPC){const bl=nBlock(n.jo);/* 12/3 사람마다 시각 어긋남 */
+  for(const n of NPC){if(n.fol){const b2=nSch(n);if(b2==='work'||b2==='night'||b2==='home')folEnd(n,b2==='work'?'이제 일하러 가 볼게요! 같이 다녀서 즐거웠어요.':'이제 들어가 쉴게요. 오늘 즐거웠어요!')}const bl=n.fol?n.bl:nSch(n);/* 12/3 사람마다 시각 어긋남 */
    if(n.bl!==bl&&!n.ep){n.bl=bl;n.mode='move'}
    if(n.mode==='move'){n.op=Math.max(0,n.op-dt*1.6);if(n.op<=0){if(bl==='night'||bl==='home'){/* 12/3: 아침(출근 전)엔 각자 집 안 — 시작할 때 관사 앞에 몰려 있던 것 */n.inside=1;n.g.visible=false;n.mode='idle'}else{const a=nAnchor(n,bl);if(a){n.ax=a[0];n.az=a[1];n.x=a[0]+(Math.random()-.5)*3;n.z=a[1]+(Math.random()-.5)*3;if(!nOK(n.x,n.z)){n.x=a[0];n.z=a[1]}}n.inside=0;n.g.visible=true;n.mode='idle';n.wait=1+Math.random()*2}}}
    else if(!n.inside&&n.op<1)n.op=Math.min(1,n.op+dt*1.6);
    if(n.inside)continue;
-   let walking=false;
-   if(n.mode==='talk'){n.wait-=dt;if(n.wait<=0)n.mode='idle';n.v='f'}
+   let walking=false;n.fish=0;
+   if(n.fol&&!n.ep&&n.mode!=='talk'){walking=folStep(n,dt,cf,rx,rz)}
+   else if(n.mode==='talk'){n.wait-=dt;if(n.wait<=0)n.mode='idle';n.v='f'}
    else if(n.mode==='idle'){n.wait-=dt;if(n.wait<=0){for(let k=0;k<8;k++){const x=n.ax+(Math.random()-.5)*12,z=n.az+(Math.random()-.5)*10;const h=canGo(x,z),h0=canGo(n.x,n.z);if(nOK(x,z)&&h!==null&&h0!==null&&Math.abs(h-h0)<.5){n.tx=x;n.tz=z;n.mode='walk';break}}/* 같은 단 안에서만 목적지 고름 */if(n.mode!=='walk')n.wait=2}n.v='f'}
    else if(n.mode==='walk'){const dx=n.tx-n.x,dz=n.tz-n.z,d=Math.hypot(dx,dz);if(d<.3){n.mode='idle';n.wait=2+Math.random()*5}else{const sp=2.4*dt,nx=n.x+dx/d*sp,nz=n.z+dz/d*sp;const hN=canGo(nx,nz),hC=canGo(n.x,n.z);/* 절벽을 뚫고 오르내리지 않게 (계단·완만한 곳만) */if(!nOK(nx,nz)||hN===null||(hC!==null&&Math.abs(hN-hC)>.4)){n.mode='idle';n.wait=1.5}else{n.x=nx;n.z=nz;walking=true;const ux=dx/d,uz=dz/d,fa=ux*cf.x+uz*cf.z,sa=ux*rx+uz*rz;n.v=fa>.55?'b':fa<-.55?'f':sa>0?'r':'l'}}}
-   /* 단 가장자리에 걸쳐도 몸이 절벽 속에 묻히지 않게: 발 둘레 중 가장 높은 땅 */const hy=canGo(n.x,n.z),y=Math.max(nGy(n.x,n.z),hy===null?-1e9:hy);n.g.position.set(n.x,y,n.z);if(n.g.userData.m3){n3dStep(n,n.g.userData.m3,dt);n.g.userData.sh.material.opacity=Math.min(.4,.32*CHL.cs())*n.op;continue}const sp=n.g.userData.sp,m=sp.material;
+   if(!n.fol&&n.bl==='free:낚시'&&n.mode==='idle'){const q=sPond(n);if(q&&Math.hypot(q[0]-n.x,q[1]-n.z)<4){n.wait=Math.max(n.wait,3);n.fish=1;const ux=q[2]-n.x,uz=q[3]-n.z,l=Math.hypot(ux,uz)||1;n.fdir=[ux/l,uz/l];n.hd=Math.atan2(ux,uz);n.v=vFace(ux/l,uz/l,cf,rx,rz)}}
+   /* 단 가장자리에 걸쳐도 몸이 절벽 속에 묻히지 않게: 발 둘레 중 가장 높은 땅 */const hy=canGo(n.x,n.z),y=Math.max(nGy(n.x,n.z),hy===null?-1e9:hy);n.g.position.set(n.x,y,n.z);try{rodStep(n,t)}catch(e){window.__rodErr=e.message}if(n.g.userData.m3){n3dStep(n,n.g.userData.m3,dt);n.g.userData.sh.material.opacity=Math.min(.4,.32*CHL.cs())*n.op;continue}const sp=n.g.userData.sp,m=sp.material;
    if(m.map!==nTex(n.k,n.v)){m.map=nTex(n.k,n.v);m.needsUpdate=true}
    const img=m.map.image;const ar=img&&img.width?img.width/img.height:.5;sp.scale.set(NH*ar*(img&&img.height?img.height/128:1),NH*(img&&img.height?img.height/128:1),1);
    sp.position.y=walking?Math.abs(Math.sin(t*9+n.x))*.18:0;m.opacity=n.op;m.color.setScalar(lit);n.g.userData.sh.material.opacity=.28*n.op}
-  try{epStep(t,dt)}catch(e){window.__epErr=e.message}npcBubbleStep()};
+  try{epStep(t,dt)}catch(e){window.__epErr=e.message}npcBubbleStep();try{sellStep()}catch(e){window.__sellErr=e.message}};
  const npcNear=()=>{if(DW.on)return null;let b=null,bd=4.2;for(const n of NPC){if(n.inside||n.op<.6||n.ep)continue;const d=Math.hypot(P.x-n.x,P.z-n.z);if(d<bd){bd=d;b=n}}return b};
  /* 말풍선 */
  const NBc=document.createElement('style');NBc.textContent=`#npcb{position:fixed;z-index:60;transform:translate(-50%,-100%);background:#fffaf2;border:2px solid #e6d6f0;border-radius:16px;padding:7px 11px;font:600 13px/1.45 Jua,system-ui,sans-serif;color:#4a3b52;max-width:240px;box-shadow:0 4px 14px #0003;display:none}#npcb b{color:#7a4fb0}#npcb .hh{color:#e0607a;font-size:12px}#npcb button{border:0;border-radius:10px;background:#ffe3ec;color:#a0405a;font:inherit;font-size:12px;padding:3px 9px;margin:4px 3px 0 0}#npcb .gl{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}#npcb .gl button{background:#f1ecfa;color:#5a4a7a}`;document.head.appendChild(NBc);
  const NBd=document.createElement('div');NBd.id='npcb';document.body.appendChild(NBd);['pointerdown','touchstart','mousedown'].forEach(e=>NBd.addEventListener(e,ev=>ev.stopPropagation(),{passive:true}));
  let nbN=null,nbT=0;const nbv=new THREE.Vector3();
  const hearts=n=>'♥'.repeat(n.hearts)+'<span style="opacity:.3">'+'♥'.repeat(Math.max(0,10-n.hearts))+'</span>'+(typeof hBar==='function'?hBar(n):'');
- const npcLine=n=>{const bl=n.bl,c=[...NLINE.any];if(NLINE[bl])c.push(...NLINE[bl],...NLINE[bl]);if(NLINE[n.k])c.push(...NLINE[n.k],...NLINE[n.k]);try{if(SNOW.target>.5)c.push(...NLINE.snow,...NLINE.snow);else if(WX.target>.5)c.push(...NLINE.rain,...NLINE.rain)}catch(e){}return c[Math.floor(Math.random()*c.length)]};
+ const npcLine=n=>{const bl=(n.bl||'').indexOf('free:')===0?'eve':n.bl,c=[...NLINE.any];try{const x=SHLINE(n);if(x.length)c.push(...x,...x,...x)}catch(e){}if(NLINE[bl])c.push(...NLINE[bl],...NLINE[bl]);if(NLINE[n.k])c.push(...NLINE[n.k],...NLINE[n.k]);try{if(SNOW.target>.5)c.push(...NLINE.snow,...NLINE.snow);else if(WX.target>.5)c.push(...NLINE.rain,...NLINE.rain)}catch(e){}return c[Math.floor(Math.random()*c.length)]};
  const npcTalk=n=>{if(DW.on||n.ep)return;n.mode='talk';n.wait=7;let gain=0;if(n.td!==npcDay){n.td=npcDay;if(n.hearts<HP.max){const h0=n.hp;hSet(n,n.hp+HP.talk);gain=n.hp-h0}}
   if(gain)XP(2,'대화');bdAdd('talk');BD.tk[n.k]=1;
   /* 12/4 하루 첫 대화: 조건 맞는 선택형 대화 주제가 있으면 대화창으로 → 끝나면 하트·선물 말풍선 */
   const q=gain&&tkPick(n);if(q){tkRun(n,q).then(()=>npcBubble(n,gain,'또 이야기해요!'));return}npcBubble(n,gain,npcLine(n))};
  const npcBubble=(n,gain,line)=>{nbN=n;nbT=7;const gs=gWeek(),gc=(n.gw&&n.gw[0]===gs)?n.gw[1]:0,gTxt=n.gd===npcDay?' (오늘 줬어요)':gc>=HP.giftWeek?' (이번 주 2번 줬어요)':'';
-  NBd.innerHTML=`<b>${n.nm}</b>${gain?` <span class="hh">♡ +${gain}</span>`:''}<br>${line}<div class="hh">${hearts(n)}</div><button id="nbG">🎁 선물하기${gTxt}</button>`;NBd.style.display='block';SND.play('tap',.4);
+  NBd.innerHTML=`<b>${n.nm}</b>${gain?` <span class="hh">♡ +${gain}</span>`:''}<br>${line}<div class="hh">${hearts(n)}</div><button id="nbG">🎁 선물하기${gTxt}</button><button id="nbF">${n.fol?'👋 이제 가도 돼요':'🚶 같이 다니자'}</button>`;NBd.style.display='block';SND.play('tap',.4);{const fb=document.getElementById('nbF');if(fb)fb.onclick=()=>folToggle(n)}
   const gb=document.getElementById('nbG');gb.onclick=()=>{if(n.gd===npcDay){toast('오늘은 이미 선물했어요');return}const g2=(n.gw&&n.gw[0]===gWeek())?n.gw[1]:0;if(g2>=HP.giftWeek){toast(`${n.nm}에겐 이번 주에 선물을 두 번 했어요 (게임 7일마다 2번)`);return}
    const it=Object.keys(BAG).filter(k=>BAG[k]>0).sort((a,b)=>BAG[b]-BAG[a]).slice(0,8);
    if(!it.length){toast('줄 물건이 없어요');return}nbT=12;NBd.innerHTML=`<b>${n.nm}</b>에게 뭘 줄까요?<div class="gl">${it.map(k=>`<button data-k="${k}">${ICON[k]||''} ${k}${window.__COOKED&&window.__COOKED.has(k)?' '+'★'.repeat(window.qStarOf(k)):''} ×${BAG[k]}</button>`).join('')}</div>`;
@@ -3091,6 +3151,52 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const npcBubbleStep=()=>{if(!nbN)return;if(DW.on){NBd.style.display='none';return}nbT-=1/60;if(nbT<=0||nbN.inside||Math.hypot(P.x-nbN.x,P.z-nbN.z)>9){NBd.style.display='none';nbN=null;return}
   nbv.set(nbN.x,nGy(nbN.x,nbN.z)+NH+.6,nbN.z).project(cam);if(nbv.z>1){NBd.style.display='none';return}const r=R.domElement.getBoundingClientRect();NBd.style.display='block';NBd.style.left=(r.left+(nbv.x+1)/2*r.width)+'px';NBd.style.top=(r.top+(1-nbv.y)/2*r.height)+'px'};
 
+ /* ==== 💰 음식 팔기 (12/7): ✈ 기내식 카트(터미널 옆, 공항 음식) · 🍲 오 사장 주방 상자(식당 앞, 일반 음식) ====
+    · 값 = 재료값 합 × 단계 배수(1차 가공 1.5 · 요리 1.7 · 기내식 포장 2.0) ÷ 만들어지는 개수 + 만드는 시간 × 0.3
+      2차 가공품이 2개 이상 들어가면 정성 보너스 ×1.2 · 화구 요리 별 ★1 ×1 · ★2 ×1.2 · ★3 ×1.5
+    · 오늘의 인기 3종(두 곳 합쳐): 게임 날짜로 정해지는 20~50%(5% 단위) 웃돈 → 새로고침해도 그날은 그대로
+    · 숫자는 SELL 한 곳에서 고침. 돈은 경력(CAREER).coins에 쌓임(별빛 일지 '오늘 늘어난 골드') */
+ const SELL=window.__SELLCFG={t1:1.5,t2:1.7,t3:2.0,care:1.2,timeK:.3,star:[1,1,1.2,1.5],hot:3,hotMin:20,hotMax:50,
+  raw:{'우유':6,'달걀':5,'꿀':8,'생선':10,'버섯':6,'사과':5,'블루베리':5,'오렌지':5,'커피 체리':4,'작은 민물새우':3}};
+ const SLT1=['01_grain_mill','02_dairy_processor','03_coffee_roaster','02_blender_juicer','01_coffee_machine','03_aging_barrels','04_drying_rack'],SLT2=['cozy_stone_oven','01_cooking_station','05_smokehouse'],SLT3=['03_inflight_meal_packing'];
+ const SLCROP={wheat:'밀',rice:'벼',potato:'감자',tomato:'토마토',bean:'콩',strawberry:'딸기',herb:'허브',carrot:'당근',cabbage:'양배추',corn:'옥수수',pumpkin:'호박',onion:'양파'};
+ const SLRC={};for(const st of [...SLT3,...SLT2,...SLT1])(RC[st]||[]).forEach(r=>{if(!SLRC[r[0]])SLRC[r[0]]={st,r}});
+ const sxTier=k=>{const o=SLRC[k];return !o?0:SLT3.includes(o.st)?3:SLT2.includes(o.st)?2:1};
+ const SLV={};const sxVal=(k,dep)=>{if(SLV[k]!=null)return SLV[k];if((dep||0)>8)return 5;let v=null;const o=SLRC[k];
+  if(!o){const e=window.__CROP_ECO||{};for(const c in SLCROP)if(SLCROP[c]===k&&e[c])v=e[c][1];if(v==null)v=SELL.raw[k]!=null?SELL.raw[k]:5}
+  else{const [nm,cnt,ing,tm]=o.r;let sm=0,hi=0;for(const i in ing){sm+=sxVal(i,(dep||0)+1)*ing[i];if(sxTier(i)>=2)hi+=ing[i]}const tr=sxTier(k),m=tr===3?SELL.t3:tr===2?SELL.t2:SELL.t1;v=sm*m/(cnt||1)*(hi>=2?SELL.care:1)+(tm||0)*SELL.timeK}
+  return SLV[k]=Math.max(1,Math.round(v))};
+ const SLAIR=new Set(['기내식 도시락','디저트 박스','아메리카노','카페라떼','허니라떼','블루베리 머핀','식빵',...(RC['02_blender_juicer']||[]).map(r=>r[0])]);
+ const SLGEN=new Set();for(const st of ['cozy_stone_oven','01_cooking_station','05_smokehouse','03_aging_barrels','04_drying_rack','02_dairy_processor'])(RC[st]||[]).forEach(r=>{if(!SLAIR.has(r[0]))SLGEN.add(r[0])});
+ const sxHot=()=>{const d=npcDay+1;if(sxHot.d===d)return sxHot.v;const all=[...SLAIR,...SLGEN].sort(),v=[],nS=(SELL.hotMax-SELL.hotMin)/5+1;
+  for(let i=0;v.length<Math.min(SELL.hot,all.length)&&i<60;i++){const k=all[Math.floor(sHash('hot|'+d+'|'+i)*all.length)];if(!v.some(q=>q[0]===k))v.push([k,SELL.hotMin+5*Math.floor(sHash('pct|'+d+'|'+k)*nS)])}sxHot.d=d;return sxHot.v=v};
+ const sxPrice=(k,st)=>{const h=sxHot().find(q=>q[0]===k);return Math.round(sxVal(k)*(COOKED.has(k)?(SELL.star[st||3]||1):1)*(h?1+h[1]/100:1))};
+ window.__sell={val:k=>sxVal(k),price:(k,st)=>sxPrice(k,st),hot:()=>sxHot(),air:[...SLAIR],gen:[...SLGEN]};
+ const sxCoins=()=>{try{const C=window.CAREER&&window.CAREER.get();return C?(C.coins||0):0}catch(e){return 0}};
+ const sxAdd=g=>{try{const C=window.CAREER&&window.CAREER.get();if(C){C.coins=(C.coins||0)+g;if(window.CAREER.carHud)window.CAREER.carHud()}}catch(e){}};
+ {const st=document.createElement('style');st.textContent=`#sellb{position:fixed;z-index:58;transform:translate(-50%,-100%);display:none;border:2px solid #fff;border-radius:999px;background:linear-gradient(135deg,#fff3c9,#ffe0ea);color:#7a4f2a;font:600 13px Jua,system-ui,sans-serif;padding:6px 14px;box-shadow:0 3px 10px #0003;cursor:pointer}
+  #sellw{position:fixed;z-index:400;left:50%;top:50%;transform:translate(-50%,-50%);display:none;width:min(420px,92vw);max-height:78vh;overflow:auto;background:#fffaf2;border:3px solid #f1dcc0;border-radius:22px;padding:12px 14px;font:600 13px/1.45 Jua,system-ui,sans-serif;color:#5a4232;box-shadow:0 8px 26px #0004}
+  #sellw .hd{display:flex;align-items:center;justify-content:space-between;font-size:15px}#sellw .hd small{color:#b08a5a;margin-left:6px}#sellw .x{border:0;background:#f3e6d6;border-radius:50%;width:28px;height:28px;font:inherit;cursor:pointer}
+  #sellw .hot{margin:8px 0;padding:6px 8px;background:#fff0e0;border-radius:12px;font-size:12px;color:#b5562a}#sellw .hot span{display:inline-block;margin:2px 6px 2px 0;background:#fff;border-radius:999px;padding:1px 8px}
+  #sellw .it{display:flex;align-items:center;gap:6px;padding:6px 4px;border-bottom:1px dashed #eadbc8}#sellw .it.on{background:#fff6d8;border-radius:10px}#sellw .it i{font-style:normal;font-size:18px;width:24px;text-align:center}#sellw .it span{flex:1}#sellw .it small{color:#a07040}#sellw .it em{color:#e0a020;font-style:normal}
+  #sellw .it button{border:0;border-radius:10px;background:#ffe3c4;color:#8a4f1a;font:inherit;font-size:12px;padding:4px 9px;cursor:pointer}#sellw .em{padding:14px 4px;color:#9a7a5a;text-align:center}`;document.head.appendChild(st)}
+ const SLB=document.createElement('button');SLB.id='sellb';document.body.appendChild(SLB);const SLW=document.createElement('div');SLW.id='sellw';document.body.appendChild(SLW);
+ [SLB,SLW].forEach(el=>['pointerdown','touchstart','mousedown'].forEach(e=>el.addEventListener(e,ev=>ev.stopPropagation(),{passive:true})));
+ const sxOut=()=>[[window.__mcart,'air','✈ 기내식 카트','공항 음식'],[window.__kbox,'gen','🍲 오 사장 주방 상자','일반 음식']].filter(o=>o[0]);
+ let sxNear=null,sxCur=null;
+ const sxOpen=o=>{sxCur=o;const acc=o[1]==='air'?SLAIR:SLGEN,oth=o[1]==='air'?SLGEN:SLAIR,hot=sxHot();const its=Object.keys(BAG).filter(k=>BAG[k]>0&&acc.has(k)).sort((a,b)=>sxPrice(b)-sxPrice(a));const oc=Object.keys(BAG).some(k=>BAG[k]>0&&oth.has(k));
+  SLW.innerHTML=`<div class="hd"><span><b>${o[2]}</b><small>${o[3]}을 사요 · 내 돈 ${sxCoins()}G</small></span><button class="x">✕</button></div><div class="hot">🔥 오늘의 인기 ${hot.map(h=>`<span>${ICON[h[0]]||''} ${h[0]} ↑${h[1]}%</span>`).join('')}</div>`+
+   (its.length?its.map(k=>{const st=COOKED.has(k)?window.qStarOf(k):0,pr=sxPrice(k,st||3),h=hot.find(q=>q[0]===k);return `<div class="it${h?' on':''}"><i>${ICON[k]||'🍽'}</i><span>${k}${st?` <em>${'★'.repeat(st)}</em>`:''} ×${BAG[k]}<br><small>개당 ${pr}G${h?' · 🔥 오늘 +'+h[1]+'%':''}</small></span><button data-k="${k}" data-n="1">1개</button><button data-k="${k}" data-n="a">모두</button></div>`}).join('')
+   :`<div class="em">여기서 사는 음식이 가방에 없어요.${oc?'<br>'+(o[1]==='air'?'일반 음식은 식당 앞 오 사장님 상자에 가져가 보세요.':'공항 음식은 터미널 옆 기내식 카트에 가져가 보세요.'):''}</div>`);
+  SLW.style.display='block';SLW.querySelector('.x').onclick=()=>{SLW.style.display='none';sxCur=null};
+  SLW.querySelectorAll('.it button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=b.dataset.n==='a'?BAG[k]:1;let g=0,m=0;for(let i=0;i<c&&BAG[k]>0;i++){const sv=COOKED.has(k)&&window.qUse?(window.qUse(k,1,false)||3):3;g+=sxPrice(k,sv);BAG[k]--;m++}if(BAG[k]<=0)delete BAG[k];
+   sxAdd(g);toast('💰 '+k+' '+m+'개 → +'+g+'G');try{SND.play('get',.5)||SND.done()}catch(e){}try{bdAdd('sell')}catch(e){}sxOpen(o)})};
+ const sellStep=()=>{let b=null,bd=5.5;for(const o of sxOut()){const d=Math.hypot(P.x-o[0][0],P.z-o[0][1]);if(d<bd){bd=d;b=o}}sxNear=b;
+  if(sxCur&&(!b||b[1]!==sxCur[1])){SLW.style.display='none';sxCur=null}
+  if(!b||DW.on||sxCur){SLB.style.display='none';return}
+  nbv.set(b[0][0],nGy(b[0][0],b[0][1])+4.6,b[0][1]).project(cam);if(nbv.z>1){SLB.style.display='none';return}const r=R.domElement.getBoundingClientRect();
+  SLB.style.display='block';SLB.style.left=(r.left+(nbv.x+1)/2*r.width)+'px';SLB.style.top=(r.top+(1-nbv.y)/2*r.height)+'px';SLB.textContent=(b[1]==='air'?'✈':'🍲')+' 음식 팔기'};
+ SLB.onclick=()=>{if(sxNear)sxOpen(sxNear)};window.__sellOpen=t=>{const o=sxOut().find(q=>q[1]===t);if(o)sxOpen(o)};window.__dbgT=t=>{try{DAY.jump(t)}catch(e){return e.message}};window.__dbgP=(x,z)=>{P.x=x;P.z=z;return [P.x,P.z]};window.__dbgPos=()=>[P.x,P.z];window.__folT=k=>{const n=NPC.find(q=>q.k===k);if(n)folToggle(n);return n?[n.fol,n.bl]:null};
  /* ==== 💬 주민 대화창 · 선택형 대화 32개 · 머리 위 감정 말풍선 · 구경하는 사건 20개 (12/4) ====
     · 데이터: b/dlg.js (airport_npc_dialogue_trees_v2.json 변환, 주민 ID는 게임 ID로). 주민이 처음 나올 때 불러옴
     · 하트(스타듀 방식, 12/4): 하트 1개 = 250점, 최대 10개. 하루 첫 대화 +20 · 선물은 주민마다 게임 7일에 2번(아주 좋아함 +80 · 좋아함 +45 · 보통 +20 · 싫어함 −20)
