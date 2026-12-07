@@ -6355,9 +6355,9 @@ window.CRAFT=CRAFT;{/* 글씨체 바꿔 보기: 왼쪽 위 좌표 상자를 누�
     · 부품이 한 번이라도 움직이거나(프로펠러·문) 보이기/재질/개수가 바뀌면 그 부품은 합치기에서 빼고 따로 그림 → 모양·움직임 그대로
     · 반투명·여러 재질·스킨·모프·renderOrder·부품 좌표 쓰는 셰이더(바람 등)·개체 색이 있는 인스턴스는 안 합침
     · 끄기: 주소에 #nostb (전후 비교용) */
- {const ST={on:/[#&]stb/.test(location.hash),/* 12/7: 아직 검증 중이라 기본은 꺼둠 → 주소 끝 #stb 로 켜서 시험 */E:new Map(),queue:[],t:0,stat:{entries:0,proxies:0,hidden:0,dirty:0}};window.__STB=ST;
+ {const ST={on:!/nostb/.test(location.hash),/* 끄기: 주소 끝 #nostb */E:new Map(),queue:[],t:0,stat:{entries:0,proxies:0,hidden:0,dirty:0}};window.__STB=ST;
   const LAY=31;cam.layers.enable(LAY);try{sun.shadow.camera.layers.enable(LAY)}catch(e){}
-  const CELL=40,MIN=4,IMAX=32;const tmpM=new THREE.Matrix4(),tmpI=new THREE.Matrix4(),inv=new THREE.Matrix4(),nm3=new THREE.Matrix3(),v3=new THREE.Vector3(),ID=new THREE.Matrix4();
+  const CELL=(window.__stbCell||20),MIN=4,IMAX=32;const tmpM=new THREE.Matrix4(),tmpI=new THREE.Matrix4(),inv=new THREE.Matrix4(),nm3=new THREE.Matrix3(),v3=new THREE.Vector3(),ID=new THREE.Matrix4();
   const effVis=(o,root)=>{for(let p=o;p&&p!==root;p=p.parent)if(!p.visible)return false;return root?root.visible:true};
   const okMat=m=>!(!m||Array.isArray(m)||(m.transparent&&!(m.opacity>=.99&&m.depthWrite&&!m.map&&!m.alphaMap&&m.blending===THREE.NormalBlending))||m.isShaderMaterial||m.isRawShaderMaterial||
    (m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile&&!(window.__WSAFE&&window.__WSAFE.has(m.onBeforeCompile))));
@@ -6390,14 +6390,16 @@ window.CRAFT=CRAFT;{/* 글씨체 바꿔 보기: 왼쪽 위 좌표 상자를 누�
    const objs=[];if(root)root.traverse(o=>{if((okMesh(o)||okInst(o))&&!e.movers.has(o)&&effVis(o,root))objs.push(o)});else for(const o of e.list){if(o.parent&&!e.movers.has(o)&&effVis(o,null)&&(okMesh(o)||okInst(o)))objs.push(o)}
    const groups=new Map();
    const W0=new THREE.Matrix4();const okW=m=>{const e=m.elements;for(let i=0;i<16;i++)if(!isFinite(e[i]))return false;return Math.abs(m.determinant())>1e-9};
-   for(const o of objs){if(!okW(o.matrixWorld))continue;if(o.isInstancedMesh){let ok=true;for(let i=0;i<o.count&&ok;i++){o.getMatrixAt(i,W0);ok=okW(W0)}if(!ok)continue}const g=o.geometry;
+   for(const o of objs){if(!okW(o.matrixWorld))continue;{const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()>CELL*.5)continue}/* 큰 메시(땅·긴 울타리 등)는 원래 한 번에 그려지고 합치면 화면 밖까지 그리게 되므로 제외 */if(o.isInstancedMesh){let ok=true;for(let i=0;i<o.count&&ok;i++){o.getMatrixAt(i,W0);ok=okW(W0)}if(!ok)continue}const g=o.geometry;
     const parts=Array.isArray(o.material)?g.groups.map(gr=>({m:o.material[gr.materialIndex],s:gr.start,c:gr.count})):[{m:o.material,s:0,c:Infinity}];
-    parts.forEach((pt,pi)=>{const key=pt.m.uuid+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+sig(g)+'|'+(root?cellOf(o):'');let L=groups.get(key);if(!L){L=[];groups.set(key,L)}
+    parts.forEach((pt,pi)=>{const kb=pt.m.uuid+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+sig(g)+'|';const getL=k=>{let L=groups.get(k);if(!L){L=[];groups.set(k,L)}return L};
      const base={o,mat:pt.m,mats:o.material,gs:pt.s,gc:pt.c,geo:g,pv:g.attributes.position.version,lw:Float32Array.from(o.matrixWorld.elements),first:pi===0};
-     if(o.isInstancedMesh){for(let i=0;i<o.count;i++)L.push(Object.assign({},base,{inst:i,iv:o.instanceMatrix.version,cnt:o.count,first:i===0&&pi===0,lw:Float32Array.from(o.matrixWorld.elements)}))}
-     else L.push(Object.assign(base,{inst:-1,rel:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)}))})}
-   for(const L of groups.values()){const objsIn=new Set(L.map(r=>r.o));if(objsIn.size<2&&!L.some(r=>Array.isArray(r.mats)))continue;/* 여러 재질 메시는 부분이 하나라도 합쳐지면 원본을 숨기므로 나머지 부분도 대리로 */const G=merge(L,inv);if(!G.boundingSphere||!isFinite(G.boundingSphere.radius)){G.dispose();for(const r of L)e.movers.add(r.o);continue}/* 좌표가 깨진 부품이 섞이면 합치지 않고 원본 그대로 */const p=new THREE.Mesh(G,L[0].mat);p.castShadow=L[0].o.castShadow;p.receiveShadow=L[0].o.receiveShadow;p.layers.set(LAY);p.visible=false;p.matrixAutoUpdate=false;p.userData.__stbProxy=1;
+     /* 칸은 부품(인스턴스는 개체마다) 실제 위치로 → 맵 곳곳에 흩어진 인스턴스가 한 덩어리로 합쳐져 화면 밖까지 그려지는 일 없음 */
+     if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,W0);v3.copy(g.boundingSphere.center).applyMatrix4(W0).applyMatrix4(o.matrixWorld);getL(kb+Math.floor(v3.x/CELL)+','+Math.floor(v3.z/CELL)).push(Object.assign({},base,{inst:i,iv:o.instanceMatrix.version,cnt:o.count,first:i===0&&pi===0,lw:Float32Array.from(o.matrixWorld.elements)}))}}
+     else getL(kb+cellOf(o)).push(Object.assign(base,{inst:-1,rel:new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)}))})}
+   for(const L of groups.values()){const objsIn=new Set(L.map(r=>r.o));if(objsIn.size<2&&!L.some(r=>Array.isArray(r.mats)||r.inst>=0))continue;/* 여러 재질 메시는 부분이 하나라도 합쳐지면 원본을 숨기므로 나머지 부분도 대리로 */const G=merge(L,inv);if(!G.boundingSphere||!isFinite(G.boundingSphere.radius)){G.dispose();for(const r of L)e.movers.add(r.o);continue}/* 좌표가 깨진 부품이 섞이면 합치지 않고 원본 그대로 */const p=new THREE.Mesh(G,L[0].mat);p.castShadow=L[0].o.castShadow;p.receiveShadow=L[0].o.receiveShadow;p.layers.set(LAY);p.visible=false;p.matrixAutoUpdate=false;p.userData.__stbProxy=1;
     p.matrix.copy(root?root.matrixWorld:ID);S.add(p);e.proxies.push(p);for(const r of L)e.recs.push(r)}};
+  ST.ok={okMesh,okInst,okMats,okMat,okGeo,okObj,effVis};
   const newE=(id,root,list)=>({id,root,list,proxies:[],recs:[],movers:new WeakSet(),dirty:0,hidden:[]});
   const scan=()=>{/* 큰 묶음 = 루트, 나머지 = 칸 */const cells=new Map();const taken=new Set();for(const e of ST.E.values())if(e.list)for(const o of e.list)taken.add(o);
    for(const c of S.children){if(c.userData.__stbProxy)continue;
