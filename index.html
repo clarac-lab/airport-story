@@ -2146,13 +2146,15 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
  const ms=[];me.traverse(o=>{if(o.isMesh)ms.push(o)});
  ms.forEach(o=>{o.renderOrder=2;const sl=new THREE.Mesh(o.geometry,SIL);sl.renderOrder=1;o.add(sl)});
  /* 주인공 3D (Tripo, 무광): 불러오면 임시 원통 캐릭터를 바꿔 끼움. 키 3.6m(동숲 비율: 큰 나무 12.5m의 약 1/3.5, 카페 10m의 약 1/2.8), 정면이 걷는 방향(+z) */
- hbLoad('Me').then(buf=>{try{const H=HBQ(buf),P=H.P,N=H.N,U=H.U,I=H.I;
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));
-  const tx=new THREE.TextureLoader().load('b/Me.jpg');tx.encoding=THREE.sRGBEncoding;tx.flipY=false;tx.anisotropy=4;
+ /* 12/7 주인공 리깅: 믹사모 T자세 리깅(가중치 정리 13_보관/도구/fbx_to_skn/rigfix.py) → b/n3d_me.js (대기 idle·걷기 walk·달리기 run·낚시 던지기 fish)
+    텍스처 b/Me2*.jpg (새 UV, 표정은 예전 챗GPT 표정 그림을 새 모델 정면에 맞춰 다시 붙임: 13_보관/도구/expr_new.py). 예전 뼈대 없는 모델은 b/Me.bin·Me*.jpg 그대로 둠 */
+ const meSkn=()=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='b/n3d_me.js';sc.onerror=()=>rej(Error('n3d_me'));sc.onload=()=>{const go=()=>{if(!window.__sknParse)return setTimeout(go,50);try{const r=atob(window.SKNS.me);delete window.SKNS.me;const u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);res(window.__sknParse(u.buffer))}catch(e){rej(e)}};go()};document.head.appendChild(sc)});
+ meSkn().then(d=>{try{const g=d.g,P=g.attributes.position.array,N=g.attributes.normal.array;
+  const tx=new THREE.TextureLoader().load('b/Me2.jpg');tx.encoding=THREE.sRGBEncoding;tx.anisotropy=4;
   /* 12/3 표정: 같은 모델에 얼굴 부분만 바꾼 텍스처를 바꿔 끼움 (b/Me_blink·Me_surprise·Me_sad.jpg — 정면 렌더를 챗GPT로 고치고 좌표 지도로 되돌려 붙임, 도구: tools/face_expr_build.py)
      window.__face('surprise'|'sad'|'blink', 보일 시간ms) · 평소엔 3~6초마다 0.12초 눈 깜빡임(가끔 두 번) */
-  const FXT={base:tx},fxLd=n=>{const t=new THREE.TextureLoader().load('b/Me_'+n+'.jpg');t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=4;return t};['blink','surprise','sad','half'].forEach(n=>FXT[n]=fxLd(n));
-  let fxCur='base',fxTo=0,fxMt=null,fxLB=0,fxNext=performance.now()+3000,fxH=null,fxHt=0;const fxLast={};const fxSet=n=>{if(fxMt){fxMt.map=FXT[n]||tx;if(fxMt.userData.uf)fxMt.userData.uf.value=(n!=='base'&&FXT[n])?1:0}};
+  const FXT={base:tx},fxLd=n=>{const t=new THREE.TextureLoader().load('b/Me2_'+n+'.jpg');t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};['blink','surprise','sad','half'].forEach(n=>FXT[n]=true);/* 12/7: 표정은 얼굴 데칼(b/me_face_*.webp)로 */
+  let fxCur='base',fxTo=0,fxMt=null,fxLB=0,fxNext=performance.now()+3000,fxH=null,fxHt=0;const fxLast={};const fxSet=n=>{if(window.__meFace)window.__meFace(FXT[n]&&n!=='base'?n:'base');if(fxMt){fxMt.map=tx;if(fxMt.userData.uf)fxMt.userData.uf.value=(n!=='base'&&FXT[n])?1:0}};
   /* 12/3 표정 규칙 (자연스럽게):
      · 같은 표정은 4초 안에 다시 안 나옴 (force면 예외) · 표정이 떠 있는 동안엔 깜박이지 않음
      · 표정이 풀릴 땐 한 번 깜박(0.09초)하며 기본 얼굴로 → 바뀌는 게 덜 튐 · 슬픔은 깜박 뒤에 시작(천천히), 놀람은 바로
@@ -2168,7 +2170,7 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
   const fxBlink=()=>setInterval(()=>{const now=performance.now(),h=me.rotation.y;if(fxH!==null)fxHt+=Math.abs(Math.atan2(Math.sin(h-fxH),Math.cos(h-fxH)));fxH=h;fxHt*=.8;
    if(fxHt>1.4&&now-fxLB>900&&fxCur==='base'){fxHt=0;fxBlinkNow(false);fxNext=now+2500+Math.random()*4000;return}
    if(now>=fxNext){if(fxCur==='base')fxBlinkNow(Math.random()<.15);const foc=window.__fsFocus&&window.__fsFocus.on;fxNext=now+(2500+Math.random()*4000)*(foc?2.2:1)}},100);
-  /* 주변 빛을 받게: 픽셀 단위 빛(해·하늘·그림자·불빛), 따로 채도 올리지 않음 (혼자 튀지 않게) */const mt=new THREE.MeshStandardMaterial({map:tx,roughness:.78,metalness:0,stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});mt.color.setRGB(.93,.93,.93);snowify(mt,.6,.55,.9);wetify(mt,.4);{/* 텍스처에 구운 명암 + 실시간 명암이 겹쳐 진해지지 않게: 직사광 대비를 조금 낮추고 하늘빛을 살짝 올림 (클레이 느낌) */const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  /* 주변 빛을 받게: 픽셀 단위 빛(해·하늘·그림자·불빛), 따로 채도 올리지 않음 (혼자 튀지 않게) */const mt=new THREE.MeshStandardMaterial({map:tx,roughness:.78,metalness:0,skinning:true,stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});mt.color.setRGB(.93,.93,.93);snowify(mt,.6,.55,.9);wetify(mt,.4);{/* 텍스처에 구운 명암 + 실시간 명암이 겹쳐 진해지지 않게: 직사광 대비를 조금 낮추고 하늘빛을 살짝 올림 (클레이 느낌) */const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=1.18;reflectedLight.directSpecular*=.5;
  {/* 얼굴 보조광: 카메라를 보는 면(얼굴·앞면)에 주변 하늘빛을 조금 더 → 노을·그늘에서도 얼굴이 또렷 (밤엔 주변빛이 약해 같이 약해짐) */float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+.45*fcv*fcv;}
  #if NUM_DIR_LIGHTS > 0
@@ -2193,11 +2195,14 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
  }
  #endif
 `)}}mt.customProgramCacheKey=()=>'me6';CHL.add(mt,1);fxMt=mt;fxBlink();
-  const m=new THREE.Mesh(g,mt);const HT=5.4;/* 1.5배 (3.6→5.4m) */m.scale.setScalar(HT);g.computeBoundingBox();/* 발바닥 = 땅: 모델 원점이 아니라 실제 가장 낮은 점 기준 */m.position.y=-g.boundingBox.min.y*HT;window.__meFoot=[g.boundingBox.min.y,g.boundingBox.max.y];m.rotation.y=-Math.PI/2;m.castShadow=true;m.renderOrder=2;
+  const m=new THREE.SkinnedMesh(g,mt);{const arm=new THREE.Group(),bones=[];for(let b=0;b<d.nb;b++){const bn=new THREE.Bone();bn.name='b'+b;arm.add(bn);bones.push(bn)}m.add(arm);m.bind(new THREE.Skeleton(bones,d.bi),new THREE.Matrix4())}
+  const HT=5.4/1.6;/* 믹사모 모델 키 1.6 → 게임 5.4 */m.scale.setScalar(HT);g.computeBoundingBox();m.position.y=-g.boundingBox.min.y*HT;window.__meFoot=[g.boundingBox.min.y/1.6,g.boundingBox.max.y/1.6];m.rotation.y=0;m.castShadow=true;m.renderOrder=2;m.frustumCulled=false;
+  {const mx=new THREE.AnimationMixer(m),ac={};for(const c in d.ck){ac[c]=mx.clipAction(d.ck[c]);ac[c].play();ac[c].setEffectiveWeight(c==='idle'?1:0)}
+   if(ac.fish){ac.fish.setLoop(THREE.LoopOnce);ac.fish.clampWhenFinished=true;ac.fish.stop()}mx.update(0);window.__meSK={m,mx,ac,w:{idle:1,walk:0,run:0,fish:0,fidle:0,jump:0,fall:0,pickL:0,pickH:0,swim:0,cheer:0,drink:0},fsPrev:'idle',one:null,gPrev:true};window.__meDrink=()=>{const K=window.__meSK;if(K&&K.ac.drink)K.one={k:'drink',t0:1.5,t1:6.5}};window.__mePick=hi=>{const K=window.__meSK;if(!K||(window.__FSst&&window.__FSst()!=='idle'))return;K.one=hi?{k:'pickH',t0:.3,t1:2.1}:{k:'pickL',t0:.9,t1:2.5}}}
   {/* 12/3 표정 아이홀: 눈 부분은 모델이 움푹·볼록하게 깎여 있어서, 눈을 감거나 표정을 바꾸면 옛 눈매 자리에 빛 얼룩이 생김
      → 표정일 때만 눈 둘레 법선을 눈마다 평균 하나로 펴서 매끈한 피부처럼 빛을 받게 함 (기본 얼굴은 그대로) */
    m.updateMatrix();const M=m.matrix,nm=new THREE.Matrix3().getNormalMatrix(M),v=new THREE.Vector3(),n3=new THREE.Vector3(),cnt=P.length/3;
-   const nE=new Float32Array(cnt*3),wE=new Float32Array(cnt),EY=[[282,560],[728,556]],cand=[[],[]];
+   const nE=new Float32Array(cnt*3),wE=new Float32Array(cnt),EY=[[322,585],[686,599]],cand=[[],[]];
    for(let i=0;i<cnt;i++){v.set(P[i*3],P[i*3+1],P[i*3+2]).applyMatrix4(M);n3.set(N[i*3],N[i*3+1],N[i*3+2]).applyMatrix3(nm).normalize();if(n3.z<.2)continue;
     const X=(v.x+1.25)/2.5*1024,Y=(5.2-v.y)/2.5*1024;EY.forEach((e,k)=>{const d=Math.hypot((X-e[0])/165,(Y-e[1])/122);if(d<1)cand[k].push([i,d,v.z])})}
    cand.forEach(c=>{if(!c.length)return;const zm=Math.max(...c.map(q=>q[2]));const s=new THREE.Vector3();const ok=c.filter(q=>q[2]>zm-.35);
@@ -2207,7 +2212,17 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
    const UF={value:0};mt.userData.uf=UF;const ob2=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob2)ob2(sh,rr);sh.uniforms.uFx=UF;
     sh.vertexShader='attribute vec3 nEye;\nattribute float wEye;\nuniform float uFx;\n'+sh.vertexShader.replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(mix(vec3(normal),nEye,wEye*uFx));\n#ifdef USE_TANGENT\nvec3 objectTangent=vec3(tangent.xyz);\n#endif')};
    window.__eyeN=[cand[0].length,cand[1].length]}
-  const sl=new THREE.Mesh(g,SIL);sl.renderOrder=1;m.add(sl);
+  {/* 12/7 표정 데칼: 챗GPT로 뽑은 주인공 얼굴 그림을 얼굴 정면에서 그대로 비춰 칠함 (텍스처를 고치지 않아 그림과 똑같음)
+    b/me_face_<표정>.webp = 정면 틀(키 5.4: x -1.25~1.25, y 2.7~5.2를 1024px로) 중 x100~924·y250~820 잘라낸 그림 + 투명도(앞머리·눈썹·눈·입까지 얼굴 전체를 그림 그대로, 가장자리만 부드럽게)
+    b/me_face_z.png = 같은 자리 정면 깊이(R·G 16비트, -1~2) → 앞에 있는 면에만 칠함. 도구: 13_보관/도구/face_decal.py */
+  const FL=new THREE.TextureLoader(),fl=n=>{const t=FL.load('b/me_face_'+n+'.webp');t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return t};
+  const FA={};['base','blink','half','surprise','sad'].forEach(n=>FA[n]=fl(n));const zt=FL.load('b/me_face_z.png');zt.minFilter=zt.magFilter=THREE.NearestFilter;zt.generateMipmaps=false;
+  const UFa={value:FA.base},UZ={value:zt};window.__meFace=n=>{UFa.value=FA[n]||FA.base};
+  const ob3=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob3)ob3(sh,rr);sh.uniforms.uFaceA=UFa;sh.uniforms.uFaceZ=UZ;
+   sh.vertexShader='varying vec3 vFP;varying float vFN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 ps=position*3.375;vFP=vec3((ps.x+1.25)/2.5,(5.2-ps.y)/2.5,ps.z);vFN=normal.z;}');
+   sh.fragmentShader='uniform sampler2D uFaceA;uniform sampler2D uFaceZ;varying vec3 vFP;varying float vFN;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec2 q=vec2((vFP.x*1024.-100.)/824.,(vFP.y*1024.-250.)/570.);if(vFN>.05&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec2 tq=vec2(q.x,1.-q.y);vec4 zz=texture2D(uFaceZ,tq);float zf=-1.+3.*((zz.r*65280.+zz.g*255.)/65535.);if(vFP.z>zf-.05){vec4 fc=texture2D(uFaceA,tq);diffuseColor.rgb=mix(diffuseColor.rgb,sRGBToLinear(vec4(fc.rgb,1.)).rgb,fc.a);}}}')};
+  mt.customProgramCacheKey=()=>'me7'}
+  const SILS=new THREE.MeshBasicMaterial({color:0x9a96ac,skinning:true});['depthFunc','depthWrite','depthTest','stencilWrite','stencilRef','stencilFunc','stencilFail','stencilZFail','stencilZPass','stencilWriteMask','stencilFuncMask'].forEach(k=>{if(SIL[k]!==undefined)SILS[k]=SIL[k]});const sl=new THREE.SkinnedMesh(g,SILS);sl.bind(m.skeleton,m.bindMatrix);sl.renderOrder=1;sl.frustumCulled=false;m.add(sl);
   for(const c of [...me.children])me.remove(c);{const WK=new THREE.Group();WK.add(m);me.add(WK);window.__meWK=WK}/* 걷기 몸짓 받침 */ /* 얼굴에 머리카락 그림자 계단이 지글거려 깨져 보임 → 캐릭터는 그림자를 드리우기만 하고 자기 몸엔 안 받음 */m.userData.noShadow=1;m.castShadow=true;m.receiveShadow=false;window.__meModel=1}catch(e){console.error('me',e)}}).catch(e=>{window.__hbErr=(window.__hbErr||'')+'Me:'+e.message})}
 const G=30;let SPD=11.25;/* 걷기 9 → +25% */
 /* ==== 이동감 (욘더식 코지 이동, 뼈대 없이 절차적) ====
@@ -2252,8 +2267,21 @@ function tick(now){FOGU.fN.value=S.fog?FOG.near:1e5;FOGU.fF.value=S.fog?FOG.far:
   const WK=window.__meWK;const fl=window.__flying,g=P.ground&&!fl,H=5.4,D2=Math.PI/180;const sp=Math.hypot(WALK.vx,WALK.vz),f=g?Math.min(1,sp/Math.max(1,SPD)):0;const e=k=>1-Math.exp(-k*dt);
   WALK.sp+=(f-WALK.sp)*e(f>WALK.sp?14:9);const A=WALK.sp,s1=Math.sin(WALK.ph),c2=Math.abs(Math.sin(WALK.ph));
   const tl=g?Math.max(-1,Math.min(1,(WALK.tr||0)/6))*MOVE.turnLean*D2*A:0;WALK.tl+=(tl-WALK.tl)*e(10);
-  if(WK){WK.position.set(s1*H*MOVE.lat/100*A,c2*H*MOVE.bob/100*A,0);/* 좌우 무게중심(디딘 발 쪽) + 걸음마다 살짝 위로 */
-   WK.rotation.order='YXZ';WK.rotation.x=MOVE.lean*D2*A;WK.rotation.z=-s1*MOVE.sway*D2*A-WALK.tl;WK.rotation.y=0;WK.scale.set(1,1,1)}}
+  {const K=window.__meSK;if(K){/* 12/7 뼈대 동작: 멈춤=대기, 천천히=걷기, 보통 속도·달리기=달리기. 낚시 던질 땐 낚시 동작 한 번 → 낚시 끝나면 풀림 */
+    const fs=window.__FSst?window.__FSst():'idle',fishOn=fs!=='idle'&&fs!=='aim'&&fs!=='reveal';if(fs==='fly'&&K.fsPrev!=='fly'&&K.ac.fish){K.ac.fish.reset();K.ac.fish.play();K.ac.fish.time=1.0}if(fs==='reveal'&&K.fsPrev!=='reveal'&&K.ac.cheer)K.one={k:'cheer',t0:0,t1:2.6};K.fsPrev=fs;
+    const run=P.run?1:0,loc=fishOn?0:A,rw=Math.max(run,Math.min(1,Math.max(0,(loc-.45)/.35)));
+    const casting=fs==='fly'||(K.ac.fish&&K.ac.fish.isRunning()&&K.ac.fish.time<2.6);if(K.ac.fish&&!casting&&K.ac.fish.isRunning())K.ac.fish.stop();
+    let tg={idle:fishOn?0:1-loc,walk:loc*(1-rw),run:loc*rw,fish:fishOn&&casting?1:0,fidle:fishOn&&!casting?1:0,jump:0,fall:0,pickL:0,pickH:0,swim:0,cheer:0,drink:0};
+    /* 한 번만 하는 동작(점프·줍기·따기): 정해 둔 구간(t0~t1)만 재생. 점프 = 웅크렸다 뛰는 순간부터 착지까지, 공중에 오래 있으면 떨어지는 자세 */
+    const swim=!!window.__swimMain,air=!P.ground&&!fishOn&&!swim;if(K.gPrev&&air&&P.vy>5&&K.ac.jump)K.one={k:'jump',t0:.35,t1:1.35,st:1};K.gPrev=P.ground&&!window.__flying;
+    if(K.one&&!K.one.st){const a=K.ac[K.one.k];if(a){a.reset();a.time=K.one.t0;a.timeScale=1}K.one.st=1}
+    if(K.one&&K.one.k==='jump'&&K.one.st===1&&!K.one.st2){const a=K.ac.jump;a.reset();a.time=.35;K.one.st2=1}
+    if(K.one){const a=K.ac[K.one.k];if(!a||a.time>=K.one.t1||(K.one.k!=='jump'&&K.one.k!=='cheer'&&A>.35)||(K.one.k==='jump'&&P.ground&&a.time>.6&&a.time<1.05&&(a.time=1.05,false)))K.one=null}
+    if(K.one){for(const k in tg)tg[k]=0;tg[K.one.k]=1}else if(swim){for(const k in tg)tg[k]=0;tg.swim=1}else if(air){for(const k in tg)tg[k]=0;tg.fall=1}for(const k in tg){K.w[k]+=(tg[k]-K.w[k])*e(10);if(K.ac[k])K.ac[k].setEffectiveWeight(K.w[k])}
+    if(K.ac.walk)K.ac.walk.timeScale=Math.max(.6,sp/5.2);if(K.ac.run)K.ac.run.timeScale=Math.max(.7,sp/12.5);K.mx.update(dt)}}
+  const BK=window.__meSK?.35:1;
+  if(WK){WK.position.set(s1*H*MOVE.lat/100*A*BK,c2*H*MOVE.bob/100*A*BK,0);/* 좌우 무게중심(디딘 발 쪽) + 걸음마다 살짝 위로 */
+   WK.rotation.order='YXZ';WK.rotation.x=MOVE.lean*D2*A;WK.rotation.z=-s1*MOVE.sway*D2*A*BK-WALK.tl;WK.rotation.y=0;WK.scale.set(1,1,1)}}
  const gh=canGoP(P.x,P.z);const floor=gh===null?(window.__flying?groundLv(P.x,P.z)*TS:P.y):gh;
  if(window.__flyHook&&window.__flyHook(dt,floor)){}else{P.vy-=G*dt;P.y+=P.vy*dt;if(P.y<=floor){P.y=floor;P.vy=0;P.ground=true}else if(P.y>floor+.05)P.ground=false;}
  me.position.set(P.x,P.y,P.z);
@@ -2818,7 +2846,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   @keyframes bagBounce{0%{transform:scale(1)}30%{transform:scale(1.25)}60%{transform:scale(.92)}100%{transform:scale(1)}}
   #bBag.bump{animation:bagBounce .45s ease-out}`;document.head.appendChild(pcss);
  const pv3=new THREE.Vector3();
- const popItem=(wp,item,n)=>{const u=(typeof IMG!=='undefined'&&IMG[item])?'b/ic/'+IMG[item]+'.webp':null;if(!u||AM.state(u)==='ready')return popItem0(wp,item,n);const w=wp.clone();AM.img(u).then(()=>popItem0(w,item,n))};/* v256: 아이콘이 준비된 뒤 획득창과 그림을 같은 프레임에 */
+ const popItem=(wp,item,n)=>{try{if(window.__mePick&&wp&&Math.hypot(wp.x-P.x,wp.z-P.z)<9)window.__mePick(wp.y-P.y>3.2)}catch(e){}const u=(typeof IMG!=='undefined'&&IMG[item])?'b/ic/'+IMG[item]+'.webp':null;if(!u||AM.state(u)==='ready')return popItem0(wp,item,n);const w=wp.clone();AM.img(u).then(()=>popItem0(w,item,n))};/* v256: 아이콘이 준비된 뒤 획득창과 그림을 같은 프레임에 */
  const popItem0=(wp,item,n)=>{try{pv3.copy(wp).project(window.__ghIn&&window.__ghCam?window.__ghCam:cam);if(pv3.z>1)return;const r=R.domElement.getBoundingClientRect();const x0=r.left+(pv3.x+1)/2*r.width,y0=r.top+(1-pv3.y)/2*r.height;
   const el=document.createElement('div');el.className='popI';el.innerHTML=(IMG[item]?`<img src="b/ic/${IMG[item]}.webp">`:`<div class="em">${ICON[item]||'✨'}</div>`)+(n>1?`<b>×${n}</b>`:'');document.body.appendChild(el);
   for(let i=0;i<10;i++){const sp=document.createElement('div');sp.className='popS';document.body.appendChild(sp);const a=i/10*6.283,d=40+Math.random()*30;
@@ -3081,7 +3109,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const ck={},td=new TextDecoder();for(let c=0;c<nc;c++){const l=dv.getUint32(o,true);o+=4;const nm=td.decode(new Uint8Array(buf,o,l));o+=l;al();const nf=dv.getUint32(o,true),fps=dv.getFloat32(o+4,true);o+=8;const A=new Float32Array(buf.slice(o,o+nf*nb*28));o+=nf*nb*28;
    const tr=[],tm=new Float32Array(nf);for(let i=0;i<nf;i++)tm[i]=i/fps;for(let b=0;b<nb;b++){const pp=new Float32Array(nf*3),qq=new Float32Array(nf*4);for(let i=0;i<nf;i++){const q=(i*nb+b)*7;pp.set(A.subarray(q,q+3),i*3);qq.set(A.subarray(q+3,q+7),i*4)}tr.push(new THREE.VectorKeyframeTrack('b'+b+'.position',tm,pp),new THREE.QuaternionKeyframeTrack('b'+b+'.quaternion',tm,qq))}
    ck[nm]=new THREE.AnimationClip(nm,(nf-1)/fps,tr)}
-  return {g,bi,nb,ck}};
+  return {g,bi,nb,ck}};window.__sknParse=sknParse;
  const n3dLoad=k=>n3dP[k]||(n3dP[k]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='b/n3d_'+k+'.js';sc.onload=()=>{try{const r=atob(window.SKNS[k]);delete window.SKNS[k];sc.remove();const u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);const d=sknParse(u.buffer);d.tx=new THREE.TextureLoader().load('b/n3d_'+k+'.webp');d.tx.encoding=THREE.sRGBEncoding;d.tx.anisotropy=4;res(d)}catch(e){rej(e)}};sc.onerror=()=>rej(Error('load n3d '+k));document.head.appendChild(sc)}));
  const n3dMake=(g,d)=>{const mt=new THREE.MeshStandardMaterial({map:d.tx,roughness:.78,metalness:0,skinning:true});mt.color.setRGB(.93,.93,.93);try{if(typeof snowify==='function')snowify(mt,.6,.55,.9);if(typeof wetify==='function')wetify(mt,.4)}catch(e){}
   {const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=1.18;reflectedLight.directSpecular*=.5;{float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+.45*fcv*fcv;}')};mt.customProgramCacheKey=()=>'n3d1';CHL.add(mt,0)}/* 주인공과 같은 무광·클레이 명암 */
@@ -3517,7 +3545,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     · 물가에 서면 '🎣 낚시하기' → 미끼 고르기(없어도 됨) → 찌를 던지고 기다림 → 입질 오면 '끌어올리기' (늦어도 안 놓침, 타이밍 없음)
     · 어떤 물고기가 나오는지는 통발과 같은 표(TW·시간대)를 씀. 가까운 통발 자리로 물 종류(수로·연못·호수·강)를 정함
     · 낚싯대·찌는 임시 모양(XO.rod / XO.bobber) */
- const FS={st:'idle'};const HABN={canal:'수로',pond:'낚시 연못',lake:'호수',river:'강'};
+ const FS={st:'idle'};window.__FSst=()=>FS.st;const HABN={canal:'수로',pond:'낚시 연못',lake:'호수',river:'강'};
  const fsScan=(x,z)=>{if(window.__cvIn)return window.__cvFs(x,z);if(nWater(x,z)&&!(window.__pierH&&window.__pierH(x,z)!=null))return null;/* 12/3: 물 위 데크에 서 있으면 낚시 가능 */const a0=(()=>{try{return Math.atan2(Math.cos(me.rotation.y),Math.sin(me.rotation.y))}catch(e){return 0}})();/* v249e: 바라보는 방향부터 좌우로 번갈아 찾음 → 시선 쪽 물에 던짐 */for(let q=0;q<32;q++){const k=q&1?-((q+1)>>1):(q>>1),a=a0+k/32*Math.PI*2,c=Math.cos(a),s=Math.sin(a);if(nWater(x+c*3.2,z+s*3.2)&&nWater(x+c*4.6,z+s*4.6))return {a,wx:x+c*4.6,wz:z+s*4.6}}return null};
  const fsHab=(x,z)=>{if(window.__cvIn)return window.__cvHab();let b=null,bd=1e9;for(const p of PROPS){if(p.type!=='trap')continue;const d=Math.hypot(p.x-x,p.z-z);if(d<bd){bd=d;b=p}}return b?{id:b.id||'pond',wy:b.wy,d:bd}:{id:'pond',wy:null,d:1e9}};
  let fsC=null,fsCT=0;

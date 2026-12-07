@@ -107,6 +107,38 @@ def q_from_m(R):
     else:
         s=np.sqrt(1+R[2,2]-R[0,0]-R[1,1])*2;w=(R[1,0]-R[0,1])/s;x=(R[0,2]+R[2,0])/s;y=(R[1,2]+R[2,1])/s;z=.25*s
     q=np.array([x,y,z,w]);return q/np.linalg.norm(q)
+
+def m_from_q(q):
+    x,y,z,w=q;return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+def rot_between(a,b):
+    a=a/np.linalg.norm(a);b=b/np.linalg.norm(b);v=np.cross(a,b);c=np.dot(a,b);s=np.linalg.norm(v)
+    if s<1e-8: return np.eye(3)
+    K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K*((1-c)/(s*s))
+def drink_ik(arr,bnames,TLn,side='Left',mouth=(0.0,0.985,0.30),off=(0,-0.04,0.04),nod=0.0):
+    """마시기: 팔이 짧은 체형이라 컵 든 손이 입까지 안 옴 → 손을 입 앞으로 당기고(2뼈 IK) 고개를 살짝 숙임. 원래 손이 얼굴에 가까워지는 만큼만 섞음"""
+    ix={n:i for i,n in enumerate(bnames)};S_,E_,H_,Hd=[ix['mixamorig:'+side+k] for k in ('Arm','ForeArm','Hand')]+[ix['mixamorig:Head']]
+    kids=[i for n,i in ix.items() if n.startswith('mixamorig:'+side+'Hand') and i!=H_];hk=[i for n,i in ix.items() if n.startswith('mixamorig:HeadTop')]
+    hb=TLn['mixamorig:Head'];off0=np.array(mouth)-hb[:3,3];Rb=hb[:3,:3]/np.linalg.norm(hb[:3,0])
+    d0=np.array([np.linalg.norm(arr[f,H_,:3]-arr[f,Hd,:3]) for f in range(len(arr))]);far,near=d0.max(),d0.min()
+    for f in range(len(arr)):
+        w=np.clip((far-d0[f])/max(1e-6,far-near),0,1);w=w*w*(3-2*w)
+        if w<=0: continue
+        # 고개 숙이기 (머리와 머리끝 뼈를 머리 관절 기준으로 앞으로)
+        hp=arr[f,Hd,:3].copy();ang=nod*w;Rn=np.array([[1,0,0],[0,np.cos(ang),-np.sin(ang)],[0,np.sin(ang),np.cos(ang)]])
+        for k in [Hd]+hk:
+            arr[f,k,:3]=hp+Rn@(arr[f,k,:3]-hp);arr[f,k,3:]=q_from_m(Rn@m_from_q(arr[f,k,3:]))
+        Rh=m_from_q(arr[f,Hd,3:])@np.linalg.inv(Rb);M=arr[f,Hd,:3]+Rh@off0;T=M+np.array(off)
+        S=arr[f,S_,:3];E=arr[f,E_,:3];H=arr[f,H_,:3];a=np.linalg.norm(E-S);b=np.linalg.norm(H-E)
+        Hn=H+w*(T-H);dv=Hn-S;d=np.linalg.norm(dv);d=min(d,(a+b)*.995);u=dv/np.linalg.norm(dv);Hn=S+u*d
+        n=np.cross(E-S,H-S);n=n/np.linalg.norm(n) if np.linalg.norm(n)>1e-6 else np.array([0,0,1.])
+        v=np.cross(n,u);v/=np.linalg.norm(v)
+        if np.dot(v,E-S)<0: v=-v
+        cA=np.clip((a*a+d*d-b*b)/(2*a*d),-1,1);En=S+a*(u*cA+v*np.sqrt(1-cA*cA))
+        R1=rot_between(E-S,En-S);R2=rot_between(R1@(H-E),Hn-En)@R1
+        arr[f,S_,3:]=q_from_m(R1@m_from_q(arr[f,S_,3:]))
+        arr[f,E_,:3]=En;arr[f,E_,3:]=q_from_m(R2@m_from_q(arr[f,E_,3:]))
+        for k in [H_]+kids:
+            arr[f,k,:3]=Hn+R2@(arr[f,k,:3]-H);arr[f,k,3:]=q_from_m(R2@m_from_q(arr[f,k,3:]))
 def build(model_path,anims,out_js,out_tex,key,texsize=1024):
     M=load_model(model_path)
     V,PV,NR,NI,UV,UI,W,B=M['V'],M['PV'],M['NR'],M['NI'],M['UV'],M['UI'],M['W'],M['B']
@@ -151,6 +183,13 @@ def build(model_path,anims,out_js,out_tex,key,texsize=1024):
         for ax in (0,2):
             c=np.polyfit(tt,arr[:,hi,ax],1);drift=c[0]*tt;drift-=drift.mean()*0
             arr[:,:,ax]-=(c[0]*tt)[:,None]
+        if name=='drink':
+            TLn={bnames[k]:M['TL'][b] for k,b in enumerate(used)};drink_ik(arr,bnames,TLn)
+            for k in range(len(used)):
+                for fi in range(1,nf):
+                    if np.dot(arr[fi,k,3:],arr[fi-1,k,3:])<0: arr[fi,k,3:]*=-1
+        if name in ('jump',):  # 점프는 게임이 몸을 띄우므로 동작 속 엉덩이가 위로 뜨는 만큼은 모든 뼈에서 뺌 (웅크림은 남김)
+            dy=np.maximum(0,arr[:,hi,1]-arr[0,hi,1]);arr[:,:,1]-=dy[:,None]
         print(name,'removed drift per frame',(c[0]))
         clips.append((name,fps,nf,arr))
     hdr=struct.pack('<4sIIII','SKN1'.encode(),nv,len(I),len(used),len(clips))
@@ -168,4 +207,5 @@ def build(model_path,anims,out_js,out_tex,key,texsize=1024):
     import json;print(json.dumps(bnames))
 if __name__=='__main__':
     key=sys.argv[1];model=sys.argv[2];idle=sys.argv[3];walk=sys.argv[4];outdir=sys.argv[5]
-    build(model,[('idle',idle,15),('walk',walk,30)],outdir+'/n3d_'+key+'.js',outdir+'/n3d_'+key+'.webp',key)
+    ex=[(a.split('=')[0],a.split('=',1)[1],30) for a in sys.argv[6:]]  # 추가 동작: 이름=경로 (예: fish=Fishing_Cast.fbx)
+    build(model,[('idle',idle,15),('walk',walk,30)]+ex,outdir+'/n3d_'+key+'.js',outdir+'/n3d_'+key+'.webp',key)
