@@ -3182,10 +3182,10 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   #sellw .it button{border:0;border-radius:10px;background:#ffe3c4;color:#8a4f1a;font:inherit;font-size:12px;padding:4px 9px;cursor:pointer}#sellw .em{padding:14px 4px;color:#9a7a5a;text-align:center}`;document.head.appendChild(st)}
  const SLB=document.createElement('button');SLB.id='sellb';document.body.appendChild(SLB);const SLW=document.createElement('div');SLW.id='sellw';document.body.appendChild(SLW);
  [SLB,SLW].forEach(el=>['pointerdown','touchstart','mousedown'].forEach(e=>el.addEventListener(e,ev=>ev.stopPropagation(),{passive:true})));
- const sxOut=()=>[[window.__mcart,'air','✈ 기내식 카트','공항 음식'],[window.__kbox,'gen','🍲 오 사장 주방 상자','일반 음식']].filter(o=>o[0]);
+ const sxOut=()=>[[window.__mcart,'air','✈ 기내식 카트','기내식 매입'],[window.__kbox,'gen','🍲 오 사장 주방 상자','요리 매입']].filter(o=>o[0]);
  let sxNear=null,sxCur=null;
  const sxOpen=o=>{sxCur=o;const acc=o[1]==='air'?SLAIR:SLGEN,oth=o[1]==='air'?SLGEN:SLAIR,hot=sxHot();const its=Object.keys(BAG).filter(k=>BAG[k]>0&&acc.has(k)).sort((a,b)=>sxPrice(b)-sxPrice(a));const oc=Object.keys(BAG).some(k=>BAG[k]>0&&oth.has(k));
-  SLW.innerHTML=`<div class="hd"><span><b>${o[2]}</b><small>${o[3]}을 사요 · 내 돈 ${sxCoins()}G</small></span><button class="x">✕</button></div><div class="hot">🔥 오늘의 인기 ${hot.map(h=>`<span>${ICON[h[0]]||''} ${h[0]} ↑${h[1]}%</span>`).join('')}</div>`+
+  SLW.innerHTML=`<div class="hd"><span><b>${o[2]}</b><small>${o[3]} · 내 돈 ${sxCoins()}G</small></span><button class="x">✕</button></div><div class="hot">🔥 오늘의 인기 ${hot.map(h=>`<span>${ICON[h[0]]||''} ${h[0]} ↑${h[1]}%</span>`).join('')}</div>`+
    (its.length?its.map(k=>{const st=COOKED.has(k)?window.qStarOf(k):0,pr=sxPrice(k,st||3),h=hot.find(q=>q[0]===k);return `<div class="it${h?' on':''}"><i>${ICON[k]||'🍽'}</i><span>${k}${st?` <em>${'★'.repeat(st)}</em>`:''} ×${BAG[k]}<br><small>개당 ${pr}G${h?' · 🔥 오늘 +'+h[1]+'%':''}</small></span><button data-k="${k}" data-n="1">1개</button><button data-k="${k}" data-n="a">모두</button></div>`}).join('')
    :`<div class="em">여기서 사는 음식이 가방에 없어요.${oc?'<br>'+(o[1]==='air'?'일반 음식은 식당 앞 오 사장님 상자에 가져가 보세요.':'공항 음식은 터미널 옆 기내식 카트에 가져가 보세요.'):''}</div>`);
   SLW.style.display='block';SLW.querySelector('.x').onclick=()=>{SLW.style.display='none';sxCur=null};
