@@ -2,7 +2,7 @@ import sys,base64,struct,numpy as np
 sys.path.insert(0,'/tmp/star/tools');from rz import render
 from PIL import Image
 def dec(js):
-    s=open(js).read();b=base64.b64decode(s.split("='")[1].rstrip("';"));o=0
+    s=open(js).read();b=base64.b64decode(s.split("']='",1)[1].rstrip("';"));o=0
     mg,nv,ni,nb,nc=struct.unpack_from('<4sIIII',b,0);o=20
     mn=np.frombuffer(b,np.float32,3,o);mx=np.frombuffer(b,np.float32,3,o+12);o+=24
     def al():
