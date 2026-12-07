@@ -3031,8 +3031,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const a=S.w[0],b=S.w[1];if(h<6||h>=22)return 'night';if(h<a-1.5)return 'home';
   if(h<b){if(S.j!=='shop'&&h>=12&&h<13)return fr('L');return 'work'}return h<19.5?fr('e1'):fr('e2')};
  const SHLINE=n=>{const o=[];if(n.fol)o.push('어디로 갈까요? 따라갈게요!','같이 다니니까 좋네요.');if(n.sh==='N'&&n.bl==='work')o.push('야간 근무 중이에요. 밤하늘이 조용하네요.','밤엔 비행기가 적어서 더 집중돼요.');
-  if(n.sh==='D'&&n.bl==='work')o.push('오늘은 주간조예요. 내일은 야간이고요.');if(n.sh==='당번')o.push('오늘 당번이라 소방서를 지켜요.');if(n.bl==='free:낚시')o.push('오늘은 물고기가 잘 물까요?','쉿, 입질 오는 것 같아요.');
-  if(n.bl&&n.bl.indexOf('free:')===0&&n.bl!=='free:낚시')o.push('쉬는 시간이에요. '+n.bl.slice(5)+'에 잠깐 들렀어요.');return o};
+  if(n.sh==='D'&&n.bl==='work')o.push('오늘은 주간 근무예요.');if(n.sh==='당번')o.push('오늘 당번이라 소방서를 지켜요.');if(n.bl==='free:낚시')o.push('오늘은 물고기가 잘 물까요?','쉿, 입질 오는 것 같아요.');
+  if(n.bl&&n.bl.indexOf('free:')===0&&n.bl!=='free:낚시')o.push('쉬는 시간이라 잠깐 들렀어요.');return o};
  window.__sch=()=>NPC.map(n=>[n.k,n.bl,n.sh||'',n.fol?1:0,n.fish?1:0]);
  /* ---- 🚶 같이 다니자 (12/7): 쉬는 시간인 주민 1명이 뒤를 따라옴. 근무·잘 시간이 되면 인사하고 떠남. 플레이어가 낚시하면 옆 물가에서 같이 낚시 ---- */
  const vFace=(ux,uz,cf,rx,rz)=>{const fa=ux*cf.x+uz*cf.z,sa=ux*rx+uz*rz;return fa>.55?'b':fa<-.55?'f':sa>0?'r':'l'};
@@ -3041,7 +3041,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const folToggle=n=>{if(n.fol){folEnd(n,'네, 다음에 또 같이 다녀요!');return}const b=nSch(n);
   if(b==='work'){npcBubble(n,0,n.sh==='N'?'야간 근무 중이라 자리를 비울 수 없어요. 쉬는 시간에 불러 주세요!':'지금은 근무 중이에요. 쉬는 시간에 다시 불러 주세요!');return}
   for(const q of NPC)if(q.fol&&q!==n)folEnd(q,null);n.fol=1;n.mode='idle';n.stk=0;try{emote(n.k,'music',1.2)}catch(e){}npcBubble(n,0,'좋아요! 같이 가요.')};
- const folFish=(n,dt)=>{if(n.fdT!==npcDay){n.fdT=npcDay;n.fgN=0;const h0=n.hp;hSet(n,n.hp+10);if(n.hp>h0){try{emote(n.k,'heart',1.3)}catch(e){}toast('🎣 '+n.nm+' 같이 낚시 ♡ +'+(n.hp-h0))}}
+ const folFish=(n,dt)=>{if(n.fdT!==npcDay){n.fdT=npcDay;n.fgN=0;const h0=n.hp;hSet(n,n.hp+10);if(n.hp>h0){try{emote(n.k,'heart',1.3)}catch(e){}toast('🎣 같이 낚시 · '+n.nm+' ♡+'+(n.hp-h0))}}
   n.fct=(n.fct==null?20+Math.random()*25:n.fct)-dt;if(n.fct>0)return;n.fct=35+Math.random()*35;
   if((n.fgN||0)<2&&Math.random()<.5){n.fgN=(n.fgN||0)+1;BAG['생선']=(BAG['생선']||0)+1;touch('생선');try{emote(n.k,'heart',1.2)}catch(e){}toast('🐟 '+n.nm+': "한 마리 낚았어요! 하나 드릴게요."')}else{try{emote(n.k,Math.random()<.5?'sparkle':'sweat',1.1)}catch(e){}}};
  const folStep=(n,dt,cf,rx,rz)=>{if(window.__cvIn||window.__ghIn){n.v='f';return false}
@@ -3187,15 +3187,15 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const sxOpen=o=>{sxCur=o;const acc=o[1]==='air'?SLAIR:SLGEN,oth=o[1]==='air'?SLGEN:SLAIR,hot=sxHot();const its=Object.keys(BAG).filter(k=>BAG[k]>0&&acc.has(k)).sort((a,b)=>sxPrice(b)-sxPrice(a));const oc=Object.keys(BAG).some(k=>BAG[k]>0&&oth.has(k));
   SLW.innerHTML=`<div class="hd"><span><b>${o[2]}</b><small>${o[3]} · ${sxCoins()}G</small></span><button class="x">✕</button></div><div class="hot">🔥 오늘의 인기 ${hot.map(h=>`<span>${ICON[h[0]]||''} ${h[0]} ↑${h[1]}%</span>`).join('')}</div>`+
    (its.length?its.map(k=>{const st=COOKED.has(k)?window.qStarOf(k):0,pr=sxPrice(k,st||3),h=hot.find(q=>q[0]===k);return `<div class="it${h?' on':''}"><i>${ICON[k]||'🍽'}</i><span>${k}${st?` <em>${'★'.repeat(st)}</em>`:''} ×${BAG[k]}<br><small>개당 ${pr}G${h?' · 🔥 오늘 +'+h[1]+'%':''}</small></span><button data-k="${k}" data-n="1">1개</button><button data-k="${k}" data-n="a">모두</button></div>`}).join('')
-   :`<div class="em">여기서 사는 음식이 가방에 없어요.${oc?'<br>'+(o[1]==='air'?'일반 음식은 식당 앞 오 사장님 상자에 가져가 보세요.':'공항 음식은 터미널 옆 기내식 카트에 가져가 보세요.'):''}</div>`);
+   :`<div class="em">팔 수 있는 음식이 없어요.${oc?'<br>'+(o[1]==='air'?'요리는 식당 앞 오 사장 주방 상자에서 팔아요.':'기내식·음료는 터미널 옆 기내식 카트에서 팔아요.'):''}</div>`);
   SLW.style.display='block';SLW.querySelector('.x').onclick=()=>{SLW.style.display='none';sxCur=null};
   SLW.querySelectorAll('.it button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,c=b.dataset.n==='a'?BAG[k]:1;let g=0,m=0;for(let i=0;i<c&&BAG[k]>0;i++){const sv=COOKED.has(k)&&window.qUse?(window.qUse(k,1,false)||3):3;g+=sxPrice(k,sv);BAG[k]--;m++}if(BAG[k]<=0)delete BAG[k];
-   sxAdd(g);toast('💰 '+k+' '+m+'개 → +'+g+'G');try{SND.play('get',.5)||SND.done()}catch(e){}try{bdAdd('sell')}catch(e){}sxOpen(o)})};
+   sxAdd(g);toast('💰 '+k+' '+m+'개 +'+g+'G');try{SND.play('get',.5)||SND.done()}catch(e){}try{bdAdd('sell')}catch(e){}sxOpen(o)})};
  const sellStep=()=>{let b=null,bd=5.5;for(const o of sxOut()){const d=Math.hypot(P.x-o[0][0],P.z-o[0][1]);if(d<bd){bd=d;b=o}}sxNear=b;
   if(sxCur&&(!b||b[1]!==sxCur[1])){SLW.style.display='none';sxCur=null}
   if(!b||DW.on||sxCur){SLB.style.display='none';return}
   nbv.set(b[0][0],nGy(b[0][0],b[0][1])+4.6,b[0][1]).project(cam);if(nbv.z>1){SLB.style.display='none';return}const r=R.domElement.getBoundingClientRect();
-  SLB.style.display='block';SLB.style.left=(r.left+(nbv.x+1)/2*r.width)+'px';SLB.style.top=(r.top+(1-nbv.y)/2*r.height)+'px';SLB.textContent=(b[1]==='air'?'✈':'🍲')+' 음식 팔기'};
+  SLB.style.display='block';SLB.style.left=(r.left+(nbv.x+1)/2*r.width)+'px';SLB.style.top=(r.top+(1-nbv.y)/2*r.height)+'px';SLB.textContent=(b[1]==='air'?'✈':'🍲')+' 팔기'};
  SLB.onclick=()=>{if(sxNear)sxOpen(sxNear)};window.__sellOpen=t=>{const o=sxOut().find(q=>q[1]===t);if(o)sxOpen(o)};window.__dbgT=t=>{try{DAY.jump(t)}catch(e){return e.message}};window.__dbgP=(x,z)=>{P.x=x;P.z=z;return [P.x,P.z]};window.__dbgPos=()=>[P.x,P.z];window.__folT=k=>{const n=NPC.find(q=>q.k===k);if(n)folToggle(n);return n?[n.fol,n.bl]:null};
  /* ==== 💬 주민 대화창 · 선택형 대화 32개 · 머리 위 감정 말풍선 · 구경하는 사건 20개 (12/4) ====
     · 데이터: b/dlg.js (airport_npc_dialogue_trees_v2.json 변환, 주민 ID는 게임 ID로). 주민이 처음 나올 때 불러옴
