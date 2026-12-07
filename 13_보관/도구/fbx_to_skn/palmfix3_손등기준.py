@@ -1,0 +1,65 @@
+"""손바닥(아래 보는 면) 살색을 손등 쪽 살색에 맞춤 (12/7, 손등 기준).
+- 손 = T자세에서 손끝부터 안쪽으로 색이 손끝 살색과 비슷한 데까지 (소매·커프스·장갑 경계에서 멈춤)
+- 기준색 = 손의 옆·위 면(정면에서 보이는 손등 쪽) 면적 가중 평균, 바꾸는 곳 = 손의 아래 보는 면
+- 명암·결은 그대로, 평균 색 차이만 옮김. 손 밖(소매·팔·얼굴)은 건드리지 않음."""
+import sys,numpy as np,cv2
+LW=.35
+def tgt_ok(X):
+    return None if len(X)==0 else bool(np.median(X[:,0])>120 and np.median(X[:,1])>132)
+def _lab(px):return cv2.cvtColor(px[None].astype(np.uint8),cv2.COLOR_BGR2LAB)[0].astype(float)
+def fix(P,U,I,tex,vflip,UI=None,thr=.15,wrist_ratio=None):
+    UI=I if UI is None else UI
+    H=np.ptp(P[:,1]);cx=np.median(P[:,0]);ax=np.abs(P[:,0]-cx);amax=ax.max();tip=ax>.93*amax
+    ya=np.median(P[tip,1]);band=(np.abs(P[:,1]-ya)<.075*H)
+    th,tw=tex.shape[:2]
+    fv=band[I].all(1)&(ax[I].min(1)>thr*H);tri=I[fv];tuv=UI[fv]
+    A,B,C=P[tri[:,0]],P[tri[:,1]],P[tri[:,2]];n=np.cross(B-A,C-A);ar=np.linalg.norm(n,axis=1);ny=n[:,1]/(ar+1e-12)
+    uc=U[tuv].mean(1);vv=(1-uc[:,1])*th if vflip else uc[:,1]*th
+    lb=_lab(tex[np.clip(vv.astype(int),0,th-1),np.clip((uc[:,0]*tw).astype(int),0,tw-1)])
+    fx=ax[tri].mean(1)
+    # 손끝 살색: 가장 바깥 3% 면 (색 중앙값)
+    tipc=np.median(lb[fx>.97*amax],0)
+    # 손끝에서 안쪽으로 2% 폭씩: 그 구간 면 중 손끝 살색과 가까운 비율이 50% 밑으로 두 번 떨어지면 손목
+    dist=lambda X:np.sqrt(((X-tipc)*[.35,1,1])**2).sum(1) if False else np.sqrt(((X[:,0]-tipc[0])*.35)**2+(X[:,1]-tipc[1])**2+(X[:,2]-tipc[2])**2)
+    near=dist(lb)<26;wrist=thr*H;miss=0;x=amax
+    while x>thr*H+.02*amax:
+        m=(fx<=x)&(fx>x-.02*amax)
+        if m.sum()>=5:
+            if near[m].mean()<.5:
+                miss+=1
+                if miss>=2: wrist=x+.02*amax;break
+            else: miss=0
+        x-=.02*amax
+    if wrist_ratio: wrist=wrist_ratio*amax  # 커프스가 살색과 비슷한 캐릭터는 손목 위치 직접 지정
+    hand=(fx>wrist)
+    th_=lambda m:(m.sum())
+    side=hand&near&(np.abs(ny)<.3);down=hand&near&(ny<-.45)
+    if tgt_ok(lb[side]) is False: return tex,{'note':'손이 살색이 아님(장갑 등) → 건너뜀'}
+    if side.sum()<10 or down.sum()<10: return tex,{'note':'손 살색 면 부족 → 건너뜀','side':int(side.sum()),'down':int(down.sum())}
+    tgt=np.array([np.average(lb[side][:,k],weights=ar[side]) for k in range(3)]);dnc=np.array([np.average(lb[down][:,k],weights=ar[down]) for k in range(3)])
+    # 텍스처에 칠할 가중치: 손 면 중 아래 보는 정도
+    wd=np.zeros((th,tw),np.float32);hm=np.zeros((th,tw),np.uint8)
+    for t,y,h in zip(tuv,ny,hand):
+        if not h: continue
+        v=(1-U[t,1])*th if vflip else U[t,1]*th;pts=np.stack([U[t,0]*tw,v],1).astype(np.int32)
+        cv2.fillConvexPoly(hm,pts,255);w=float(np.clip((-.05-y)/.45,0,1))
+        if w>0: cv2.fillConvexPoly(wd,pts,w)
+    lab=cv2.cvtColor(tex,cv2.COLOR_BGR2LAB).astype(np.float32);L,a,b=lab[...,0],lab[...,1],lab[...,2]
+    pn=np.sqrt(((L-dnc[0])*LW)**2+(a-dnc[1])**2+(b-dnc[2])**2)<22  # 손바닥 살색 픽셀만 (손톱·밴드·소매 제외)
+    k=np.ones((5,5),np.uint8);m=(cv2.dilate(((wd>0)&pn).astype(np.uint8),k)>0)&pn|((wd>0)&pn)
+    m&=cv2.dilate(hm,k)>0
+    w=cv2.GaussianBlur(cv2.dilate(wd,k)*m,(0,0),1.5)
+    d=tgt-dnc
+    out=np.dstack([L+d[0]*.9*w,a+d[1]*w,b+d[2]*w]).clip(0,255).astype(np.uint8)
+    return cv2.cvtColor(out,cv2.COLOR_LAB2BGR),{'손목x/팔끝':round(float(wrist/amax),2),'손등(기준)Lab':[round(float(x),1) for x in tgt],'손바닥Lab':[round(float(x),1) for x in dnc],'옆면':int(side.sum()),'아래면':int(down.sum()),'바뀐px':int((w>.3).sum())}
+def load_obj(p):
+    V=[];T=[];F=[];FT=[]
+    for L_ in open(p,encoding='utf8'):
+        if L_.startswith('v '):V.append([float(x) for x in L_.split()[1:4]])
+        elif L_.startswith('vt '):T.append([float(x) for x in L_.split()[1:3]])
+        elif L_.startswith('f '):
+            c=[x.split('/') for x in L_.split()[1:4]];F.append([int(x[0])-1 for x in c]);FT.append([int(x[1])-1 for x in c])
+    return np.array(V),np.array(T),np.array(F),np.array(FT)
+if __name__=='__main__':
+    obj,img,out=sys.argv[1:4];P,U,I,UI=load_obj(obj);tex=cv2.imread(img)
+    o,info=fix(P,U,I,tex,True,UI,wrist_ratio=float(sys.argv[4]) if len(sys.argv)>4 else None);print(info);cv2.imwrite(out,o,[cv2.IMWRITE_JPEG_QUALITY,95])

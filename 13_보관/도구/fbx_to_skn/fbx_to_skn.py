@@ -204,9 +204,9 @@ def build(model_path,anims,out_js,out_tex,key,texsize=1024):
     data=out.getvalue();print('bin bytes',len(data))
     open(out_js,'w').write("(window.SKNS=window.SKNS||{})['%s']='%s';"%(key,base64.b64encode(data).decode()))
     t=M['tex']
-    try:  # 12/7 손바닥·팔 안쪽 붉은 살색 → 바깥쪽 살색 (palmfix.py)
-        import cv2,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import palmfix
-        bgr=cv2.cvtColor(np.array(t),cv2.COLOR_RGB2BGR);fx,st=palmfix.fix(vp.astype(float),vt.astype(float),idx.reshape(-1,3),bgr,True);print('palmfix',st);t=Image.fromarray(cv2.cvtColor(fx,cv2.COLOR_BGR2RGB))
+    try:  # 12/7 손바닥 살색 → 손등 쪽 살색 (palmfix3_손등기준.py: 손만 골라 바꿈, 소매·커프스·장갑은 그대로)
+        import cv2,os,importlib.util;_sp=importlib.util.spec_from_file_location('palmfix3',os.path.join(os.path.dirname(os.path.abspath(__file__)),'palmfix3_손등기준.py'));palmfix3=importlib.util.module_from_spec(_sp);_sp.loader.exec_module(palmfix3)
+        bgr=cv2.cvtColor(np.array(t),cv2.COLOR_RGB2BGR);fx,st=palmfix3.fix(vp.astype(float),vt.astype(float),idx.reshape(-1,3),bgr,True);print('palmfix3',st);t=Image.fromarray(cv2.cvtColor(fx,cv2.COLOR_BGR2RGB))
     except Exception as e: print('palmfix skip',e)
     t=t.resize((texsize,texsize),Image.LANCZOS);t.save(out_tex,'WEBP',quality=88)
     import json;print(json.dumps(bnames))
