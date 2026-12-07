@@ -203,7 +203,12 @@ def build(model_path,anims,out_js,out_tex,key,texsize=1024):
         out.write(struct.pack('<If',nf,fps));out.write(arr.astype(np.float32).tobytes())
     data=out.getvalue();print('bin bytes',len(data))
     open(out_js,'w').write("(window.SKNS=window.SKNS||{})['%s']='%s';"%(key,base64.b64encode(data).decode()))
-    t=M['tex'].resize((texsize,texsize),Image.LANCZOS);t.save(out_tex,'WEBP',quality=88)
+    t=M['tex']
+    try:  # 12/7 손바닥·팔 안쪽 붉은 살색 → 바깥쪽 살색 (palmfix.py)
+        import cv2,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import palmfix
+        bgr=cv2.cvtColor(np.array(t),cv2.COLOR_RGB2BGR);fx,st=palmfix.fix(vp.astype(float),vt.astype(float),idx.reshape(-1,3),bgr,True);print('palmfix',st);t=Image.fromarray(cv2.cvtColor(fx,cv2.COLOR_BGR2RGB))
+    except Exception as e: print('palmfix skip',e)
+    t=t.resize((texsize,texsize),Image.LANCZOS);t.save(out_tex,'WEBP',quality=88)
     import json;print(json.dumps(bnames))
 if __name__=='__main__':
     key=sys.argv[1];model=sys.argv[2];idle=sys.argv[3];walk=sys.argv[4];outdir=sys.argv[5]
