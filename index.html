@@ -2193,8 +2193,8 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
   float t=dot(Nn,Ld);float nl=max(t,0.);
   float wr=max((t+.45)/1.45,0.);reflectedLight.directDiffuse+=Lc*dc*(wr-nl)*.55*uCWrap;
   float litEdge=smoothstep(-.05,.3,t)*(1.-smoothstep(.3,.75,t));float shEdge=smoothstep(-.45,-.05,t)*(1.-smoothstep(-.05,.08,t));
-  vec3 sss=vec3(1.,.55,.22)*litEdge+vec3(.9,.18,.12)*shEdge;
-  reflectedLight.directDiffuse+=Lc*dc*sss*(.35+.65*hair);
+  vec3 sss=vec3(1.,.55,.22)*litEdge+mix(vec3(.55,.34,.26),vec3(.9,.18,.12),hair)*shEdge;/* 12/7 피부(팔 안쪽·손바닥)는 그늘 경계 붉은 띠 대신 옅은 복숭아빛 */
+  reflectedLight.directDiffuse+=Lc*dc*sss*(.12+.88*hair);
   reflectedLight.directDiffuse+=Lc*dc*vec3(.5,.26,.1)*smoothstep(.25,1.,t)*hair;/* 빛 받는 머리는 주황·복숭아빛으로 밝아짐 (광택 없음) */
   reflectedLight.directSpecular*=1.-hair;
   vec3 envC=Lc*.5;
@@ -2230,7 +2230,7 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
   const UFa={value:FA.base},UZ={value:zt};window.__meFace=n=>{UFa.value=FA[n]||FA.base};
   const ob3=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob3)ob3(sh,rr);sh.uniforms.uFaceA=UFa;sh.uniforms.uFaceZ=UZ;
    sh.vertexShader='varying vec3 vFP;varying float vFN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n{vec3 ps=position*3.375;vFP=vec3((ps.x+1.25)/2.5,(5.2-ps.y)/2.5,ps.z);vFN=normal.z;}');
-   sh.fragmentShader='uniform sampler2D uFaceA;uniform sampler2D uFaceZ;varying vec3 vFP;varying float vFN;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec2 q=vec2((vFP.x*1024.-100.)/824.,(vFP.y*1024.-250.)/570.);if(vFN>.05&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec2 tq=vec2(q.x,1.-q.y);vec4 zz=texture2D(uFaceZ,tq);float zf=-1.+3.*((zz.r*65280.+zz.g*255.)/65535.);if(vFP.z>zf-.05){vec4 fc=texture2D(uFaceA,tq);diffuseColor.rgb=mix(diffuseColor.rgb,sRGBToLinear(vec4(fc.rgb,1.)).rgb,fc.a);}}}')};
+   sh.fragmentShader='uniform sampler2D uFaceA;uniform sampler2D uFaceZ;varying vec3 vFP;varying float vFN;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec2 q=vec2((vFP.x*1024.-100.)/824.,(vFP.y*1024.-250.)/570.);if(vFN>.05&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){vec2 tq=vec2(q.x,1.-q.y);vec4 zz=texture2D(uFaceZ,tq);float zf=-1.+3.*((zz.r*65280.+zz.g*255.)/65535.);if(vFP.z>zf-.05){vec4 fc=texture2D(uFaceA,tq);float nf=smoothstep(.5,.82,vFN);/* 12/7 정면을 보는 면에만: 옆을 향한 볼·귀·옆머리엔 정면 그림이 늘어나 그림자처럼 비쳐서 서서히 뺌 */diffuseColor.rgb=mix(diffuseColor.rgb,sRGBToLinear(vec4(fc.rgb,1.)).rgb,fc.a*nf);}}}')};
   mt.customProgramCacheKey=()=>'me7'}
   const SILS=new THREE.MeshBasicMaterial({color:0x9a96ac,skinning:true});['depthFunc','depthWrite','depthTest','stencilWrite','stencilRef','stencilFunc','stencilFail','stencilZFail','stencilZPass','stencilWriteMask','stencilFuncMask'].forEach(k=>{if(SIL[k]!==undefined)SILS[k]=SIL[k]});const sl=new THREE.SkinnedMesh(g,SILS);sl.bind(m.skeleton,m.bindMatrix);sl.renderOrder=1;sl.frustumCulled=false;m.add(sl);
   for(const c of [...me.children])me.remove(c);{const WK=new THREE.Group();WK.add(m);me.add(WK);window.__meWK=WK}/* 걷기 몸짓 받침 */ /* 얼굴에 머리카락 그림자 계단이 지글거려 깨져 보임 → 캐릭터는 그림자를 드리우기만 하고 자기 몸엔 안 받음 */m.userData.noShadow=1;m.castShadow=true;m.receiveShadow=false;window.__meModel=1}catch(e){console.error('me',e)}}).catch(e=>{window.__hbErr=(window.__hbErr||'')+'Me:'+e.message})}
