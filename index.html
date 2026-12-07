@@ -301,13 +301,17 @@ function bakeAO(g,K){K=K===undefined?1:K;const P=g.attributes.position,N=g.attri
    ② 최소 밝기(Shadow Floor): 얼굴·몸이 주변 밝기의 일정 비율 아래로는 안 어두워짐 (자체발광 아님)
    ③ 감싸는 빛(Wrap) ④ 외곽광(Rim, 하늘빛·해 색) ⑤ 지면 반사광(반구광 땅색, 아래 향한 면만 아주 약하게)
    ⑥ 발밑 그림자 세기 ⑦ 거칠기.  주소 끝에 ?cl 붙이면 조절판 */
-window.CHL=(()=>{const lw=c=>c;const U={uCFill:{value:0},uCFillC:{value:new THREE.Color('#FFF4E8').convertSRGBToLinear()},uCFloor:{value:0},uCWrap:{value:1},uCRim:{value:1},uCBounce:{value:0}};
+window.CHL=(()=>{const lw=c=>c;const U={uCFill:{value:0},uCFillC:{value:new THREE.Color('#FFF4E8').convertSRGBToLinear()},uCFloor:{value:0},uCWrap:{value:1},uCRim:{value:1},uCBounce:{value:0},uCInd:{value:1},uCFace:{value:.18},uCRain:{value:0},uCExp:{value:.8},uCSoft:{value:1}};const UOWN={uCSun:{value:1}},UNPC={uCSun:{value:1}};
  const D={fill:.4,floor:.56,wrap:1,rim:1,bounce:.15,contact:.8,rough:.74};/* 12/6 사용자가 조절판으로 맞춘 값 */const on={fill:1,floor:1,wrap:1,rim:1,bounce:1,contact:1,rough:1};const v=Object.assign({},D);const mats=[];
  const val=k=>on[k]?v[k]:(k==='rough'?.78:k==='contact'?1:0);
- const apply=()=>{U.uCFill.value=val('fill');U.uCFloor.value=val('floor');U.uCWrap.value=val('wrap');U.uCRim.value=val('rim');U.uCBounce.value=val('bounce');for(const m of mats)m.roughness=val('rough')};
+ /* 12/7 시간대 보조광 (낮 0.7 = 예전 1.0의 70%): 새벽·아침·낮·오후·노을·밤을 이어서 보간, 자정도 끊김 없이. 대화 중엔 0.7초에 걸쳐 25% 더 */
+ const TOD=[[0,.20,'#B5C7EF'],[5,.35,'#B8C9EF'],[8,.60,'#FFF0DC'],[12,.70,'#FFF8F0'],[15,.65,'#FFF1DC'],[18,.45,'#FFD0A3'],[21,.20,'#B5C7EF'],[24,.20,'#B5C7EF']].map(r=>[r[0],r[1],new THREE.Color(r[2]).convertSRGBToLinear()]);
+ const st={k:1,d:0,r:0,sun:1,old:0};const tc=new THREE.Color();
+ const tod=h=>{h=((h%24)+24)%24;let i=0;while(i<TOD.length-2&&TOD[i+1][0]<=h)i++;const a=TOD[i],b=TOD[i+1],t=(h-a[0])/(b[0]-a[0]),s=t*t*(3-2*t);tc.copy(a[2]).lerp(b[2],s);return a[1]+(b[1]-a[1])*s};
+ const apply=()=>{U.uCFill.value=val('fill')*(st.old?1:st.k*(1+.25*st.d));if(!st.old)U.uCFillC.value.copy(tc);else U.uCFillC.value.set('#FFF4E8').convertSRGBToLinear();U.uCInd.value=st.old?1.18:1;U.uCFace.value=st.old?.45:.18;U.uCRain.value=st.old?0:st.r;U.uCExp.value=st.old?1:.8;U.uCSoft.value=st.old?0:1;UOWN.uCSun.value=st.old?1:st.sun;U.uCFloor.value=val('floor');U.uCWrap.value=val('wrap');U.uCRim.value=val('rim');U.uCBounce.value=val('bounce');for(const m of mats)m.roughness=val('rough')};
  const add=(mt,own)=>{mats.push(mt);mt.roughness=val('rough');const ob=mt.onBeforeCompile,ck=mt.customProgramCacheKey;mt.customProgramCacheKey=()=>(ck?ck.call(mt):'')+'_cl1'+(own?'o':'n');
-  mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);Object.assign(sh.uniforms,U);
-   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uCFill,uCFloor,uCWrap,uCRim,uCBounce;uniform vec3 uCFillC;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+  mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);Object.assign(sh.uniforms,U,own?UOWN:UNPC);
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uCFill,uCFloor,uCWrap,uCRim,uCBounce,uCInd,uCFace,uCRain,uCSun,uCExp,uCSoft;uniform vec3 uCFillC;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  { vec3 cN=normalize(geometry.normal),cV=normalize(geometry.viewDir),cd=diffuseColor.rgb;const vec3 LW=vec3(.299,.587,.114);
    vec3 sunC=vec3(0.),sunD=vec3(0.,1.,0.),sky=vec3(.35),gnd=vec3(.25);
    #if NUM_DIR_LIGHTS > 0
@@ -317,12 +321,18 @@ window.CHL=(()=>{const lw=c=>c;const U={uCFill:{value:0},uCFillC:{value:new THRE
     sky=hemisphereLights[0].skyColor;gnd=hemisphereLights[0].groundColor;
    #endif
    float lum=dot(sunC,LW)+.5*dot(sky,LW);
+   /* 12/7 지붕·차양 밑(uCSun: 해 쪽이 가려진 정도)·비(uCRain): 직사광을 줄이고 부드러운 확산광으로 */
+   reflectedLight.directDiffuse*=uCSun*(1.-.35*uCRain);reflectedLight.directSpecular*=uCSun*(1.-.5*uCRain);reflectedLight.indirectDiffuse*=1.+.12*uCRain+.1*(1.-uCSun);
    ${own?'':`float t=dot(cN,sunD);reflectedLight.directDiffuse+=sunC*cd*(max((t+.45)/1.45,0.)-max(t,0.))*.55*uCWrap;
    reflectedLight.directDiffuse+=mix(sky,sunC,.45)*cd*pow(1.-max(dot(cN,cV),0.),2.6)*.3*uCRim;`}
    vec3 fL=normalize(vec3(.38,.5,1.));float fw=max((dot(cN,fL)+.35)/1.35,0.);reflectedLight.indirectDiffuse+=cd*uCFillC*lum*fw*fw*uCFill;
    vec3 nW=inverseTransformDirection(cN,viewMatrix);float bw=clamp(.5-.5*nW.y,0.,1.);reflectedLight.indirectDiffuse+=cd*gnd*bw*bw*uCBounce;
    vec3 tot=reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,fl=cd*(.9*dot(sky,LW)+.35*dot(sunC,LW))*uCFloor;reflectedLight.indirectDiffuse+=max(fl-tot,vec3(0.));
- }`)}};
+   /* 12/7 캐릭터 노출: 텍스처·표정 그림 피부가 이미 밝아(구운 조명) 낮빛을 그대로 받으면 하얗게 잘림 → 캐릭터 받는 빛만 20% 낮춤 */
+   reflectedLight.directDiffuse*=uCExp;reflectedLight.indirectDiffuse*=uCExp;reflectedLight.directSpecular*=uCExp;
+ }`).replace('#include <tonemapping_fragment>',`{/* 12/7 밝은 곳 부드럽게: 1.0 넘어 흰색으로 잘리기 전에 색을 유지한 채 천천히 눌러 줌 (캐릭터만, 화면 전체 톤매핑 아님) */
+   float pk=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));const float kn=.72;if(uCSoft>.5&&pk>kn){float q=kn+(1.-kn)*(1.-exp(-(pk-kn)/(1.-kn)));gl_FragColor.rgb*=q/pk;}}
+#include <tonemapping_fragment>`)}};
  const panel=()=>{const P=document.createElement('div');P.style.cssText='position:fixed;right:8px;top:8px;z-index:99999;background:rgba(20,16,40,.85);color:#fff;font:12px sans-serif;padding:8px 10px;border-radius:10px;max-height:90vh;overflow:auto';
   const R={fill:[0,.6,'보조광'],floor:[0,.8,'최소밝기'],wrap:[0,2,'감싸는빛'],rim:[0,2,'외곽광'],bounce:[0,.4,'지면반사'],contact:[0,1.6,'발밑그림자'],rough:[.3,1,'거칠기']};let h='<b>캐릭터 조명</b> <button id=clAB>원본 비교</button><br>';
   for(const k in R)h+=`<label style="display:block;margin:4px 0"><input type=checkbox data-k=${k} checked> ${R[k][2]} <input type=range data-k=${k} min=${R[k][0]} max=${R[k][1]} step=.01 value=${v[k]} style="width:110px;vertical-align:middle"> <span data-v=${k}>${v[k]}</span></label>`;
@@ -330,7 +340,7 @@ window.CHL=(()=>{const lw=c=>c;const U={uCFill:{value:0},uCFillC:{value:new THRE
   P.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.type==='checkbox')on[k]=e.target.checked?1:0;else{v[k]=+e.target.value;P.querySelector('[data-v='+k+']').textContent=v[k]}apply()});
   P.querySelector('#clAB').onclick=e=>{ab^=1;if(ab){keep=Object.assign({},on);for(const k in on)on[k]=0;e.target.textContent='수정본 보기'}else{Object.assign(on,keep);e.target.textContent='원본 비교'}apply()}};
  if(/[?&]cl\b/.test(location.search))addEventListener('load',()=>setTimeout(panel,500));
- apply();return {U,v,on,add,apply,cs:()=>val('contact'),D}})();
+ apply();return {U,v,on,add,apply,cs:()=>val('contact'),D,tick(hour,dlg,rain,sun,dt){st.old=window.__CHLOLD?1:0;st.k=tod(hour);const e=1-Math.exp(-dt*4);st.d+=((dlg?1:0)-st.d)*e;st.r+=(rain-st.r)*e*.5;st.sun+=(sun-st.sun)*e;apply()},st}})();
 function vivid(mt,sat,gain,tag){const prev=mt.onBeforeCompile;/* 셰이더 캐시 구분: 안 하면 캐릭터·건물이 먼저 만들어진 쪽 셰이더를 같이 써서 채도가 섞여 버림(폰에서 건물이 다시 탁해 보이던 원인) */mt.customProgramCacheKey=()=>'vivid_'+(tag||'')+'_'+sat+'_'+gain;mt.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',`{float vl=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb=max(vec3(0.),mix(vec3(vl),diffuseColor.rgb,${sat.toFixed(2)}))*${gain.toFixed(2)};}
 #include <color_fragment>`)};return mt}
 function snowify(mt,K,LO,HI){LO=LO===undefined?.35:LO;HI=HI===undefined?.8:HI;const prev=mt.onBeforeCompile;mt.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.uniforms.uSnow=SNOWU;sh.uniforms.uRf=RW.roof;sh.uniforms.uRfY=RW.roofY;sh.uniforms.uClr=SNOWCLR;sh.uniforms.uClrR=SNOWCR;
@@ -2171,8 +2181,8 @@ addEventListener('wheel',e=>{fsCamOff();zoom=Math.max(.45,Math.min(3,zoom*(e.del
    if(fxHt>1.4&&now-fxLB>900&&fxCur==='base'){fxHt=0;fxBlinkNow(false);fxNext=now+2500+Math.random()*4000;return}
    if(now>=fxNext){if(fxCur==='base')fxBlinkNow(Math.random()<.15);const foc=window.__fsFocus&&window.__fsFocus.on;fxNext=now+(2500+Math.random()*4000)*(foc?2.2:1)}},100);
   /* 주변 빛을 받게: 픽셀 단위 빛(해·하늘·그림자·불빛), 따로 채도 올리지 않음 (혼자 튀지 않게) */const mt=new THREE.MeshStandardMaterial({map:tx,roughness:.78,metalness:0,skinning:true,stencilWrite:true,stencilRef:1,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});mt.color.setRGB(.93,.93,.93);snowify(mt,.6,.55,.9);wetify(mt,.4);{/* 텍스처에 구운 명암 + 실시간 명암이 겹쳐 진해지지 않게: 직사광 대비를 조금 낮추고 하늘빛을 살짝 올림 (클레이 느낌) */const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
- reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=1.18;reflectedLight.directSpecular*=.5;
- {/* 얼굴 보조광: 카메라를 보는 면(얼굴·앞면)에 주변 하늘빛을 조금 더 → 노을·그늘에서도 얼굴이 또렷 (밤엔 주변빛이 약해 같이 약해짐) */float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+.45*fcv*fcv;}
+ reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=uCInd;reflectedLight.directSpecular*=.5;
+ {/* 얼굴 보조광: 카메라를 보는 면(얼굴·앞면)에 주변 하늘빛을 조금 더 → 노을·그늘에서도 얼굴이 또렷 (밤엔 주변빛이 약해 같이 약해짐) */float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+uCFace*fcv*fcv;}
  #if NUM_DIR_LIGHTS > 0
  {/* 배경에 녹이기 (조사한 방식):
     ① 감싸는 빛(wrap): 명암 경계를 부드럽게 → 텍스처에 구운 명암과 덜 부딪힘
@@ -2267,6 +2277,10 @@ function tick(now){FOGU.fN.value=S.fog?FOG.near:1e5;FOGU.fF.value=S.fog?FOG.far:
   const WK=window.__meWK;const fl=window.__flying,g=P.ground&&!fl,H=5.4,D2=Math.PI/180;const sp=Math.hypot(WALK.vx,WALK.vz),f=g?Math.min(1,sp/Math.max(1,SPD)):0;const e=k=>1-Math.exp(-k*dt);
   WALK.sp+=(f-WALK.sp)*e(f>WALK.sp?14:9);const A=WALK.sp,s1=Math.sin(WALK.ph),c2=Math.abs(Math.sin(WALK.ph));
   const tl=g?Math.max(-1,Math.min(1,(WALK.tr||0)/6))*MOVE.turnLean*D2*A:0;WALK.tl+=(tl-WALK.tl)*e(10);
+  {/* 12/7 캐릭터 조명 시간대 연동: 해 쪽으로 머리 위를 0.25초마다 살펴 지붕·차양·건물에 가려졌는지 (가려지면 직사광 줄임) */
+   const CH=window.CHL;if(CH&&CH.tick){const C=window.__CHS||(window.__CHS={t:0,sun:1,rc:new THREE.Raycaster(),o:new THREE.Vector3(),d:new THREE.Vector3()});C.t-=dt;
+    if(C.t<=0&&window.__HG){C.t=.25;C.o.set(P.x,P.y+4.2,P.z);C.d.copy(sun.position).sub(sun.target.position).normalize();C.rc.set(C.o,C.d);C.rc.far=60;let hit=false;try{hit=C.rc.intersectObject(window.__HG,true).length>0}catch(e){}C.sun=hit?.45:1}
+    const dl=window.__dlgOpen?!!window.__dlgOpen():false;CH.tick(((typeof DAY!=='undefined'?DAY.t:.5)*24),dl,Math.min(1,(WX.r||0)),C.sun,dt)}}
   {const K=window.__meSK;if(K){/* 12/7 뼈대 동작: 멈춤=대기, 천천히=걷기, 보통 속도·달리기=달리기. 낚시 던질 땐 낚시 동작 한 번 → 낚시 끝나면 풀림 */
     const fs=window.__FSst?window.__FSst():'idle',fishOn=fs!=='idle'&&fs!=='aim'&&fs!=='reveal';if(fs==='fly'&&K.fsPrev!=='fly'&&K.ac.fish){K.ac.fish.reset();K.ac.fish.play();K.ac.fish.time=1.0}if(fs==='reveal'&&K.fsPrev!=='reveal'&&K.ac.cheer)K.one={k:'cheer',t0:0,t1:2.6};K.fsPrev=fs;
     const run=P.run?1:0,loc=fishOn?0:A,rw=Math.max(run,Math.min(1,Math.max(0,(loc-.45)/.35)));
@@ -3112,7 +3126,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   return {g,bi,nb,ck}};window.__sknParse=sknParse;
  const n3dLoad=k=>n3dP[k]||(n3dP[k]=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='b/n3d_'+k+'.js';sc.onload=()=>{try{const r=atob(window.SKNS[k]);delete window.SKNS[k];sc.remove();const u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);const d=sknParse(u.buffer);d.tx=new THREE.TextureLoader().load('b/n3d_'+k+'.webp');d.tx.encoding=THREE.sRGBEncoding;d.tx.anisotropy=4;res(d)}catch(e){rej(e)}};sc.onerror=()=>rej(Error('load n3d '+k));document.head.appendChild(sc)}));
  const n3dMake=(g,d)=>{const mt=new THREE.MeshStandardMaterial({map:d.tx,roughness:.78,metalness:0,skinning:true});mt.color.setRGB(.93,.93,.93);try{if(typeof snowify==='function')snowify(mt,.6,.55,.9);if(typeof wetify==='function')wetify(mt,.4)}catch(e){}
-  {const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=1.18;reflectedLight.directSpecular*=.5;{float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+.45*fcv*fcv;}')};mt.customProgramCacheKey=()=>'n3d1';CHL.add(mt,0)}/* 주인공과 같은 무광·클레이 명암 */
+  {const ob=mt.onBeforeCompile;mt.onBeforeCompile=(sh,rr)=>{if(ob)ob(sh,rr);sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.directDiffuse*=.86;reflectedLight.indirectDiffuse*=uCInd;reflectedLight.directSpecular*=.5;{float fcv=max(dot(normalize(geometry.normal),normalize(geometry.viewDir)),0.);reflectedLight.indirectDiffuse*=1.+uCFace*fcv*fcv;}')};mt.customProgramCacheKey=()=>'n3d1';CHL.add(mt,0)}/* 주인공과 같은 무광·클레이 명암 */
   const arm=new THREE.Group(),bones=[];for(let b=0;b<d.nb;b++){const bn=new THREE.Bone();bn.name='b'+b;arm.add(bn);bones.push(bn)}
   const sm=new THREE.SkinnedMesh(d.g,mt);sm.add(arm);sm.bind(new THREE.Skeleton(bones,d.bi),new THREE.Matrix4());sm.castShadow=true;
   const root=new THREE.Group();root.add(sm);root.scale.setScalar(N3H);
@@ -3583,8 +3597,12 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const fsGo=()=>{const tr=PROPS.filter(p=>p.type==='trap');tr.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z));for(const p of tr){for(let k=0;k<40;k++){const a=Math.random()*6.28,d=5+Math.random()*6,x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(fsScan(x,z)&&nOK(x,z)){P.x=x;P.z=z;toast('🎣 물가에 왔어요');return}}}toast('물가를 못 찾았어요')};
  const fv=new THREE.Vector3(),ft=new THREE.Vector3();
  /* 12/3 낚싯대를 주인공 오른손에 붙임 (모델 기준 오른손 = (-1.04, 1.86, 0.06), 뼈대 없는 통짜 모델이라 손 위치만 따름) */
- const NFH=new THREE.Vector3();const nfHand=(gy,c,s,pull)=>{try{me.updateMatrixWorld(true);NFH.set(-1.02,1.72,.2);me.localToWorld(NFH)}catch(e){NFH.set(P.x+c*.8,gy+2.4,P.z+s*.8)}FS.rod.position.copy(NFH);FS.rod.lookAt(NFH.x+c*4,NFH.y+(pull?3.4:2.2),NFH.z+s*4)};
- const fsStep0=(t,dt)=>{if(FS.st==='idle')return;if(Math.hypot(P.x-FS.px,P.z-FS.pz)>3){fsClear();toast('낚싯대를 거뒀어요');return}FS.t+=dt;
+ const NFH=new THREE.Vector3(),NFL=new THREE.Vector3(),NFF=new THREE.Vector3(),NFD=new THREE.Vector3();const nfHand=(gy,c,s,pull)=>{
+   /* 12/7 리깅 주인공: 손잡이를 실제 오른손 뼈(14)에, 왼손(5) 쪽으로 30% 당겨 두 손 사이에 쥠(릴이 왼손 앞에 오게). 던지는 동작 중엔 아래팔(13)→손 방향으로 휘두름 */
+   const K=window.__meSK;if(K&&FS.rod){try{me.updateMatrixWorld(true);const b=K.m.skeleton.bones;b[14].getWorldPosition(NFH);b[5].getWorldPosition(NFL);b[13].getWorldPosition(NFF);NFD.copy(NFH).sub(NFF).normalize();NFH.lerp(NFL,.3);FS.rod.position.copy(NFH);
+    if(K.w.fish>.5)FS.rod.lookAt(NFH.x+NFD.x*4,NFH.y+NFD.y*4+1.2,NFH.z+NFD.z*4);else FS.rod.lookAt(NFH.x+c*4,NFH.y+(pull?3.4:2.2),NFH.z+s*4);return}catch(e){}}try{me.updateMatrixWorld(true);NFH.set(-1.02,1.72,.2);me.localToWorld(NFH)}catch(e){NFH.set(P.x+c*.8,gy+2.4,P.z+s*.8)}FS.rod.position.copy(NFH);FS.rod.lookAt(NFH.x+c*4,NFH.y+(pull?3.4:2.2),NFH.z+s*4)};
+ window.__rodTest=on=>{if(on){if(!FS.rod){FS.rod=XO.rod();S.add(FS.rod)}clearInterval(window.__rodIv);window.__rodIv=setInterval(()=>{const r=me.rotation.y;nfHand(0,Math.sin(r),Math.cos(r),false)},30)}else{clearInterval(window.__rodIv);if(FS.rod&&FS.st==='idle'){S.remove(FS.rod);FS.rod=null}}};/* 확인용 */
+  const fsStep0=(t,dt)=>{if(FS.st==='idle')return;if(Math.hypot(P.x-FS.px,P.z-FS.pz)>3){fsClear();toast('낚싯대를 거뒀어요');return}FS.t+=dt;
   const c=Math.cos(FS.a),s=Math.sin(FS.a),gy=evGy(P.x,P.z);try{me.rotation.y=Math.atan2(c,s)}catch(e){}/* 던진 쪽을 바라봄 */FS.rod.rotation.set(0,0,0);nfHand(gy,c,s,FS.st==='reel');
   if(FS.rod.userData.tipW){FS.rod.userData.bend(FS.st==='reel'?1:FS.st==='bite'?.5:.2,dt);FS.rod.userData.tipW(ft)}else{FS.rod.updateMatrixWorld(true);ft.set(0,0,3.6);FS.rod.localToWorld(ft)}/* v235: 행렬을 먼저 갱신 — 전엔 회전 전 행렬로 계산돼 줄이 낚싯대 끝이 아닌 엉뚱한 쪽(손잡이 뒤)에 붙었음 */let by=FS.wy,bx=FS.wx,bz=FS.wz;
   if(FS.st==='wait'){by+=.04*Math.sin(t*2.2);if(Math.random()<dt*.5)NRM.emit({x:bx,y:FS.wy+.02,z:bz,vx:0,vy:.3,vz:0,dr:.5,t:0,L:.6,s0:.08,s1:.3,r:.9,g:.97,b:1,a:.6});if(FS.t>=FS.T){FS.st='bite';FS.t=0;SND.play('ready',.55);toast('❗ 입질이 왔어요! 천천히 끌어올려요')}}
