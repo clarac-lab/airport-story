@@ -735,6 +735,40 @@ if(!/nolgate/.test(location.hash)){const C=THREE.ShaderChunk;const on=(nm,arr)=>
   `+t.slice(b);C.shadowmap_pars_fragment=t}}
 {const C=THREE.ShaderChunk,k=C.shadowmap_pars_fragment.indexOf('float getShadow(');const r=C.shadowmap_pars_fragment.indexOf('return shadow;',k);
  if(k>=0&&r>k)C.shadowmap_pars_fragment=C.shadowmap_pars_fragment.slice(0,r)+'{vec2 eg=min(shadowCoord.xy,1.-shadowCoord.xy);float fe=smoothstep(0.,.25,min(eg.x,eg.y));shadow=mix(1.,shadow,fe);}\n'+C.shadowmap_pars_fragment.slice(r)}
+/* 12/8 성능: 그림자 비교를 그래픽카드가 직접(하드웨어 PCF) — 같은 3×3 무늬·같은 가중치·같은 가장자리 흐림 그대로, 점 하나당 '네 칸 읽고 비교해 섞기'(36번 읽기)를
+   그래픽카드의 비교+쌍선형 섞기 한 번(9번 읽기)으로. 그림자 지도에 깊이 텍스처를 붙여 비교 모드로 읽음. WebGL2에서만, 아니면 예전 그대로. 비교: 주소 #nohwpcf */
+if(R.capabilities.isWebGL2&&R.shadowMap.type===THREE.PCFShadowMap&&THREE.DepthTexture&&!/nohwpcf/.test(location.hash)){const C=THREE.ShaderChunk;let t=C.shadowmap_pars_fragment;
+ const dec='uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];',k0=t.indexOf('float getShadow(');
+ if(t.indexOf(dec)>0&&k0>0&&C.lights_fragment_begin.indexOf('getShadow( directionalShadowMap[ i ]')>0&&C.shadowmask_pars_fragment.indexOf('getShadow( directionalShadowMap[ i ]')>0){
+  t=t.replace(dec,'uniform highp sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];');const k1=t.indexOf('float getShadow(');
+  t=t.slice(0,k1)+`float getShadowD( highp sampler2DShadow shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+		float shadow = 1.0;
+		shadowCoord.xyz /= shadowCoord.w;
+		shadowCoord.z += shadowBias;
+		bvec4 inFrustumVec = bvec4 ( shadowCoord.x >= 0.0, shadowCoord.x <= 1.0, shadowCoord.y >= 0.0, shadowCoord.y <= 1.0 );
+		bool inFrustum = all( inFrustumVec );
+		bvec2 frustumTestVec = bvec2( inFrustum, shadowCoord.z <= 1.0 );
+		bool frustumTest = all( frustumTestVec );
+		if ( frustumTest ) {
+		vec2 texelSize=vec2(1.0)/shadowMapSize;vec2 st=texelSize*max(1.,shadowRadius*.5);shadow=0.;
+		for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 uv=shadowCoord.xy+vec2(float(i),float(j))*st;shadow+=texture(shadowMap,vec3(uv,shadowCoord.z))*(i==0&&j==0?.2:.1);}
+		}
+		{vec2 eg=min(shadowCoord.xy,1.-shadowCoord.xy);float fe=smoothstep(0.,.25,min(eg.x,eg.y));shadow=mix(1.,shadow,fe);}
+		return shadow;
+	}
+	`+t.slice(k1);C.shadowmap_pars_fragment=t;
+  C.lights_fragment_begin=C.lights_fragment_begin.split('getShadow( directionalShadowMap[ i ]').join('getShadowD( directionalShadowMap[ i ]');
+  C.shadowmask_pars_fragment=C.shadowmask_pars_fragment.split('getShadow( directionalShadowMap[ i ]').join('getShadowD( directionalShadowMap[ i ]');
+  /* 그림자 지도 만들기: three가 만들기 전에 깊이 텍스처를 붙인 것으로 먼저 만들어 둠. 그린 직후 비교 모드 켜고, 이번 장면을 그리는 동안만 조명 정보가 깊이 텍스처를 가리키게 */
+  const gl=R.getContext(),SM=R.shadowMap,sr0=SM.render,r0=R.render,sw=[],mx=R.capabilities.maxTextureSize;
+  const restore=()=>{while(sw.length){const m=sw.pop();m.texture=m.__ct}};
+  SM.render=function(lights){restore();for(const l of lights){if(!l.isDirectionalLight)continue;const sh=l.shadow;if(sh.map&&!sh.map.__hw){sh.map.dispose();sh.map=null}
+    if(!sh.map){const w=Math.min(sh.mapSize.x,mx),h=Math.min(sh.mapSize.y,mx);const rt=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});rt.texture.name=l.name+'.shadowMap';const dt=new THREE.DepthTexture(w,h);dt.type=THREE.UnsignedIntType;dt.format=THREE.DepthFormat;rt.depthTexture=dt;rt.__hw=1;sh.map=rt;sh.camera.updateProjectionMatrix();SM.needsUpdate=true/* 새 지도는 이번 프레임에 꼭 그림(격프레임 모드여도) */}}
+   const out=sr0.apply(this,arguments);
+   for(const l of lights){const m=l.isDirectionalLight&&l.shadow.map;if(!m||!m.__hw)continue;if(!m.__cmp){const p=R.properties.get(m.depthTexture);if(!p.__webglTexture)continue;R.state.bindTexture(gl.TEXTURE_2D,p.__webglTexture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);m.__cmp=1}
+    m.__ct=m.texture;m.texture=m.depthTexture;sw.push(m)}
+   return out};
+  R.render=function(){try{return r0.apply(this,arguments)}finally{restore()}};window.__hwpcf=1}}
 /* ---- 발헤임식 빛 번짐(블룸) + 눈부신 햇빛 + 뿌연 공기: 장면을 한 번 그려 밝은 곳만 뽑아 흐리게 번진 뒤 다시 얹음 ---- */
 const POST=(()=>{try{if(!THREE.ShaderMaterial||!THREE.WebGLRenderTarget)return null;
  const RTC=(R.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget)?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget;
@@ -6149,7 +6183,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    float s=sin(uT*uF+ph)*.7+sin(uT*uF*2.17+ph*1.3)*.3;float gust=.7+.3*sin(uT*.31+ip.x*.021+ip.y*.017);mvPosition.xz+=uDir*(s*.55+.45)*uA*bend*uW*gust;mvPosition.y-=abs(s)*uA*bend*uW*.1;}
   else if(uMode<1.5){/* 수련: 물 위에서 살짝 */float ph=dot(ip,vec2(.13,.11));mvPosition.y+=sin(uT*.9+ph)*.02;mvPosition.xz+=vec2(sin(uT*.37+ph),cos(uT*.29+ph))*.04*uW;}
   mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`)};
-   m.customProgramCacheKey=()=>'veg'+mode;if(mode===2||/grass/.test(k)){try{snowify(m,mode===2?1:.6)}catch(e){}}return m};
+   const snw=mode===2||/grass/.test(k);m.customProgramCacheKey=()=>'veg'+mode+(snw?'s':'')/* 12/8: 눈 입힌 풀과 안 입힌 식물이 같은 셰이더를 나눠 쓰던 것 분리 — 먼저 만들어진 쪽 셰이더를 같이 써서 눈 텍스처 자리에 그림자 지도가 읽히던 문제 */;if(snw){try{snowify(m,mode===2?1:.6)}catch(e){}}return m};
   const build=()=>{/* 덩어리 색인: 덩어리마다 에셋별 개체 번호 */CH=new Map();VEG.total=0;VEG.byK={};
    for(const k in T){const a=T[k],n=a.q.length;VEG.total+=n;VEG.byK[k]=n;a.P=new Float32Array(a.p);a.R=new Float32Array(a.r);a.S=new Float32Array(a.s);a.C=new Float32Array(a.c);a.Q=new Float32Array(a.q);
     for(let i=0;i<n;i++){const cx=Math.floor(a.P[i*3]/CHS),cz=Math.floor(a.P[i*3+2]/CHS),key=cx+','+cz;let c=CH.get(key);if(!c){c={cx,cz,y0:1e9,y1:-1e9,items:{}};CH.set(key,c)}(c.items[k]=c.items[k]||[]).push(i);c.y0=Math.min(c.y0,a.P[i*3+1]);c.y1=Math.max(c.y1,a.P[i*3+1]+6)}}
