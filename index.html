@@ -714,6 +714,14 @@ const LAMPS=(()=>{const WARM=new THREE.Color('#ffc583');const mob=/Android|iPhon
    const np=near(pts);PL.forEach((p,i)=>{const n=np[i];if(!n||on<.01){p.intensity=0;return}const s0=n[0];p.position.set(s0.x,s0.y,s0.z);p.color.copy(s0.col);p.distance=s0.dist;p.intensity=1.05*s0.pow*on*fadeD(n[1]);if(p.intensity>.01)this.active.push(p.position)});
    const ns=near(spots);SL.forEach((sp,i)=>{const n=ns[i];if(!n||on<.01){sp.intensity=0;return}const s0=n[0];sp.position.set(s0.x,s0.y,s0.z);sp.target.position.set(s0.tx,s0.ty,s0.tz);sp.target.updateMatrixWorld();sp.distance=s0.dist;sp.intensity=1.25*s0.pow*on*fadeD(n[1])})}}})();
 /* 그림자 가장자리 흐리게: 그림자 상자 끝에서 그림자가 칼같이 끊겨 캐릭터 따라 움직이던 선을 없앰 — 끝 25% 구간에서 서서히 사라짐 */
+/* 12/8 꺼진 불빛 건너뛰기: 가로등·기계 불빛 점광원 12개·스포트 2개는 낮엔 세기 0인데도 모든 재질이 픽셀(램버트는 꼭짓점)마다 조명 계산을 다 했음
+   → 빛 색이 0(=꺼짐)이면 그 불빛 계산만 건너뜀. 셰이더 개수·조명 개수는 그대로라 다시 만들 일 없음, 결과도 같음(꺼진 빛은 원래 0을 더함). 비교: 주소 #nolgate */
+if(!/nolgate/.test(location.hash)){const C=THREE.ShaderChunk;const on=(nm,arr)=>`if(${arr}[ i ].color.r+${arr}[ i ].color.g+${arr}[ i ].color.b>0.0){`;
+ {let t=C.lights_fragment_begin;const a1='\t\tpointLight = pointLights[ i ];\n',a2='\t\tspotLight = spotLights[ i ];\n',e='\t\tRE_Direct( directLight, geometry, material, reflectedLight );\n\t}';
+  const ip=t.indexOf(a1),is=t.indexOf(a2);
+  if(ip>0&&is>ip){const ep=t.indexOf(e,ip),es=t.indexOf(e,is);if(ep>ip&&es>is&&ep<is){t=t.slice(0,es)+'\t\tRE_Direct( directLight, geometry, material, reflectedLight );\n\t}}'+t.slice(es+e.length);t=t.slice(0,is)+'\t\t'+on(0,'spotLights')+'\n'+t.slice(is);t=t.slice(0,ep)+'\t\tRE_Direct( directLight, geometry, material, reflectedLight );\n\t}}'+t.slice(ep+e.length);t=t.slice(0,ip)+'\t\t'+on(0,'pointLights')+'\n'+t.slice(ip);C.lights_fragment_begin=t;window.__lgate=(window.__lgate||0)+1}}}
+ {let t=C.lights_lambert_vertex;for(const [arr,fn] of [['pointLights','getPointDirectLightIrradiance'],['spotLights','getSpotDirectLightIrradiance']]){const a=`\t\t${fn}( ${arr}[ i ], geometry, directLight );\n`,i0=t.indexOf(a);if(i0<0)continue;const e='\t\t#endif\n\t}',i1=t.indexOf(e,i0);if(i1<0)continue;
+   t=t.slice(0,i1)+'\t\t#endif\n\t}}'+t.slice(i1+e.length);t=t.slice(0,i0)+'\t\t'+on(0,arr)+'\n'+t.slice(i0);window.__lgate=(window.__lgate||0)+1}C.lights_lambert_vertex=t}}
 /* 그림자 속 사선 줄무늬 없애기: three 기본 PCF는 반경만큼 띄엄띄엄 17점을 찍어서 그림자 지도 칸 격자와 맞물려 사선 무늬(모아레)가 생김
    → 칸 사이를 쌍선형으로 섞는 비교(4칸)를 3×3으로, 간격은 반경의 절반. 그림자 크기·부드러움은 거의 그대로 */
 {const C=THREE.ShaderChunk;let t=C.shadowmap_pars_fragment;const a=t.indexOf('#if defined( SHADOWMAP_TYPE_PCF )',t.indexOf('float getShadow(')),b=t.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',a);
