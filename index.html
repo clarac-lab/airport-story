@@ -716,12 +716,15 @@ const LAMPS=(()=>{const WARM=new THREE.Color('#ffc583');const mob=/Android|iPhon
 /* 그림자 가장자리 흐리게: 그림자 상자 끝에서 그림자가 칼같이 끊겨 캐릭터 따라 움직이던 선을 없앰 — 끝 25% 구간에서 서서히 사라짐 */
 /* 그림자 속 사선 줄무늬 없애기: three 기본 PCF는 반경만큼 띄엄띄엄 17점을 찍어서 그림자 지도 칸 격자와 맞물려 사선 무늬(모아레)가 생김
    → 칸 사이를 쌍선형으로 섞는 비교(4칸)를 3×3으로, 간격은 반경의 절반. 그림자 크기·부드러움은 거의 그대로 */
+try{const q=localStorage.getItem('gq'),g=JSON.parse(localStorage.getItem('gopt')||'{}');window.__pcfLite=(g.mode&&g.mode!=='auto'?/^(low|mid)$/.test(g.mode):(/^(low|mid)$/.test(q||'')||localStorage.getItem('pfSlow')==='1'));if(/pcffull/.test(location.hash))window.__pcfLite=false}catch(e){}/* 12/8: 그림자 가장자리 계산 36번→16번 읽기 (느린 기기·보통/낮음, 다음 실행부터 적용) */
 {const C=THREE.ShaderChunk;let t=C.shadowmap_pars_fragment;const a=t.indexOf('#if defined( SHADOWMAP_TYPE_PCF )',t.indexOf('float getShadow(')),b=t.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',a);
  if(a>0&&b>a){t=t.slice(0,a)+`#if defined( SHADOWMAP_TYPE_PCF )
    vec2 texelSize=vec2(1.0)/shadowMapSize;vec2 st=texelSize*max(1.,shadowRadius*.5);shadow=0.;
-   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 uv=shadowCoord.xy+vec2(float(i),float(j))*st;vec2 q=uv*shadowMapSize-.5;vec2 f=fract(q);vec2 c=(floor(q)+.5)*texelSize;
+   `+(window.__pcfLite?`for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec2 uv=shadowCoord.xy+(vec2(float(i),float(j))-.5)*st*1.3;vec2 q=uv*shadowMapSize-.5;vec2 f=fract(q);vec2 c=(floor(q)+.5)*texelSize;
     float lb=texture2DCompare(shadowMap,c,shadowCoord.z),rb=texture2DCompare(shadowMap,c+vec2(texelSize.x,0.),shadowCoord.z),lt=texture2DCompare(shadowMap,c+vec2(0.,texelSize.y),shadowCoord.z),rt=texture2DCompare(shadowMap,c+texelSize,shadowCoord.z);
-    shadow+=mix(mix(lb,rb,f.x),mix(lt,rt,f.x),f.y)*(i==0&&j==0?.2:.1);}
+    shadow+=mix(mix(lb,rb,f.x),mix(lt,rt,f.x),f.y)*.25;}`:`for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 uv=shadowCoord.xy+vec2(float(i),float(j))*st;vec2 q=uv*shadowMapSize-.5;vec2 f=fract(q);vec2 c=(floor(q)+.5)*texelSize;
+    float lb=texture2DCompare(shadowMap,c,shadowCoord.z),rb=texture2DCompare(shadowMap,c+vec2(texelSize.x,0.),shadowCoord.z),lt=texture2DCompare(shadowMap,c+vec2(0.,texelSize.y),shadowCoord.z),rt=texture2DCompare(shadowMap,c+texelSize,shadowCoord.z);
+    shadow+=mix(mix(lb,rb,f.x),mix(lt,rt,f.x),f.y)*(i==0&&j==0?.2:.1);}`)+`
   `+t.slice(b);C.shadowmap_pars_fragment=t}}
 {const C=THREE.ShaderChunk,k=C.shadowmap_pars_fragment.indexOf('float getShadow(');const r=C.shadowmap_pars_fragment.indexOf('return shadow;',k);
  if(k>=0&&r>k)C.shadowmap_pars_fragment=C.shadowmap_pars_fragment.slice(0,r)+'{vec2 eg=min(shadowCoord.xy,1.-shadowCoord.xy);float fe=smoothstep(0.,.25,min(eg.x,eg.y));shadow=mix(1.,shadow,fe);}\n'+C.shadowmap_pars_fragment.slice(r)}
@@ -2318,7 +2321,7 @@ function tick(now){if(window.__fpsCap){const iv=1000/window.__fpsCap;if(now-(tic
  /* 물 시간: 눈 오면 점점 느려지다 멈춤(얼어붙음) */{const dt=Math.min(.1,now/1000-(window.__wl||now/1000));window.__wl=now/1000;WTIME.value+=dt*Math.max(.02,1-SNOWU.value*1.4)}if(TEXW.offset){const t=WTIME.value;TEXW.offset.y=-t*.35%1;TEXF.offset.y=t*1.1%1;/* 고인 물: 제자리에서 살랑 */TEXS.offset.set(Math.sin(t*.4)*.03,Math.cos(t*.33)*.03)}
  if(((now/100)|0)!==(tick.m||0)){tick.m=(now/100)|0;drawMini()}
  if(window.__sky)__sky.position.set(cam.position.x,0,cam.position.z);
- try{CRAFT.step(now)}catch(e){if(!window.__ce){window.__ce=1;console.error('craft',e)}}{/* 동굴 안이면 동굴 장면을 그림 · 온실 모드면 온실 장면(직교 카메라) */const SC=window.__cvScene||S;if(window.__ghIn&&window.__ghRender)window.__ghRender(now);else{if(PIX.el&&PIX.id==='tower'&&window.__twCam)try{window.__twCam(cam)}catch(e){window.__twErr=e.message}}{const SM=R.shadowMap;if(window.__shHalf){SM.autoUpdate=false;SM.needsUpdate=((window.__shF=(window.__shF||0)+1)&1)===1}else SM.autoUpdate=true}const __PMx=window.__PM;if(__PMx&&__PMx.on)__PMx.begin(now,__pf0,performance.now());const __sb=(SC===S&&!window.__ghIn&&window.__STB)?window.__STB.pre():0;const __ic=(SC===S&&!window.__ghIn&&window.__ICULL)?window.__ICULL.pre():0;if(window.__ghIn||window.__noDraw);else if(POST&&!top)POST.render(SC,cam,now/1000);else R.render(SC,cam);if(__ic)window.__ICULL.post();if(__sb)window.__STB.post();if(__PMx&&__PMx.on)__PMx.end();if(window.__snapReq){const f=window.__snapReq;window.__snapReq=null;try{f(R.domElement.toDataURL('image/jpeg',.72))}catch(e){}}/* 일지 사진: 그린 직후 같은 프레임에서 저장 */}requestAnimationFrame(tick)}
+ try{CRAFT.step(now)}catch(e){if(!window.__ce){window.__ce=1;console.error('craft',e)}}{/* 동굴 안이면 동굴 장면을 그림 · 온실 모드면 온실 장면(직교 카메라) */const SC=window.__cvScene||S;if(window.__ghIn&&window.__ghRender)window.__ghRender(now);else{if(PIX.el&&PIX.id==='tower'&&window.__twCam)try{window.__twCam(cam)}catch(e){window.__twErr=e.message}}{const SM=R.shadowMap;if(window.__shHalf){SM.autoUpdate=false;SM.needsUpdate=((window.__shF=(window.__shF||0)+1)&1)===1}else SM.autoUpdate=true}const __PMx=window.__PM;if(__PMx&&__PMx.on)__PMx.begin(now,__pf0,performance.now());if(SC===S&&window.__NL)try{window.__NL.pre()}catch(e){}const __sb=(SC===S&&!window.__ghIn&&window.__STB)?window.__STB.pre():0;const __ic=(SC===S&&!window.__ghIn&&window.__ICULL)?window.__ICULL.pre():0;if(window.__ghIn||window.__noDraw);else if(POST&&!top)POST.render(SC,cam,now/1000);else R.render(SC,cam);if(__ic)window.__ICULL.post();if(__sb)window.__STB.post();if(__PMx&&__PMx.on)__PMx.end();if(window.__snapReq){const f=window.__snapReq;window.__snapReq=null;try{f(R.domElement.toDataURL('image/jpeg',.72))}catch(e){}}/* 일지 사진: 그린 직후 같은 프레임에서 저장 */}requestAnimationFrame(tick)}
 
 /* ==== 도트 실내 들어가기 (이전 게임 방식 그대로) ====
    문 앞 3.6m 안에 오면 '○○ 들어가기' 버튼 → pix/○○.html 을 전체 화면 iframe으로 염(시각·날씨 전달 → 실내 그림이 낮/노을/밤/비/눈으로 바뀜).
@@ -5669,8 +5672,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const loop=t=>{PF.ts.push(t);requestAnimationFrame(loop)};requestAnimationFrame(loop);
   setInterval(()=>{if(GQUAL.lv!==lvQ){lvQ=GQUAL.lv;sh0=GQUAL.shafts;PF.lv=0;PF.good=0;apply()}const a=PF.ts;PF.ts=[];if(PF.off){if(PF.lv){PF.lv=0;PF.good=0;apply()}return}/* 화질 고정 모드: 자동 조절 안 함 */if(document.hidden||a.length<4)return;const d=[];for(let i=1;i<a.length;i++)d.push(a[i]-a[i-1]);d.sort((x,y)=>x-y);const fps=1000/d[d.length>>1];PF.fps=Math.round(fps);const now=performance.now();
    /* 12/4 오르내림 반복(해상도 바뀔 때마다 화면 버퍼를 새로 만들어 툭 끊김) 줄이기: 내린 뒤 30초는 안 올림, 올리자마자 다시 내리면 3분 */
-   if(fps<48&&PF.lv<5){PF.lv=Math.min(5,PF.lv+(fps<20?2:1));PF.good=0;PF.hold=Math.max(PF.hold,now+30000);if(now-PF.lastUp<15000)PF.hold=now+180000;apply()}
-   else if(fps>58&&PF.lv>0&&now>PF.hold){if(++PF.good>=4){PF.lv--;PF.good=0;PF.lastUp=now;apply()}}else PF.good=0;
+   if(fps<48&&PF.lv<5){PF.lv=Math.min(5,PF.lv+(fps<20?2:1));if(PF.lv>=3)try{localStorage.setItem('pfSlow','1')}catch(e){}PF.good=0;PF.hold=Math.max(PF.hold,now+30000);if(now-PF.lastUp<15000)PF.hold=now+180000;apply()}
+   else if(fps>58&&PF.lv>0&&now>PF.hold){if(++PF.good>=4){PF.lv--;PF.good=0;PF.lastUp=now;apply()}}else if(fps>58&&PF.lv===0){if(++PF.fine>=30)try{localStorage.removeItem('pfSlow')}catch(e){}}/* 1분 넘게 0단계로 넉넉하면 '느린 기기' 기억 해제 */else PF.good=0;
    {let e=document.getElementById('fpsv');const inf=document.getElementById('info');if(!e&&inf){e=document.createElement('span');e.id='fpsv';inf.appendChild(document.createElement('br'));inf.appendChild(e)}if(e)e.textContent=PF.fps+'fps · 단계 '+PF.lv+' · 해상도 '+R.getPixelRatio().toFixed(2)}},2000)}
  /* ==== ⚙️ 그래픽 옵션 (12/7) — 설정 창 안: 화질 자동/높음/보통/낮음 + 그림자·해상도·빛줄기·최대 FPS 따로, 저장('gopt')
     · 자동 = 기기에 맞는 화질(PC 높음·폰 보통)에서 시작해 느리면 자동 성능 조절이 해상도→빛줄기→그림자 순으로 낮춤
@@ -6335,7 +6338,28 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
 window.CRAFT=CRAFT;{/* 글씨체 바꿔 보기: 왼쪽 위 좌표 상자를 누르면 차례로 바뀜 */const FS=['Gowun Dodum','Gaegu','Poor Story','Single Day','Jua'];let fi=0;try{const v=localStorage.getItem('uf');if(v&&FS.includes(v)){fi=FS.indexOf(v)}}catch(e){}const ap=()=>document.documentElement.style.setProperty('--uf','"'+FS[fi]+'"');ap();
  const ib=document.getElementById('info');ib.style.pointerEvents='auto';ib.addEventListener('click',()=>{fi=(fi+1)%FS.length;ap();try{localStorage.setItem('uf',FS[fi])}catch(e){}const t=document.getElementById('ctoast');if(t){t.textContent='글씨체: '+FS[fi];t.style.display='block';clearTimeout(window.__uft);window.__uft=setTimeout(()=>t.style.display='none',1800)}})}LIGHT.apply();LIGHT.register(S);/* v259: 시작 화면은 건물 전부 + 주인공이 준비되고 셰이더까지 컴파일된 뒤에 걷힘 (하나씩 뜨는 게 안 보이게). 40초 넘으면 먼저 열고, 늦은 건물은 남은 게 다 오면 한 번에 */
  {const t0=performance.now();const iv=setInterval(()=>{const exp=window.__HEXP||0,done=window.__hDone||0,me=!!window.__meModel||/Me:/.test(window.__hbErr||''),pend=window.__assetsPending?window.__assetsPending():0;try{window.LOADSCR&&LOADSCR.set(.05+.6*(exp?Math.min(1,done/exp):0)+.12*(me?1:0)+.18/(1+pend))}catch(e){}
-  const quiet=(window.__assetsPending?window.__assetsPending():0)===0&&performance.now()-(window.__pendLast||0)>300;if((done>=exp&&me&&quiet)||performance.now()-t0>40000){clearInterval(iv);if(window.__HG)window.__HG.visible=true;window.__worldShown=1;if(done<exp){const iv2=setInterval(()=>{if((window.__hDone||0)>=exp){clearInterval(iv2);try{R.compile(S,cam)}catch(e){}(window.__HLATE||[]).forEach(o=>o.visible=true)}},200)}try{R.compile(S,cam)}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{try{window.LOADSCR?LOADSCR.done():0}catch(e){}window.__worldShownMs=performance.now()-t0}))}},100)}
+  const quiet=(window.__assetsPending?window.__assetsPending():0)===0&&performance.now()-(window.__pendLast||0)>300;if((done>=exp&&me&&quiet)||performance.now()-t0>40000){clearInterval(iv);if(window.__HG)window.__HG.visible=true;window.__worldShown=1;if(done<exp){const iv2=setInterval(()=>{if((window.__hDone||0)>=exp){clearInterval(iv2);try{R.compile(S,cam)}catch(e){}(window.__HLATE||[]).forEach(o=>o.visible=true)}},200)}try{R.compile(S,cam)}catch(e){}try{window.__NL&&__NL.precompile()}catch(e){}/* 12/8 불빛 꺼진 상태 셰이더도 미리 */requestAnimationFrame(()=>requestAnimationFrame(()=>{try{window.LOADSCR?LOADSCR.done():0}catch(e){}window.__worldShownMs=performance.now()-t0}))}},100)}
+ /* ==== ⚡ 불빛 셰이더 줄이기 (12/8) ====
+    가로등·스포트·기계 불빛용 점광원 14개+스포트 2개가 낮에도(세기 0) 장면에 있어서, 화면 모든 픽셀이 이 16개 조명 계산을 늘 하고 있었음.
+    · 다 꺼져 있으면(세기 0이 3초 넘게) 통째로 장면 계산에서 빼고, 하나라도 켜지면 바로 다시 넣음 → 낮엔 조명 계산이 해·하늘빛만
+    · 이렇게 바꿀 때 셰이더를 새로 만들면 멈칫하니까, 로딩 화면에서 '불빛 없음' 셰이더까지 미리 만들어 둠 → 해 질 녘·새벽에 바뀌어도 멈춤 없음
+    · 모양·색은 그대로 (꺼진 불빛은 원래 아무것도 안 비춤). 끄기: 주소에 #nonl */
+ {const NL={on:!/nonl/.test(location.hash),L:[],t:0,hidden:false,off0:0,warm:[10000]};window.__NL=NL;const HID=new Set();
+  /* 다른 코드가 일부러 숨겨 둔 불빛(실내·동굴 등)은 건드리지 않음: 우리가 숨긴 것만 기억했다가 그대로 되돌림 */
+  const scan=()=>{const L=[];S.traverse(o=>{if((o.isPointLight||o.isSpotLight)&&!o.castShadow)L.push(o)});NL.L=L};
+  const hide=()=>{for(const l of NL.L)if(l.visible){l.visible=false;HID.add(l)}NL.hidden=true};
+  const show=()=>{for(const l of HID)l.visible=true;HID.clear();NL.hidden=false};
+  NL._show=show;NL._hide=hide;NL._scan=scan;
+  NL.precompile=()=>{if(!NL.on)return;const PX=[];S.traverse(o=>{if(o.userData.__stbProxy&&!o.visible){o.visible=true;PX.push(o)}});/* 합친 부품 대리 메시는 평소 숨김이라 같이 */
+   /* R.compile은 재질마다 한 종류만 만들어서(인스턴스용/일반용 등) 빠지는 게 있음 → 화면 밖까지 다 켠 채 16×16 작은 화면에 한 번 그려서 실제로 쓰일 셰이더를 전부 만듦 */
+   const FC=[];S.traverse(o=>{if(o.frustumCulled&&(o.isMesh||o.isPoints||o.isLine)){o.frustumCulled=false;FC.push(o)}});const rt=NL.rt||(NL.rt=new THREE.WebGLRenderTarget(16,16));const prt=R.getRenderTarget();
+   const draw=()=>{R.setRenderTarget(rt);R.render(S,cam)};
+   try{scan();if(NL.hidden){draw();show();draw();hide()}else{draw();hide();draw();show()}}catch(e){show()}/* 지금 상태·반대 상태 둘 다 */R.setRenderTarget(prt);FC.forEach(o=>o.frustumCulled=true);PX.forEach(o=>o.visible=false)};
+  NL.pre=()=>{if(!NL.on)return;const now=performance.now();
+   /* 로딩 뒤에 생긴 재질(주민·합친 부품 등)도: 화면이 뜨고 10초 뒤, 부품 합치기가 끝난 다음 한 번 더 미리 */if(NL.warm.length&&window.__worldShownMs){if(!NL.t0)NL.t0=now;if(now-NL.t0>NL.warm[0]&&!(window.__STB&&__STB.queue.length)){NL.warm.shift();NL.precompile()}}
+   if(now-NL.t>2000){NL.t=now;scan();if(NL.hidden)hide()}
+   let need=false;for(const l of NL.L)if(l.intensity>.001&&(l.visible||HID.has(l))){need=true;break}
+   if(need){NL.off0=0;if(NL.hidden)show()}else if(!NL.hidden){if(!NL.off0)NL.off0=now;else if(now-NL.off0>3000)hide()}}}
  /* ==== ⚡ 인스턴스 묶음 화면 밖 건너뛰기 (12/7 최적화) ====
     InstancedMesh는 three가 한 개 크기로만 판단해서(frustumCulled=false로 꺼둠) 화면 밖이어도 늘 그려짐 → 691개 중 630개가 5개 미만짜리라 드로우콜만 잡아먹음.
     · 묶음 전체를 감싸는 구(인스턴스 위치 + 모양 반경 + 여유 4m)를 만들어, 카메라 시야에도 그림자 상자에도 안 걸리면 그 프레임만 잠깐 숨겼다가 그린 뒤 바로 되돌림
