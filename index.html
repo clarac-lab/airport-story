@@ -3950,7 +3950,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   if(/meteor=now/.test(location.hash)&&!mtStep.h&&t>8){mtStep.h=1;mtAurNight()}
   if(night&&mtAur()){MT.nextT-=dt;if(MT.nextT<=0){MT.nextT=MT.force?3:2.5+Math.random()*4;let f=null;if(MT.falls<6&&(MT.force>0||Math.random()<.28)){f=mtSpot();if(f){MT.falls++;if(MT.force)MT.force--}}mtLaunch(f)}}
   /* 하늘 줄기 움직임 */
-  const W=R.domElement.clientWidth||1,H=R.domElement.clientHeight||1;
+  const W=MT.sky.length?(R.domElement.clientWidth||1):1,H=MT.sky.length?(R.domElement.clientHeight||1):1;/* 12/8: 별똥별이 없을 땐 화면 크기를 안 읽음 — 매 프레임 레이아웃 강제 계산(측정 0.25~0.33ms/프레임) 없앰 */
   for(let i=MT.sky.length-1;i>=0;i--){const m=MT.sky[i];m.t+=dt;const u=Math.min(1,m.t/m.dur);mvH.lerpVectors(m.from,m.to,u);mvT.lerpVectors(m.from,m.to,Math.max(0,u-(m.fall?.22:.45)));
    mv1.copy(mvH).project(cam);mv2.copy(mvT).project(cam);const dx=(mv1.x-mv2.x)*W/2,dy=(mv1.y-mv2.y)*H/2,ls=Math.hypot(dx,dy);const sp=m.sp;sp.position.lerpVectors(mvT,mvH,.5);
    const dd=sp.position.distanceTo(cam.position),wpp=2*dd*Math.tan(cam.fov*Math.PI/360)/H;sp.scale.set(Math.max(.1,ls*wpp),(m.fall?.9:1.6)*Math.max(1,dd/260),1);sp.material.rotation=Math.atan2(dy,dx);
