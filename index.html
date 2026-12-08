@@ -351,7 +351,7 @@ function snowify(mt,K,LO,HI){LO=LO===undefined?.35:LO;HI=HI===undefined?.8:HI;co
   #endif
   vSnY=normalize(mat3(modelMatrix)*wn).y;vSnP=(modelMatrix*vec4(position,1.)).xyz;}`);
  sh.fragmentShader='#ifndef RF_DEF\n#define RF_DEF\nuniform vec4 uRf[6];uniform float uRfY[6];float rfDry(vec3 p){for(int i=0;i<6;i++){vec4 b=uRf[i];if(p.x>b.x&&p.x<b.z&&p.z>b.y&&p.z<b.w&&p.y<uRfY[i]-.3)return 0.;}return 1.;}\n#endif\nuniform float uSnow;uniform sampler2D uClr;uniform vec4 uClrR;varying float vSnY;varying vec3 vSnP;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  {float nz=.5;
+  `+(/nogate/.test(location.hash)?'':'if(uSnow>.001)')+`/* 12/8: 눈이 없으면 눈 얼룩 계산(사인 무늬·지붕 6칸 검사·텍스처) 전체를 건너뜀 — 결과는 같음 */{float nz=.5;
    /* 눈 얼룩: 격자 없는 부드러운 물결 무늬 (폰에서도 네모가 안 생기게) */float pch=.5+.25*sin(vSnP.x*.13+sin(vSnP.z*.11)*1.7)+.25*sin(vSnP.z*.17+sin(vSnP.x*.09+1.3)*1.9);
    float sn=smoothstep(-.05,.75,uSnow*1.15-pch*.65)*smoothstep(${LO.toFixed(2)},${HI.toFixed(2)},vSnY)*${K.toFixed(2)};nz=.5;
    {vec2 cu=(vSnP.xz-uClrR.xy)/uClrR.zw;if(cu.x>0.&&cu.y>0.&&cu.x<1.&&cu.y<1.)sn*=1.-texture2D(uClr,cu).r;}
@@ -365,9 +365,9 @@ function wetify(mt,K){K=K||1;const prev=mt.onBeforeCompile;const __ws=(!prev||pr
   #endif
   vWtN=normalize(mat3(modelMatrix)*wn);vWtP=(modelMatrix*vec4(position,1.)).xyz;}`);
  sh.fragmentShader='#ifndef RF_DEF\n#define RF_DEF\nuniform vec4 uRf[6];uniform float uRfY[6];float rfDry(vec3 p){for(int i=0;i<6;i++){vec4 b=uRf[i];if(p.x>b.x&&p.x<b.z&&p.z>b.y&&p.z<b.w&&p.y<uRfY[i]-.3)return 0.;}return 1.;}\n#endif\nuniform float uWet;uniform vec3 uWLP[8];uniform float uWLI;uniform vec3 uWSky;varying vec3 vWtN;varying vec3 vWtP;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  {float up=mix(.35,1.,smoothstep(.3,.9,vWtN.y))*${K.toFixed(2)};float w=uWet*up*rfDry(vWtP);float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));
+  `+(/nogate/.test(location.hash)?'':'if(uWet>.001)')+`/* 12/8: 젖지 않았으면(비 안 옴) 젖은 색 계산(지붕 6칸 검사 포함) 건너뜀 — 결과는 같음 */{float up=mix(.35,1.,smoothstep(.3,.9,vWtN.y))*${K.toFixed(2)};float w=uWet*up*rfDry(vWtP);float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));
    diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,1.+.25*w)*(1.-.34*w);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-  {float up=smoothstep(.5,.95,vWtN.y)*${K.toFixed(2)};float w=uWet*up*rfDry(vWtP);if(w>.001){vec3 V=normalize(cameraPosition-vWtP);vec3 N=normalize(vWtN);
+  `+(/nogate/.test(location.hash)?'':'if(uWet>.001)')+`{float up=smoothstep(.5,.95,vWtN.y)*${K.toFixed(2)};float w=uWet*up*rfDry(vWtP);if(w>.001){vec3 V=normalize(cameraPosition-vWtP);vec3 N=normalize(vWtN);
    float fr=pow(1.-max(dot(N,V),0.),5.);totalEmissiveRadiance+=uWSky*fr*.45*w;
    for(int i=0;i<8;i++){vec3 L=uWLP[i]-vWtP;float d=length(L);if(d>16.)continue;vec3 Hh=normalize(L/d+V);float sp=pow(max(dot(N,Hh),0.),48.);totalEmissiveRadiance+=vec3(1.,.66,.36)*sp*uWLI*1.3*w*pow(1.-d/16.,2.);}}}`)};mt.needsUpdate=true;if(__ws)(window.__WSAFE||(window.__WSAFE=new WeakSet())).add(mt.onBeforeCompile);/* 12/7 정적 묶음: 월드 좌표만 쓰는 패치 표시 */return mt}
 /* 물·폭포 셰이더도 안개를 받게 */
