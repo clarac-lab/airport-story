@@ -3,7 +3,7 @@
 (function(){const T=THREE;
 const gm=(()=>{const d=new Uint8Array([112,112,130,255,186,183,196,255,255,255,255,255]);const t=new T.DataTexture(d,3,1,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})();
 const MC={};function M(col){if(!MC[col]){MC[col]=new T.MeshToonMaterial({color:new T.Color(col).convertSRGBToLinear(),gradientMap:gm})}return MC[col]}
-const OUT=new T.MeshBasicMaterial({color:0x3a2c4a,side:T.BackSide});
+const OUT=new T.MeshBasicMaterial({color:0x3a2c4a,side:T.BackSide,fog:false});
 function mesh(g,col,x,y,z,opt){const m=new T.Mesh(g,M(col));m.position.set(x||0,y||0,z||0);m.castShadow=!(opt&&opt.noShadow);m.receiveShadow=true;return m}
 /* 프로펠러 (v225): 끝이 좁아지고 살짝 비틀린 날 + 빨리 돌 때 보이는 반투명 원판(잔상) */
 function blade(len,w,t,col){const g=box(t,len,w);g.translate(0,len/2,0);const P=g.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i)/len,k=.55+.45*Math.sin(Math.min(1,y*1.15)*Math.PI*.5)*(1-.45*y);const a=.35*y,z=P.getZ(i)*k,x=P.getX(i);P.setZ(i,z*Math.cos(a)-x*Math.sin(a));P.setX(i,z*Math.sin(a)+x*Math.cos(a))}g.computeVertexNormals();return mesh(g,col)}
