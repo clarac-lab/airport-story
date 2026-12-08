@@ -702,6 +702,8 @@ const LAMPS=(()=>{const WARM=new THREE.Color('#ffc583');const mob=/Android|iPhon
  const NP=mob?4:8,NS=mob?1:2;const PL=[],SL=[];
  for(let i=0;i<NP;i++){const p=new THREE.PointLight(WARM,0,18,2);p.position.set(0,-999,0);S.add(p);PL.push(p)}
  for(let i=0;i<NS;i++){const sp=new THREE.SpotLight(WARM,0,46,Math.PI*.36,1,1.6);sp.position.set(0,-999,0);S.add(sp);S.add(sp.target);SL.push(sp)}
+  /* 12/8 끊김: 로스터 드럼 불빛을 처음부터 미리 넣어 둠 — 드럼이 나중에 생기며 점광원 수가 11→12로 바뀌면, 이미 만든 셰이더 300여 개를 전부 다시 만들어 그 지역에 처음 갈 때마다 멈칫했음 (빛 세기 0이라 보이는 건 같음) */
+  {const d=new THREE.PointLight('#FFE2AD',0,18,2);d.castShadow=false;d.position.set(0,-999,0);S.add(d);window.__DRUMPL=d}
  const pts=[],spots=[];
  return {on:0,
   point(x,y,z,pow,dist,col){pts.push({x,y,z,pow:pow||1,dist:dist||18,col:new THREE.Color(col||'#ffc583')})},
@@ -2525,7 +2527,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
       for(let q=0;q<NB;q++){/* 단위원 좌표(u,v): 바닥 = v -1. 안쪽 반경 ρ 다르게 → 겹겹이 */const lay=q<5?0:q<8?1:2,rho=[.84,.7,.57][lay],th=(rr()-.5)*([1.5,1.2,.9][lay]);const u=Math.sin(th)*rho,v=-Math.cos(th)*rho;
        BE.push({u,v,u0:u,v0:v,vu:0,vv:0,rho,th,fly:0,rel:.7+rr()*.6,z:ZF-.06-rr()*DEP*.6,rx:(rr()-.5)*1.6,ry:(rr()-.5)*1.6,rz:rr()*6.28,sx:(rr()-.5)*6,sy:(rr()-.5)*6,sc:.9+rr()*.2})}
       m.drum={G,bm,BE,U,lpW,cx,cy,RX,RY,bulb,pl:null,ang:0};
-      const pl=new THREE.PointLight('#FFE2AD',0,dist,2);pl.castShadow=false;pl.position.copy(lpW);S.add(pl);m.drum.pl=pl;
+      const rv=window.__DRUMPL;const pl=(rv&&!rv.__used)?rv:new THREE.PointLight('#FFE2AD',0,dist,2);if(pl===rv){rv.__used=1;pl.distance=dist;pl.decay=2;pl.intensity=0}pl.castShadow=false;pl.position.copy(lpW);if(!pl.parent)S.add(pl);m.drum.pl=pl;
       window.__DRUM={tri:inT.length,beanTri:tpl.length,comps:comps.length,R:[RX,RY],Z:[ZF,ZB],lpL,pl,G}}}
     if(d.smoke)m.sw=loc(r,d.smoke);if(d.steam)m.stw=loc(r,d.steam);if(d.fxp)m.fxw=loc(r,d.fxp);L.push(m)}
   if(/lit=all/.test(location.hash))L.forEach(m=>{if(m.d.fire){m.lit=1;m.f=1;m.age=3}})};
