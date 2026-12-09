@@ -1004,7 +1004,13 @@ const wdAt=(x,z)=>bil(WDIST,x,z);
      col=mix(col,uSky,fr*.3*(1.-uSnow));col+=uSunC*pow(max(dot(Rv,normalize(uSunD)),0.),480.)*.5*(1.-uSnow)*mix(.05,1.,smoothstep(15.,70.,vFd))*mix(1.,.2,smoothstep(.55,.85,V.y));/* 12/5 해 반사를 좁고 작게 + 위에서 내려다볼수록(낚시 클로즈업) 약하게 → 물 위 하얀 번짐 제거 *//* 12/4 카메라가 물에 가까이(낚시 클로즈업) 가면 해 반사가 화면을 덮어 하얗게 번지던 것 → 가까울수록 약하게 */
      for(int i=0;i<8;i++){vec3 L=uLP[i]-vWw;float d=length(L);if(d>22.)continue;col+=vec3(1.,.66,.36)*pow(max(dot(Rv,L/d),0.),60.)*uLI*1.4*pow(1.-d/22.,2.)*(1.-uSnow);}}
     col=mix(col,fC,smoothstep(fN,fF,vFd));gl_FragColor=linearToOutputTexel(vec4(col,1.));}`})}catch(e){return new THREE.MeshBasicMaterial({vertexColors:true,map:TEXW,transparent:true,opacity:.92,side:THREE.DoubleSide,depthWrite:false})}};
- S.add(new THREE.Mesh(g,WMAT(1)));window.__WMAT=WMAT;/* 논 물이 같은 셰이더를 복제해 씀 */
+ {const WM=new THREE.Mesh(g,WMAT(1));S.add(WM);
+  /* ⚡ 12/9 물 밑 강바닥 안 칠하기: 물은 '투명' 설정이지만 실제로는 불투명(알파 1)이라 강바닥이 안 보이는데도, 강바닥(수면 1.9m 아래)을 땅 셰이더로 다 칠한 뒤 물로 덮어 왔음 → 물 칠하는 점마다 두 번 계산.
+     물과 같은 모양·같은 화면 위치로 깊이만 남기는 판을 맨 먼저 그림. 깊이는 카메라 시선 방향으로 '수면 1m 아래' 지점 값이라, 강바닥은 그래픽 칩이 계산 전에 건너뛰고
+     수면 아래로 살짝 잠긴 거품(0.2m)·연잎·그림자는 그대로 보임. 물 틈새도 물과 똑같이 남음(같은 꼭짓점 셰이더). 색은 안 씀 → 보이는 결과는 같음 */
+  const wm=WM.material;if(wm.isShaderMaterial){const pv=wm.vertexShader.replace('gl_Position=projectionMatrix*mvp;','{vec3 dv=normalize(vWw-cameraPosition);gl_Position=projectionMatrix*viewMatrix*vec4(vWw+dv*min(1./max(-dv.y,.001),20.),1.);}');
+   if(pv!==wm.vertexShader){const pm=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uT:wm.uniforms.uT},vertexShader:pv,fragmentShader:'void main(){gl_FragColor=vec4(0.);}',colorWrite:false}));pm.renderOrder=-1e4;pm.castShadow=pm.receiveShadow=false;WM.add(pm);window.__WPRE=pm}}}
+ window.__WMAT=WMAT;/* 논 물이 같은 셰이더를 복제해 씀 */
  
  /* 폭포 셰이더 */
  const f=new THREE.BufferGeometry();f.setAttribute('position',new THREE.Float32BufferAttribute(FAV,3));f.setAttribute('uv',new THREE.Float32BufferAttribute(FAU,2));f.setAttribute('aE',new THREE.Float32BufferAttribute(FAE,1));f.setAttribute('aN',new THREE.Float32BufferAttribute(FAN,2));
