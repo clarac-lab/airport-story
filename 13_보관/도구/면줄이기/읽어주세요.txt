@@ -1,0 +1,6 @@
+Tripo 고품질 GLB(수백만 면)를 색 그림 이음매를 지키며 줄이는 도구 (12/10, F-86으로 시험: 200만→10만·3만 면, 겉모습 거의 같음)
+1) python3 prep.py <원본.glb> /tmp/dec          → in.bin(위치 합친 메시), tex.bin, meta.json
+2) gcc -O3 -march=native -o qem qem.c -lm ; ./qem /tmp/dec/in.bin out.bin 100000   (목표 면 수, F-86 200만 면 기준 38초)
+3) gcc -O3 -ffast-math -o rast rast.c -lm ; build.py 안의 D 경로(/tmp/dec)에 qem·rast 두고
+   python3 build.py <원본.glb> out.bin <결과.glb> <비교.jpg>   → 줄인 GLB + 원본/줄인 것 5방향 비교 + 확대 비교
+방식: 반쪽 모서리 합치기(QEM). 색 그림 이음매·열린 테두리는 그 선을 따라서만 합침, 뒤집히는 면·색 그림 뒤집힘 막음. 정점 위치는 원래 점 중에서 고름.
