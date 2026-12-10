@@ -74,7 +74,7 @@ def render(m, yaw, pit, zoom, W, H, cc=None):
 views = [(0, 0), (90, 0), (35, 25), (-150, 20), (0, 89)]
 S = 440; zm = S * 0.47 / R
 rows = []
-for m, lab in [(D + '/m_orig.bin', 'ORIGINAL 1,969,374 tris'), (D + '/m_dec.bin', 'REDUCED %d tris' % len(Id))]:
+for m, lab in [(D + '/m_orig.bin', 'ORIGINAL %d tris' % len(Io)), (D + '/m_dec.bin', 'REDUCED %d tris' % len(Id))]:
     tiles = [render(m, y, p_, zm, S, S) for y, p_ in views]
     row = np.hstack(tiles); cv2.putText(row, lab, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (30, 30, 30), 2); rows.append(row)
 # close-ups: cockpit/nose and landing gear
