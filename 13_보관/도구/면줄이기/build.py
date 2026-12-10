@@ -4,7 +4,7 @@ import numpy as np, cv2
 from PIL import Image
 D = '/tmp/dec'; src = sys.argv[1]; dec = sys.argv[2]; glb_out = sys.argv[3]; cmp_out = sys.argv[4]
 # --- welded positions
-f = open(D + '/in.bin', 'rb'); nv, nt = struct.unpack('<ii', f.read(8)); Pw = np.frombuffer(f.read(24 * nv), np.float64).reshape(-1, 3); f.close()
+Pw = np.load(D + '/pw.npy')
 f = open(dec, 'rb'); n2, = struct.unpack('<i', f.read(4)); Td = np.frombuffer(f.read(12 * n2), np.int32).reshape(-1, 3); UVd = np.frombuffer(f.read(24 * n2), np.float32).reshape(-1, 3, 2); f.close()
 def smooth_normals(P, I):
     n = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); N = np.zeros_like(P)
