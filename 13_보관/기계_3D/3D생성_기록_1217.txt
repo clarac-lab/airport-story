@@ -28,5 +28,5 @@
 26	버섯재배기	hf_20261217_044915_824fffc0-5143-45c4-a7e7-ad3e2316710a.glb
 27	씨앗추출기	hf_20261217_044916_c44c8033-9f1b-4250-a77a-089fe0dbb45c.glb
 28	사료제조기	hf_20261217_044919_eeebb2e9-3ff9-48ae-8ecb-8c26a487c73a.glb
-29	방직기	(생성 중) job 4c9e0e24-0e37-4bc6-9d5a-9f8cf9c5f3b9
-30	재봉틀	(생성 중) job 18ffc780-fccf-4c0d-84dc-c7f37ffbac8f
+29	방직기	hf_20261217_045502_4c9e0e24-0e37-4bc6-9d5a-9f8cf9c5f3b9.glb
+30	재봉틀	hf_20261217_045504_18ffc780-fccf-4c0d-84dc-c7f37ffbac8f.glb
