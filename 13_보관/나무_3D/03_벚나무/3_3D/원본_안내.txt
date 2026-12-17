@@ -1,0 +1,3 @@
+원본: hf_20261217_070123_4e4eb01c-66c9-42ae-bf20-b47e0c29af4c.glb (192만 면, 저장소에 안 올림)
+Tripo job 4e4eb01c / 매끈한 그림, 무광, detailed
+방향: 정면(+z)을 보게 rotation.y = -90도. 모든 나무 같은 방향.
