@@ -1,0 +1,1 @@
+탐지견 3D: Tripo multiview job 453e1cc8 (정면·왼쪽·뒤·오른쪽, quad, 무광 detailed). 결과는 .glb 이름이지만 FBX일 수 있음 → tripo2mix.py로 변환.
