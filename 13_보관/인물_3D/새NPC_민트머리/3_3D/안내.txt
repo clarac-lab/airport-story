@@ -1,0 +1,2 @@
+농부(민트 머리, 가칭 윤보리) 3D: Tripo multiview job 0cd09e07, 결과 hf_20261219_173933_0cd09e07 (FBX).
+T자세.glb = 미리보기용(키 1.6, 정면 +Z). 믹사모용.zip = Mixamo 업로드용.
