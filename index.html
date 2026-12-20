@@ -150,7 +150,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v263';
+var BUILD='newmap-v264';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1413,7 +1413,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  const t0=performance.now();(function wind(){const t=(performance.now()-t0)/1000;for(const k of socks){k.p.rotation.y=.9+.25*Math.sin(t*.35+k.s)+.08*Math.sin(t*1.7+k.s);k.p.rotation.z=-.12-.1*Math.sin(t*.6+k.s*2)}requestAnimationFrame(wind)})()}
 /* ---- 나무 (동숲식 잎 카드 나무 4종). 잎·꽃 그림은 b/tree 아틀라스. 위 잎이 아래 잎을 덮게 줄줄이 매달고 바람에 살랑 ---- */
 {const TREES=window.__TREES=ZT([[-193.7,-256.9,5],[-145.8,-256.6,9],[-61.8,-256.3,5],[1.5,-256.3,10],[41.7,-256.1,5],[143.4,-256.1,5],[-113.9,-255.6,10],[-175.2,-254.5,9],[121.8,-254.5,5],[82.9,-254.1,10],[62.7,-253.8,5],[-90.6,-253.1,10],[-29.1,-252.7,5],[-46.1,-249.8,11],[102.3,-249.1,5],[21.4,-249.0,10],[162.0,-248.6,10],[193.5,-248.1,10],[-163.8,-241.9,10],[-125.5,-241.0,9],[133.9,-240.8,11],[-67.7,-240.2,5],[177.8,-239.9,9],[-14.2,-239.7,11],[-179.7,-233.5,5],[-139.9,-233.1,5],[-110.3,-233.1,5],[113.7,-232.7,11],[153.2,-232.4,5],[-40.0,-232.3,10],[67.6,-232.1,5],[0.1,-231.8,11],[48.5,-231.7,10],[92.4,-231.6,11],[-196.2,-225.5,11],[-92.5,-225.2,10],[-60.7,-224.6,10],[26.5,-224.0,1],[192.4,-218.5,9],[-190.2,-203.4,5],[-180.9,-190.1,5],[-196.4,-181.2,9],[-189.3,-166.8,10],[-196.2,-151.9,10],[-182.1,-140.5,5],[-182.3,-121.5,5],[-188.4,-102.7,5],[-188.9,-81.5,9],[-196.9,-63.4,5],[-179.8,-62.1,5],[-188.5,-48.3,10],[-188.0,-28.0,5],[-196.0,-12.8,5],[-181.0,-4.1,5],[196.0,8.8,5],[178.8,10.6,9],[-188.3,11.8,5],[-124.1,23.1,1],[187.6,34.7,5],[-196.4,38.0,5],[-179.5,52.4,11],[-138.6,56.3,2],[179.3,57.4,10],[194.7,62.3,9],[-87.9,94.5,5],[-189.3,71.5,9],[-102.0,94.5,9],[-137.3,75.5,1],[-121.7,80.1,1],[108.5,83.5,2],[-182.3,87.2,5],[185.7,91.1,5],[164.2,93.9,5],[-85.4,99.9,9],[148.3,102.9,5],[180.3,106.2,5],[-196.4,110.4,5],[-180.5,113.5,9],[-136.1,116.5,2],[196.4,119.3,5],[-118.9,120.5,1],[-190.5,127.8,5],[-177.5,135.8,5],[194.8,137.9,5],[52.3,138.3,1],[178.7,138.8,9],[-67.7,139.2,10],[5.5,139.3,10],[-83.7,141.2,2],[-0.2,148.2,9],[-45.1,149.1,10],[-155.9,151.9,11],[-174.5,152.0,10],[122.1,153.3,10],[77.0,153.8,10],[188.3,156.3,11],[-196.5,157.5,5],[-66.5,160.3,2],[47.4,162.9,10],[106.0,167.0,5],[-29.1,168.2,2],[-54.1,171.7,2],[93.8,173.0,13],[196.2,173.6,5],[106.0,174.7,5],[-181.2,175.4,9],[178.2,180.2,10],[106.0,184.8,5],[193.9,190.4,10],[85.6,191.8,2],[135.6,193.3,11],[-196.2,196.6,5],[174.0,198.6,1],[-180.5,201.6,5],[116.9,201.7,5],[-112.0,204.0,10],[-146.5,205.4,9],[165.5,207.1,9],[-72.2,207.3,5],[92.3,207.5,5],[132.0,209.5,11],[-163.2,209.7,9],[-123.2,211.6,5],[194.5,214.1,5],[108.0,215.6,5],[-24.3,217.4,10],[170.3,217.5,11],[19.5,217.7,5],[-46.1,217.9,5],[-0.3,218.3,5],[38.8,219.4,11],[-195.6,219.6,11],[75.4,220.0,11],[-177.8,221.3,5],[56.6,223.2,10],[-141.8,226.2,11],[-64.9,226.6,5],[185.2,229.7,5],[-117.5,229.8,11],[-88.4,230.3,5],[128.6,231.9,10],[158.7,232.3,9],[-161.8,232.7,10],[112.4,232.9,5],[24.4,233.3,5],[84.4,233.7,11],[-6.8,234.7,9],[44.6,235.1,5],[-132.0,239.5,5],[-31.7,240.7,5],[-176.0,241.3,10],[-74.8,241.9,9],[-52.4,242.0,11],[-196.9,244.9,10],[172.6,245.0,5],[-104.7,246.2,11],[-16.5,248.7,5],[117.2,248.7,10],[51.2,250.1,11],[85.3,250.3,5],[149.3,250.9,5],[4.4,251.9,9],[-163.8,253.1,11],[68.9,254.8,11],[-142.8,255.6,9],[36.0,258.9,11],[195.5,259.5,5],[103.0,261.6,10],[-75.3,262.0,5],[168.0,262.0,5],[-50.0,262.1,10],[-98.6,262.5,11],[-121.5,262.6,10],[-195.0,265.0,5],[130.6,265.2,10],[16.4,265.9,5],[-23.5,266.1,10],[-173.6,266.9,5],[152.3,267.0,5]]).filter(t=>{const M=window.__MAP;if(!M)return true;for(const [a,b] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]){const i=Math.round((t[0]+a-M.X0)/M.D),j=Math.round((t[1]+b-M.Z0)/M.D);if(i>=0&&j>=0&&i<M.NX&&j<M.NZ&&M.WM[j*M.NX+i])return false}return true});/* 12/6 강이 넓어져 물에 잠긴 나무는 뺌 */
- window.T3D_ON=/tree3d/.test(location.hash+location.search);const TL=new THREE.TextureLoader();const tx=u=>{const t=TL.load(u);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+ window.T3D_ON=!/tree2d/.test(location.hash+location.search);/* 12/21: Tripo 3D 나무가 기본. 주소 끝 #tree2d 면 예전 잎 카드 나무 */const TL=new THREE.TextureLoader();const tx=u=>{const t=TL.load(u);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
  let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  const LC=h=>new THREE.Color(h).convertSRGBToLinear();
  /* 바람: 줄기 위쪽일수록 크게 흔들 + 잎은 따로 살랑 */
@@ -1470,7 +1470,14 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   if(o.keepCore)/* 12/3: 잎 속 둥근 덩어리(코어)는 모든 나무·덤불에서 뺌 — 잎 사이로 비쳐 보였음 */for(const [bx,by,bz,br,sy] of BL){const g=new THREE.IcosahedronGeometry(br*(o.coreS||.92),2);g.scale(1,sy,1);g.translate(bx,by,bz);add(g,o.core)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(SP,3));sg.setAttribute('normal',new THREE.Float32BufferAttribute(SN,3));sg.setAttribute('color',new THREE.Float32BufferAttribute(SC,3));
   return {lg,sg,top:5.2}}
- window.__treeKit={buildKind,windMat,tx};/* 커피나무도 같은 잎 카드 방식으로 만들게 꺼내 둠 */
+ window.__treeKit={buildKind,windMat,tx};
+ /* 12/21 3D 나무 모델 불러오기: 높이 6.5로 맞춘 HBQ → 배율 S3 곱한 지오메트리 + 무광 Phong(바람·눈). 같은 이름은 한 번만 받음 */
+ {const C3={};window.__T3=C3;window.t3Load=(n,S3,pri)=>{const key=n+'@'+S3;if(!C3[key])C3[key]=(window.hbQ?window.hbQ('tree3d/'+n,pri==null?40:pri)/* 가까운 건물(거리=순서) 다음쯤 */:window.hbLoad('tree3d/'+n)).then(buf=>{const q3=window.HBQ(buf),g=new THREE.BufferGeometry();
+   g.setAttribute('position',new THREE.BufferAttribute(q3.P,3));g.setAttribute('normal',new THREE.BufferAttribute(q3.N,3));g.setAttribute('uv',new THREE.BufferAttribute(q3.U,2));g.setIndex(new THREE.BufferAttribute(q3.I,1));g.scale(S3,S3,S3);g.computeBoundingSphere();g.computeBoundingBox();
+   const m=snowify(windMat(new THREE.MeshPhongMaterial({map:(t=>{t.flipY=false;return t})(tx('b/tree3d/'+n+'.jpg')),/* GLB 텍스처는 뒤집지 않음 */specular:0x000000,shininess:0}),0),.8);const o={g,m,n,S3};C3[key].v=o;return o});return C3[key]};
+  /* 열매 자리: 모델 겉면 중 카메라(-z)를 보는 잎 부분에서 서로 멀리 떨어진 점 n개 (모델 좌표) */
+  window.t3Pts=(g,n,y0)=>{const P=g.attributes.position,N=g.attributes.normal,H=g.boundingBox.max.y,c=[];for(let i=0;i<P.count;i++){const y=P.getY(i),nz=N.getZ(i);if(y<H*(y0||.45)||nz>-.35||N.getY(i)<-.6)continue;c.push(new THREE.Vector3(P.getX(i)+N.getX(i)*.06*H/6.5,y+N.getY(i)*.06*H/6.5,P.getZ(i)+nz*.06*H/6.5))}
+   if(!c.length)return [];c.sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)+(b.y-a.y)*.2);const pk=[c[0]];while(pk.length<n&&pk.length<c.length){let best=null,bd=-1;for(const p of c){let md=1e9;for(const q of pk)md=Math.min(md,Math.hypot(p.x-q.x,(p.y-q.y)*1.2));if(md>bd){bd=md;best=p}}pk.push(best)}return pk}}/* 커피나무도 같은 잎 카드 방식으로 만들게 꺼내 둠 */
  /* 나무 간격: 최소 16m (동숲처럼 나무 사이로 땅이 보이게). 종류 정하기: 40m 칸마다 벚꽃숲·단풍숲이 가끔, 나머지는 초록 2종 섞기 */
  const cellR=(x,z)=>{const s=Math.sin(Math.floor(x/40)*12.9898+Math.floor(z/40)*78.233)*43758.5453;return s-Math.floor(s)};
  const pick=(x,z)=>{const c=cellR(x,z);if(c<.12)return 'sak';if(c<.24)return 'yel';return R()<.6?'big':'small'};
@@ -1479,6 +1486,9 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
  /* 12/4 체리나무: 주스가게에서 가장 가까운 초록 나무 3그루를 분홍(벚꽃 잎) 나무로 바꿔 체리를 닮 */
  {const jb=(M.BLD||[]).find(q=>q[0]==='주스가게');window.__cherryT=[];if(jb){const cand=by.big.concat(by.small).sort((a,b)=>Math.hypot(a[0]-jb[1],a[1]-jb[2])-Math.hypot(b[0]-jb[1],b[1]-jb[2])).slice(0,3);
   for(const t of cand){for(const k of ['big','small']){const i=by[k].indexOf(t);if(i>=0)by[k].splice(i,1)}by.sak.push(t);window.__cherryT.push([t[0],t[1]])}}}
+ /* 12/21 과일나무 6그루(관사 3 = 사과, 온실 3 = 오렌지)를 여기서 미리 골라 둠 → 3D 과일나무 모델로 깔고, 열매 코드도 같은 나무를 씀 */
+ {window.__fruitT={};const used=new Set();for(const [gk,nm] of [['apple','관사'],['orange','온실']]){const b=(M.BLD||[]).find(q=>q[0]===nm);if(!b){window.__fruitT[gk]=[];continue}
+   const c=by.big.concat(by.small).filter(t=>!used.has(t)).sort((p,q)=>Math.hypot(p[0]-b[1],p[1]-b[2])-Math.hypot(q[0]-b[1],q[1]-b[2])).slice(0,3);c.forEach(t=>used.add(t));window.__fruitT[gk]=c.map(t=>[t[0],t[1]])}}
  const mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
  /* 성능: 나무·덤불을 지도 전체 한 덩어리로 그리면 화면 밖·그림자 상자 밖 것까지 매 프레임 다 그림(그림자 포함 약 100만 삼각형).
     → 48m 칸마다 따로 묶고 칸마다 경계 구를 줘서, 카메라와 그림자 카메라가 안 보이는 칸은 건너뜀. 정점 버퍼는 공유(메모리 그대로) */
@@ -1495,13 +1505,12 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const TM=[];
   list.forEach(([x,z],i)=>{const sc=12.5/top*(R()<.5?1:.75);/* 크기는 큰 것·작은 것 2종류만 */q.setFromAxisAngle(up,R()*6.283);(window.__treeInfo=window.__treeInfo||[]).push([x,z,sc,k,groundLv(x,z)*TS,q.clone()]);/* 회전도 넘겨서 열매가 실제 잎 덩어리 자리에 붙게 */sv.set(sc,sc,sc);pv.set(x,groundLv(x,z)*TS-.05,z);mtx.compose(pv,q,sv);{const ti=window.__treeInfo;ti[ti.length-1].push(q.clone())}TM.push(mtx.clone())});
   (window.__TREEPROTO=window.__TREEPROTO||{})[k]={lg,lm,sg,sm,top};/* 12/4 정적 맵(바닷가)에서 같은 나무를 씀 */
-  /* 12/17 시험: 주소 끝에 #tree3d 를 붙이면 Tripo 3D 나무(3천 면)로 바꿔 깜. 모두 같은 방향(정면=카메라), 바람은 줄기 흔들림만 */
-  const T3N=window.T3D_ON&&{big:'T3Broad',small:'T3Broad',sak:'T3Cherry'}[k];
-  if(T3N){lg.computeBoundingBox();const hOld=lg.boundingBox.max.y;
-   (window.hbQ?window.hbQ('tree3d/'+T3N,5):window.hbLoad('tree3d/'+T3N)).then(buf=>{const q3=window.HBQ(buf),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(q3.P,3));g.setAttribute('normal',new THREE.BufferAttribute(q3.N,3));g.setAttribute('uv',new THREE.BufferAttribute(q3.U,2));g.setIndex(new THREE.BufferAttribute(q3.I,1));g.scale(hOld/6.5,hOld/6.5,hOld/6.5);
-    const t3=tx('b/tree3d/'+T3N+'.jpg');const m3=windMat(new THREE.MeshPhongMaterial({map:t3,specular:0x000000,shininess:0}),0);
-    const pp=new THREE.Vector3(),qq=new THREE.Quaternion(),ss=new THREE.Vector3(),q0=new THREE.Quaternion();
-    CHK(g,m3,TM.map(m=>{m.decompose(pp,qq,ss);return new THREE.Matrix4().compose(pp,q0,ss)}))}).catch(e=>{console.warn('tree3d',e);CHK(lg,lm,TM);CHK(sg,sm,TM)})}
+  /* 12/21 3D 나무 (Tripo, 3천 면): 모두 같은 방향(정면 = 카메라 쪽 -z), 바람은 줄기 흔들림만. 활엽수(큰·작은) / 벚나무 / 노랑 칸은 노란잎·단풍 번갈아 / 과일나무 6그루 */
+  if(window.T3D_ON){lg.computeBoundingBox();const hOld=lg.boundingBox.max.y,S3=hOld/6.5;
+   const isF=new Set([].concat(...Object.values(window.__fruitT||{})).map(p=>p[0]+','+p[1]));
+   const G={};list.forEach(([x,z],i)=>{let n=k==='sak'?'T3Cherry':k==='yel'?((Math.floor(x/40)+Math.floor(z/40))%2?'T3Maple':'T3Yellow'):'T3Broad';if(isF.has(x+','+z))n='T3Fruit';(G[n]=G[n]||[]).push(TM[i])});
+   const pp=new THREE.Vector3(),qq=new THREE.Quaternion(),ss=new THREE.Vector3(),q0=new THREE.Quaternion();
+   for(const n in G)window.t3Load(n,S3).then(o=>CHK(o.g,o.m,G[n].map(m=>{m.decompose(pp,qq,ss);return new THREE.Matrix4().compose(pp,q0,ss)}))).catch(e=>{console.warn('tree3d',e);CHK(lg,lm,G[n]);CHK(sg,sm,G[n])})}
   else{CHK(lg,lm,TM);CHK(sg,sm,TM)}});
  /* ---- 동숲식 꽃나무 덤불: 나무와 같은 방식(둥근 덩어리 + 잎 카드 비늘)으로 줄기 없이 낮게. 위쪽에 꽃 카드(b/tree/shrubfl, 4x3)를 콕콕.
     종류: 진달래 분홍·흰, 동백 빨강·분홍, 히비스커스 빨강·노랑, 수국 파랑·보라·분홍, 금목서 주황·노랑, 호랑가시(빨간 열매), 꽃 없는 초록.
@@ -2799,7 +2808,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  /* ==== 열매 덤불 (블루베리·라즈베리): 기존 덤불 일부에 열매 송이를 얹음. 가까이 가서 따면 열매만 사라지고 게임 2일(실제 48분) 뒤 다시 열림 ==== */
  const GATH=[];window.__GATH=GATH;/* 확인용 */let gnear=null;
  const GREGROW=/berry=fast/.test(location.hash)?20e3:48*75e3;
- fetch('b/fruit3.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
+ fetch('b/fruit3.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;if(!(window.SOLID||[]).some(q=>q.nm==='카페')&&performance.now()-BRY_T0<120000)return false;/* 12/21 카페 건물이 늦게 오면 커피나무 자리를 못 찾았음 → 카페 올 때까지 기다림 */if(window.T3D_ON&&window.__T3){const C3=window.__T3;if(!C3['T3Coffee@'+(8/6.5)])window.t3Load('T3Coffee',8/6.5,70);if(!['T3Fruit','T3Cherry','T3Coffee'].every(n=>Object.keys(C3).some(k=>k.startsWith(n+'@')&&C3[k].v))&&performance.now()-BRY_T0<120000)return false}/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
   const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
   const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(o.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(o.n,Float32Array),3));const c=dec(o.c,Float32Array);for(let i=0;i<c.length;i++)c[i]=Math.pow(c[i],2.2)*1.35;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(dec(o.i,o.i32?Uint32Array:Uint16Array),1));return g};
   /* 고르기: 건물에서 떨어진 덤불, 서로 22m 이상 떨어지게, 최대 14곳 (블루베리·라즈베리 번갈아) */
@@ -2823,12 +2832,15 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const BLT0=[[0,3.0,0,1.6,.9],[-1.15,2.75,0,1.05,.9],[1.15,2.75,0,1.05,.9],[0,2.75,-1.15,1.05,.9],[0,2.75,1.15,1.05,.9]];
   /* 12/4: 열매를 새 '매달린 열매' 모델로 (꼭지가 원점, 아래로 매달림): 사과·귤, 주스가게 옆 분홍 나무엔 체리 */const F3=window.__F3buf,F3K={apple:'apple',orange:'mandarin',cherry:'cherry'};
   const cherryL=(window.__cherryT||[]).map(([cx,cz])=>(window.__treeInfo||[]).find(t=>t[0]===cx&&t[1]===cz)).filter(Boolean);
-  [['apple','사과','관사'],['orange','오렌지','온실'],['cherry','체리',null]].forEach(([gk,item,bn])=>{const list=bn?near(bn,3):cherryL;const F2=window.FRUIT2&&window.FRUIT2[gk];if(!list.length||!(F3||F2||B0[gk]))return;const g=F3?window.__binGeo(F3,F3K[gk],1):geo(F2||B0[gk]);const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.customProgramCacheKey=()=>'berry';
+  [['apple','사과','관사'],['orange','오렌지','온실'],['cherry','체리',null]].forEach(([gk,item,bn])=>{const FT=window.__fruitT&&window.__fruitT[gk];const list=bn?(FT?FT.map(([cx,cz])=>(window.__treeInfo||[]).find(t=>t[0]===cx&&t[1]===cz)).filter(Boolean):near(bn,3)):cherryL;const F2=window.FRUIT2&&window.FRUIT2[gk];if(!list.length||!(F3||F2||B0[gk]))return;const g=F3?window.__binGeo(F3,F3K[gk],1):geo(F2||B0[gk]);const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.customProgramCacheKey=()=>'berry';
    /* 열매 (v224): 상자 에셋에서 떼어 낸 사과·오렌지. 나무마다 5알 = 따면 받는 개수.
       카메라 쪽(앞, -z)에서 보이는 잎 덩어리 겉면에만, 서로 최대한 멀리 떨어지게 골라 앞에서 볼 때 고르게 (동숲은 3알을 박는데, 우리는 골고루) */
    const FP=5;const im=new THREE.InstancedMesh(g,mt,list.length*FP);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;SCN.add(im);const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
    const BLF=[[0,3.0,0,1.6,.9],[-1.15,2.75,0,1.05,.9],[1.15,2.75,0,1.05,.9],[0,2.75,-1.15,1.05,.9],[0,2.75,1.15,1.05,.9],[0,4.05,0,1.2,.88]];const FR=new THREE.Vector3(0,.25,-1).normalize();
-   list.forEach(([x,z,sc,,gy,tq],ti)=>{const C=BLF.map(b=>{const v=new THREE.Vector3(b[0],b[1],b[2]);if(tq)v.applyQuaternion(tq);return [v,b[3],b[4]]});const cand=[];
+   const T3o=window.T3D_ON&&window.__T3&&(()=>{const nm=gk==='cherry'?'T3Cherry':'T3Fruit';const k=Object.keys(window.__T3).find(k=>k.startsWith(nm+'@')&&window.__T3[k].v);return k&&window.__T3[k].v})();const T3P=T3o?window.t3Pts(T3o.g,FP,.5):null;/* 12/21 3D 나무면 모델 겉면(카메라 쪽)에 열매 */
+   list.forEach(([x,z,sc,,gy,tq],ti)=>{if(T3P&&T3P.length){const mats=[];for(let k=0;k<FP;k++){const p=T3P[k%T3P.length];const s=(F3?(gk==='cherry'?1.75:1.6):8.5)*(.92+rnd()*.16);q4.setFromAxisAngle(up,rnd()*6.283);m4.compose(new THREE.Vector3(x+p.x*sc,gy+p.y*sc+(F3?.42:.06*s),z+p.z*sc),q4,new THREE.Vector3(s,s,s));mats.push(m4.clone());im.setMatrixAt(ti*FP+k,m4)}
+     GATH.push({x,z,y:gy+2.2*sc,item,gk,im,i0:ti*FP,mats,ready:1,until:0,n:5,rad:3.2,regrow:/berry=fast/.test(location.hash)?20e3:72*75e3,tree:1,gy});return}
+    const C=BLF.map(b=>{const v=new THREE.Vector3(b[0],b[1],b[2]);if(tq)v.applyQuaternion(tq);return [v,b[3],b[4]]});const cand=[];
      for(const [c,r,sy] of C)for(let k=0;k<60;k++){const yy=1-2*(k+.5)/60,rr=Math.sqrt(1-yy*yy),a=k*2.399963;const d=new THREE.Vector3(rr*Math.cos(a),yy,rr*Math.sin(a));if(d.dot(FR)<.25||d.y<-.35||d.y>.75)continue;
       const p=new THREE.Vector3(c.x+d.x*r*1.3,c.y+d.y*r*sy*1.3,c.z+d.z*r*1.3);/* 잎 카드가 덩어리 밖으로 0.3배쯤 나와 있어서 그 바깥에 (1.02배면 잎 속에 묻혔음) */if(C.some(([c2,r2,s2])=>c2!==c&&((p.x-c2.x)/r2)**2+((p.y-c2.y)/(r2*s2))**2+((p.z-c2.z)/r2)**2<1.4))continue;cand.push(p)}
      const pick=[];if(cand.length){/* 가장 앞·가운데 쯤에서 시작해 이미 고른 것과 가장 먼 자리를 차례로 (화면 기준: x·y 거리) */cand.sort((a,b)=>(a.z+Math.abs(a.x)*.3)-(b.z+Math.abs(b.x)*.3));pick.push(cand[Math.floor(cand.length*.15)]);
@@ -2853,10 +2865,11 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     for(const [x,y,z,r] of [[0,0,0,.11],[.12,-.03,.05,.1],[-.06,-.05,.1,.095]]){const g=new THREE.IcosahedronGeometry(r,1).toNonIndexed();g.translate(x,y,z);const a=g.attributes.position,n=g.attributes.normal;for(let i=0;i<a.count;i++){P.push(a.getX(i),a.getY(i),a.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));const c=a.getY(i)-y>r*.3?red:dk;C.push(c.r,c.g,c.b)}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));return g})();
    const mt=new THREE.MeshLambertMaterial({vertexColors:true});mt.customProgramCacheKey=()=>'berry';const FPc=18;
-   const ti=new THREE.InstancedMesh(CKB.lg,lmC,spots.length),ci=new THREE.InstancedMesh(CKB.sg,smC,spots.length),fi=new THREE.InstancedMesh(cg,mt,spots.length*FPc);[ti,ci,fi].forEach(o=>{o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;SCN.add(o)});
+   const T3c=window.T3D_ON&&window.__T3&&window.__T3['T3Coffee@'+(8/6.5)]&&window.__T3['T3Coffee@'+(8/6.5)].v;/* 12/21 3D 커피나무 (높이 8m, 정면 고정) */const T3cp=T3c?window.t3Pts(T3c.g,FPc,.35):null;
+   const ti=T3c?new THREE.InstancedMesh(T3c.g,T3c.m,spots.length):new THREE.InstancedMesh(CKB.lg,lmC,spots.length),ci=new THREE.InstancedMesh(CKB.sg,smC,spots.length),fi=new THREE.InstancedMesh(cg,mt,spots.length*FPc);if(T3c)ci.visible=false;[ti,ci,fi].forEach(o=>{o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;SCN.add(o)});
    const up=new THREE.Vector3(0,1,0),lv=new THREE.Vector3();
-   spots.forEach(([x,z],i)=>{const gy=groundLv(x,z)*TS-.05,sc=8/Math.max(4,CKB.top||5.5);const tq=new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283);const m4=new THREE.Matrix4().compose(new THREE.Vector3(x,gy,z),tq,new THREE.Vector3(sc,sc,sc));ti.setMatrixAt(i,m4);ci.setMatrixAt(i,m4);
-    const mats=[];for(let k=0;k<FPc;k++){const bl=CBL[k%5],a=k*2.399963+rnd()*.5,ph=-.5+rnd()*1.1,r=bl[3]*1.02;lv.set(bl[0]+Math.cos(ph)*Math.cos(a)*r,bl[1]+Math.sin(ph)*bl[4]*r,bl[2]+Math.cos(ph)*Math.sin(a)*r).applyQuaternion(tq);
+   spots.forEach(([x,z],i)=>{const gy=groundLv(x,z)*TS-.05,sc=8/Math.max(4,CKB.top||5.5);const tq=new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283);const m4=new THREE.Matrix4().compose(new THREE.Vector3(x,gy,z),tq,new THREE.Vector3(sc,sc,sc));if(T3c)ti.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,gy,z));else ti.setMatrixAt(i,m4);ci.setMatrixAt(i,m4);
+    const mats=[];if(T3cp&&T3cp.length)for(let k=0;k<FPc;k++){const p=T3cp[k%T3cp.length];const s=sc*(.9+rnd()*.25);const mm=new THREE.Matrix4().compose(new THREE.Vector3(x+p.x,gy+p.y,z+p.z),new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283),new THREE.Vector3(s,s,s));mats.push(mm);fi.setMatrixAt(i*FPc+k,mm)}else for(let k=0;k<FPc;k++){const bl=CBL[k%5],a=k*2.399963+rnd()*.5,ph=-.5+rnd()*1.1,r=bl[3]*1.02;lv.set(bl[0]+Math.cos(ph)*Math.cos(a)*r,bl[1]+Math.sin(ph)*bl[4]*r,bl[2]+Math.cos(ph)*Math.sin(a)*r).applyQuaternion(tq);
      const s=sc*(.9+rnd()*.25);const mm=new THREE.Matrix4().compose(new THREE.Vector3(x+lv.x*sc,gy+lv.y*sc,z+lv.z*sc),new THREE.Quaternion().setFromAxisAngle(up,rnd()*6.283),new THREE.Vector3(s,s,s));mats.push(mm);fi.setMatrixAt(i*FPc+k,mm)}
     (window.SOLID=window.SOLID||[]).push({nm:'prop',x0:x-.7,x1:x+.7,z0:z-.7,z1:z+.7,door:[1e9,1e9]});GATH.push({x,z,y:gy+3*sc,item:'커피 체리',gk:'coffee',im:fi,i0:i*FPc,mats,ready:1,until:0,n:3,rad:2.4,regrow:/berry=fast/.test(location.hash)?20e3:72*75e3,tree:1,gy})});
    ti.instanceMatrix.needsUpdate=fi.instanceMatrix.needsUpdate=ci.instanceMatrix.needsUpdate=true;window.__coffee=spots}}
@@ -5678,7 +5691,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const PV=[{core:'#2f6a35',hi:'#5c9a4c',dark:'#1d3f24',w:.38},{core:'#25543a',hi:'#3f7a4f',dark:'#15301f',w:.3},{core:'#1d5d63',hi:'#3d8b8a',dark:'#103036',w:.17},{core:'#5c8a2f',hi:'#93bd4e',dark:'#33501c',w:.15}];
   const PTX=u=>{const t=new THREE.TextureLoader().load(u);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};const PLT=window.PINE_TEX?PTX(PINE_TEX.leaf):null,PTT=window.PINE_TEX?PTX(PINE_TEX.top):null;
   const PK=PV.map((c,i)=>{const G=window.pineGeo(Object.assign({vi0:i*4,seed:i+3,topRow:1,topCol:i,lod:1,split:1},c));const lm=new THREE.MeshLambertMaterial({map:PLT,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide}),tm=new THREE.MeshLambertMaterial({map:PTT,vertexColors:true,alphaTest:.5,side:THREE.DoubleSide}),bm=new THREE.MeshLambertMaterial({vertexColors:true});
-   return {I:[new THREE.InstancedMesh(G.lg,lm,NT),new THREE.InstancedMesh(G.tg,tm,NT),new THREE.InstancedMesh(G.sg,bm,NT)],T:new THREE.InstancedMesh(G.trg,new THREE.MeshLambertMaterial({vertexColors:true}),NT),n:0}});
+   return {I:[new THREE.InstancedMesh(G.lg,lm,NT),new THREE.InstancedMesh(G.tg,tm,NT),new THREE.InstancedMesh(G.sg,bm,NT)],T:new THREE.InstancedMesh(G.trg,new THREE.MeshLambertMaterial({vertexColors:true}),NT),n:0,G}});
   /* 🌲 먼 소나무 (12/2 성능): 맵 가장자리에서 110m 넘게 떨어진 나무는 층층 원뿔 6단 + 줄기(약 150면)로. 가까운 나무 한 그루 약 2100면 → 2200그루면 465만 면이라 무거웠음. 안개 속이라 모양 차이 거의 안 보임 */
   const farGeo=c=>{const pos=[],col=[],idx=[];const C0=lin(c.dark),C1=lin(c.core),C2=lin(c.hi),BR=lin('#8a5d42');const add=(ring)=>{};
    const cone=(y0,h,r,sg,ca,cb)=>{const b=pos.length/3;for(let k=0;k<sg;k++){const t=k/sg*Math.PI*2+y0;pos.push(Math.cos(t)*r,y0,Math.sin(t)*r);col.push(ca.r,ca.g,ca.b)}pos.push(0,y0+h,0);col.push(cb.r,cb.g,cb.b);for(let k=0;k<sg;k++)idx.push(b+k,b+sg,b+(k+1)%sg)};
@@ -5696,6 +5709,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    if(nt>=NT||sl>.6||hy>140)continue;const dens=fb(x*.02+40,z*.02)*(south?.55:1.2)*(1-ss(80,140,hy));if(rnd()>dens)continue;
    if(south&&d<70)continue;const s=(2.6+rnd()*3.2)*(1+ss(60,400,d)*.8);q.setFromAxisAngle(up,rnd()*6.28);m4.compose(pv.set(x,y-.2,z),q,sv.set(s*.4,s*.4*(.9+rnd()*.35),s*.4));putPine(m4,d>110);nt++}
   RR.count=nr;const PIN=[];PK.forEach(P2=>{P2.I.concat([P2.T]).forEach(o=>{o.count=P2.n;PIN.push(o)});P2.F.count=P2.nf;PIN.push(P2.F)});window.__PINEN=PK.map(P2=>[P2.n,P2.nf]);for(const o of [RR].concat(PIN)){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;if(o.instanceColor)o.instanceColor.needsUpdate=true;S.add(o)}
+  /* 12/21 바깥 숲 가까운 소나무 → 3D 나무 (전나무 1500면, 연두 무리만 붉은 줄기 소나무 3천면). 자리·크기·색 묶음은 그대로, 잎·꼭지·몸·줄기 4겹을 모델 1개로 바꿈 (한 그루 약 2100면 → 1500면). 먼 나무(원뿔)는 그대로 */
+  if(window.T3D_ON&&window.t3Load)PK.forEach((P2,i)=>{const bb=new THREE.Box3();[P2.G.lg,P2.G.tg,P2.G.sg,P2.G.trg].forEach(g=>{if(g){g.computeBoundingBox();bb.union(g.boundingBox)}});const h=bb.max.y-Math.min(0,bb.min.y);if(!(h>0))return;
+   window.t3Load(i===3?'T3Pine':'T3Fir',h/6.5,200).then(o=>{const L=P2.I[0];L.geometry=o.g;L.material=o.m;P2.I[1].visible=P2.I[2].visible=P2.T.visible=false}).catch(e=>console.warn('pine3d',e))});
   /* ⚡ 12/7 최적화: 바깥 숲(소나무 2200그루·먼 소나무·바위 700개)은 한 묶음이 맵 둘레 전체에 퍼져 있어서 화면 밖 나무까지 매 프레임 다 그렸음(그림자 패스까지 두 번).
      → 매 프레임 카메라 시야나 그림자 상자에 걸리는 나무만 앞쪽으로 모아 그림 (드로우콜 수는 그대로, 위치·색·그림자는 원래와 같음). 안 바뀌면 다시 올리지 않음. #nocull 이면 안 함 */
   {const GR=[];const mkG=(ms,n)=>{if(!n)return;const L=ms[0];const M0=Float32Array.from(L.instanceMatrix.array.subarray(0,n*16));const C0=ms.map(o=>o.instanceColor?Float32Array.from(o.instanceColor.array.subarray(0,n*3)):null);
