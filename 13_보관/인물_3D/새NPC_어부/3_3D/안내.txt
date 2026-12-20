@@ -1,0 +1,1 @@
+어부(도해윤 가칭) 3D: Tripo multiview job 3833b948 (FBX). 9만 면, 텍스처 4096. 믹사모용 zip으로 리깅.
