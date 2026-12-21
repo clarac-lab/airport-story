@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v265';
+var BUILD='newmap-v266';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -2040,7 +2040,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   const toGeo=A=>{if(!A.p.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(A.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(A.c,3));return g};
   const DG={};for(const k in DEC){const A=acc(),E=acc();DEC[k](A,E);const a=toGeo(A),e=toGeo(E);/* 소품까지 합친 크기 */const bb=FG[k].boundingBox.clone();if(a){a.computeBoundingBox();bb.union(a.boundingBox)}DG[k]={a,e,bb}}
   /* 한 개 놓기: 모델 + 소품 + 빛나는 부분, 같은 행렬 */
-  const place=(k,x,z,ry,S,y0)=>{x=G1(x);z=G1(z);ry=GR(ry);/* 12/21 1×1 칸·정면 */const y=lvAt(x,z)*TS+(y0==null?.14:y0);/* .14 = 데크 두께, 데크 없는 곳은 0 */const m=mtx(x,y,z,ry,S);const it=[[x,z,0,m,S]];{/* 몸통은 따로(작업할 때 움직임) */const me2=new THREE.Mesh(FG[k],pm);me2.matrixAutoUpdate=false;me2.matrix.copy(m);me2.castShadow=me2.receiveShadow=true;SCN.add(me2);(window.MACH=window.MACH||[]).push({k,x,y,z,ry,S,me:me2,m0:m.clone()})}{const ent=window.MACH[window.MACH.length-1],n0=SCN.children.length;if(DG[k].a)emit(DG[k].a,pm,it);if(DG[k].e)emit(DG[k].e,gm,it,{shadow:false});ent.dec=SCN.children.slice(n0)/* 이 시설에 붙은 소품(밭에서 가릴 때 같이 숨김) */}
+  const place=(k,x,z,ry,S,y0)=>{x=G1(x);z=G1(z);ry=GR(ry);/* 12/21 1×1 칸·정면 */const y=lvAt(x,z)*TS+(y0==null?.14:y0);/* .14 = 데크 두께, 데크 없는 곳은 0 */const m=mtx(x,y,z,ry,S);const it=[[x,z,0,m,S]];{/* 몸통은 따로(작업할 때 움직임) */const me2=new THREE.Mesh(FG[k],(window.__PMX||{})[k]||pm);me2.matrixAutoUpdate=false;me2.matrix.copy(m);me2.castShadow=me2.receiveShadow=true;SCN.add(me2);(window.MACH=window.MACH||[]).push({k,x,y,z,ry,S,me:me2,m0:m.clone()})}{const ent=window.MACH[window.MACH.length-1],n0=SCN.children.length;if(DG[k].a)emit(DG[k].a,pm,it);if(DG[k].e)emit(DG[k].e,gm,it,{shadow:false});ent.dec=SCN.children.slice(n0)/* 이 시설에 붙은 소품(밭에서 가릴 때 같이 숨김) */}
    const bb=FG[k].boundingBox,cx=Math.cos(ry),sx=Math.sin(ry);const hw=(bb.max.x-bb.min.x)/2*S*.92,hd=(bb.max.z-bb.min.z)/2*S*.85;const ax=Math.abs(cx)>.5?hw:hd,az=Math.abs(cx)>.5?hd:hw;
    const ox=((bb.max.x+bb.min.x)/2*cx+(bb.max.z+bb.min.z)/2*sx)*S,oz=(-(bb.max.x+bb.min.x)/2*sx+(bb.max.z+bb.min.z)/2*cx)*S;COLL.push({nm:'prop',x0:x+ox-ax,x1:x+ox+ax,z0:z+oz-az,z1:z+oz+az,door:[1e9,1e9]});addAO(x+ox,z+oz,y-.1,ax*2.4,az*2.4,0)};
   /* 데크: 꿀빛 나무판 (캔버스 그림), 판 4m마다 반복 */
@@ -2058,7 +2058,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
    const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,1,.12),[wm,wm,wm,wm,new THREE.MeshLambertMaterial({map:(st=Object.assign(new THREE.CanvasTexture(cv),{encoding:THREE.sRGBEncoding}))}),wm]);try{document.fonts&&document.fonts.load('88px Jua').then(drawT).catch(()=>{})}catch(e){}b.position.set(0,2.2,-.19);/* 기둥(반지름 .11) 바로 앞에 붙임 */b.rotation.y=Math.PI;b.castShadow=true;g.add(b);
    const rf=new THREE.Mesh(new THREE.BoxGeometry(2.9,.12,.4),new THREE.MeshLambertMaterial({color:lin('#d9893d')}));rf.position.set(0,2.78,-.1);g.add(rf);COLL.push({nm:'prop',x0:x-1.2,x1:x+1.2,z0:z-.2,z1:z+.2,door:[1e9,1e9]})};
   /* 구역: 시설을 길 반대쪽 끝에 한 줄로, 모두 길 쪽(face)을 보게 → 앞 마당이 넓게 트여 접근 쉬움. 입구 = 길 쪽 전체 */
-  const zone=(cx,cz,W,H,list,title,ic,face)=>{{const q=MF(cx,cz);cx=q[0];cz=q[1]}(window.__ZONES=window.__ZONES||[]).push({cx,cz,W,H,title,face});const fs0=face==='N'?1:-1;/* 길 방향 */const fs=-1;/* 시설은 늘 남쪽(카메라)을 보게: 줄은 북쪽 끝 */deckF(cx,cz,W,H,fs0===1?0:fs);const mg=.7;
+  const zone=(cx,cz,W,H,list,title,ic,face,raw)=>{list=list.filter(k=>FG[k]&&DG[k]);if(!list.length)return;if(!raw){const q=MF(cx,cz);cx=q[0];cz=q[1]}(window.__ZONES=window.__ZONES||[]).push({cx,cz,W,H,title,face});const fs0=face==='N'?1:-1;/* 길 방향 */const fs=-1;/* 시설은 늘 남쪽(카메라)을 보게: 줄은 북쪽 끝 */deckF(cx,cz,W,H,fs0===1?0:fs);const mg=.7;
    /* 모델마다 원래 크기가 달라서(대장간 화덕 1.67 vs 제련소 2.32) 높이를 비슷하게 맞추는 배율 *//* 작업대 3종(목공·석공·제작대)은 전체 높이가 아니라 판(작업면) 높이로 맞춤: 커피머신·로스터기 카운터처럼 판이 약 2.5m 높이에 오게 */const TOPY={'02_woodworking_open':.82,'03_stoneworking_open':.72,'04_crafting_bench_open':.88};const F=k=>TOPY[k]?2.5/TOPY[k]/3.15:Math.max(.85,Math.min(1.25,Math.pow(2.1/(FG[k].boundingBox.max.y||2),.75)));
    const w1=k=>(DG[k].bb.max.x-DG[k].bb.min.x)*F(k);const sum=list.reduce((s,k)=>s+w1(k),0);const S0=Math.min(3.15,(W-2*mg-.8*list.length)/sum);/* 1.5배 (2.1→3.15), 칸이 모자라면 자동으로 줄임 */
    const sc=k=>S0*F(k);const gap=(W-2*mg-list.reduce((s,k)=>s+(DG[k].bb.max.x-DG[k].bb.min.x)*sc(k),0))/list.length;const zB=cz-fs*H/2;let xx=cx-W/2+mg+gap/2;
@@ -2070,11 +2070,35 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
    const top=wetify(new THREE.MeshLambertMaterial({map:deckTex})),side=new THREE.MeshLambertMaterial({color:lin('#9c6a3f')});const m=new THREE.Mesh(g,[side,side,top,side,side,side]);m.position.set(cx,y+.07,cz);m.receiveShadow=true;S.add(m);
    const rim=new THREE.MeshLambertMaterial({color:lin('#8a5a34')});for(const [w,d,x,z] of (fs?[[W+.3,.3,cx,cz-fs*H/2]]:[]).concat([[.3,H+.3,cx-W/2,cz],[.3,H+.3,cx+W/2,cz]])){const r=new THREE.Mesh(new THREE.BoxGeometry(w,.2,d),rim);r.position.set(x,y+.1,z);r.receiveShadow=r.castShadow=true;S.add(r)}};
   /* 5곳 (벽돌 길에 붙은 공터) */
-  zone(34,38,28,12,['01_coffee_machine','03_coffee_roaster','01_cooking_station','cozy_stone_oven'],'카페·요리','🍳','S');
-  zone(-50,42,22,12,['02_dairy_processor','01_grain_mill','03_aging_barrels'],'농장 가공','🧀','N');
-  zone(-32,104,20,12,['04_drying_rack','05_smokehouse'],'저장·훈제','🐟','S');/* 터미널을 가리던 자리(56,66)에서 관사·온실 뒤로 옮김 (v219) */
-  zone(-38,6,28,12,['02_smelter','01_blacksmith_open','03_stoneworking_open'],'금속·돌','⚒','S');
-  zone(-11,6,25,12,['02_woodworking_open','04_crafting_bench_open'],'목공·제작','🔨','S');
+  /* 12/21 새 제작대 20개: Tripo 3D(텍스처) → b/mach3d/Mnn. 모델 정면 = +z, 높이 약 2.1. 다 받은 뒤에 시설을 한꺼번에 놓음(기계 목록이 한 번에 차야 제작 창·풀·장식이 다 알아봄) */
+  const NEWK=['M20','M21','M22','M23','M24','M25','M26','M27','M28','M29','M30','M31','M32','M33','M34','M35','M36','M37','M38','M39'];const PMX=window.__PMX=window.__PMX||{};const TLm=new THREE.TextureLoader();
+  const ldN=Promise.all(NEWK.map(k=>(window.hbQ?window.hbQ('mach3d/'+k,30):window.hbLoad('mach3d/'+k)).then(buf=>{const q3=window.HBQ(buf),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(q3.P,3));g.setAttribute('normal',new THREE.BufferAttribute(q3.N,3));g.setAttribute('uv',new THREE.BufferAttribute(q3.U,2));g.setIndex(new THREE.BufferAttribute(q3.I,1));g.computeBoundingBox();g.computeBoundingSphere();
+   FG[k]=g;DG[k]={a:null,e:null,bb:g.boundingBox.clone()};const t=TLm.load('b/mach3d/'+k+'.jpg');t.flipY=false;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;const mt=snowify(wetify(new THREE.MeshStandardMaterial({map:t,roughness:.82,metalness:0})),1);mt.customProgramCacheKey=()=>'facT';PMX[k]=mt}).catch(e=>console.warn('mach3d',k,e))));
+  /* 비어 있는 평평한 땅 찾기: 물·건물(앞마당 포함)·길·나무·덤불·바위·활주로·다른 데크·정해 둔 자리를 피하고, 앞(남쪽)에 길이 붙은 곳을 먼저 */
+  const RSV=[[...MF(-120,-14),26],[...MF(-129,-20),6],[...MF(11,68),12]];{const W2=M.BLD.find(b=>b[0]==='공방');if(W2)RSV.push([W2[1]+W2[3]/2+4.8,W2[2]-W2[4]/2+3.5,8])}{const T=M.BLD.find(b=>b[0]==='터미널');if(T)RSV.push([T[1]-T[3]/2-4.2,T[2]-T[4]/2+3,7],[T[1]+T[3]/2+10,T[2]-T[4]/2+4,8])}
+  const zFree=(cx,cz,W,H)=>{const lv=lvAt(cx,cz);if(RSV.some(r=>Math.abs(cx-r[0])<W/2+r[2]&&Math.abs(cz-r[1])<H/2+r[2]))return false;
+   if((window.__DECKS||[]).some(d=>Math.abs(cx-d[0])<(W+d[2])/2+4&&Math.abs(cz-d[1])<(H+d[3])/2+4))return false;
+   for(let x=cx-W/2-1;x<=cx+W/2+1.01;x+=1.5)for(let z=cz-H/2-1;z<=cz+H/2+2.6;z+=1.5){const k=ci(x,z);if(k<0||M.WM[k]||LKq[k])return false;if(lvAt(x,z)!==lv)return false;
+    if(bldHit(x,z,2)||pathHit(x,z,.4)||treeHit(x,z,2.6)||shrubHit(x,z,2.2)||air(x,z,2))return false;if(M.BLD.some(([n,bx,bz,w,d])=>Math.abs(x-bx)<w/2+3&&z<bz&&z>bz-d/2-9))return false;
+    if((M.BRIDGES||[]).some(B=>x>=B.x0-2&&x<=B.x1+2&&z>=B.z0-2&&z<=B.z1+2))return false;if(rockPts.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1))return false}return true};
+  const zFind=(px,pz,W,H)=>{const C=[];for(let dz=-40;dz<=40;dz+=2)for(let dx=-40;dx<=40;dx+=2){const cx=GB(px+dx,W),cz=GB(pz+dz,H),d=Math.hypot(dx,dz);if(d>40)continue;const road=pathHit(cx,cz-H/2-2.6,1.6);C.push([d+(road?0:14),cx,cz])}C.sort((a,b)=>a[0]-b[0]);for(const [,cx,cz] of C)if(zFree(cx,cz,W,H))return [cx,cz];return null};
+  const bAt=(nm,dx,dz)=>{const b=M.BLD.find(q=>q[0]===nm);return b?[b[1]+(dx||0),b[2]+(dz||0)]:null};
+  /* 묶음: 앞 기계에서 나온 재료를 옆 기계가 바로 씀 */
+  const ZN=[
+   ['주방','🍳',MF(34,38),['01_grain_mill','02_dairy_processor','cozy_stone_oven','01_cooking_station','03_inflight_meal_packing']],
+   ['카페 음료','☕',bAt('빵집',-4,-16),['03_coffee_roaster','01_coffee_machine','02_blender_juicer','M25']],
+   ['쇠·불','⚒',MF(-38,6),['02_smelter','01_blacksmith_open','M38']],
+   ['목공·돌','🔨',MF(-11,6),['02_woodworking_open','04_crafting_bench_open','03_stoneworking_open']],
+   ['항공 정비','🛫',MF(18,6),['M24','M20','M21','M31','M32']],
+   ['농장','🌾',bAt('축사',0,-16),['M28','M22','M27','M26']],
+   ['저장·훈제','🐟',bAt('식당',0,-16),['03_aging_barrels','04_drying_rack','05_smokehouse']],
+   ['실·옷','🧵',bAt('미용실',0,-16),['M29','M23','M30']],
+   ['약방','🌿',bAt('병원',0,-18),['M35','M33']],
+   ['박물관 마당','🔭',bAt('박물관',0,-20),['M37','M34','M36']],
+   ['위성 조립','🛰',bAt('우주 관제센터',0,-14),['M39']]];
+  window.__ZPLAN=[];
+  const zonesGo=()=>{for(const [t,ic,pr,L] of ZN){if(!pr)continue;const L2=L.filter(k=>FG[k]);if(!L2.length)continue;const W=Math.max(12,L2.length*7+2),H=12;const at=zFind(pr[0],pr[1],W,H);window.__ZPLAN.push([t,at,W]);if(!at){console.warn('zone 자리 없음',t);continue}zone(at[0],at[1],W,H,L2,t,ic,'S',1)}};
+  ldN.then(()=>{try{zonesGo();
   /* 🪱 미끼 제작대 (12/2): 낚시 연못 남쪽 물가 땅, 데크 입구(x -123~-117) 왼쪽 옆 — 데크로 가는 길을 막지 않게. 크기는 제작대와 판 높이를 맞춤 */
   if(FG.bait_bench&&DG.bait_bench){const cb=(window.MACH||[]).find(m=>m.k==='04_crafting_bench_open');const S=cb?cb.S*.88/.92:2.7;const bq=MF(-129,-20);place('bait_bench',bq[0],bq[1],Math.PI,S,0);window.__BBENCH={x:bq[0],z:bq[1],S}}
   /* 연구대는 유시온 공방 옆으로 (시온의 연구 설정) */{const W2=M.BLD.find(b=>b[0]==='공방');if(W2)place('05_research_station_open',W2[1]+W2[3]/2+4.8,W2[2]-W2[4]/2+3.5,Math.PI,3.15*1.21)}
@@ -2112,8 +2136,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
    {const B=acc(),wy=-.68;for(const [x,z,f] of [[-138,2,1],[-134,7,0],[-108,4,1],[-104,-2,0],[-126,8,0],[-114,8,1],[-139,-3,0],[-100,3,0],[-131,-7,1],[-110,-6,0]]){const r=.9+((x*7+z*3)&3)*.12;put(B,CY(r,r,.05,14),'#5fa84a',x,wy,z);put(B,CY(r*.72,r*.72,.06,14),'#76bd5c',x,wy+.01,z);if(f){put(B,SP(.32),'#ffb3c7',x+.2,wy+.2,z,{sy:.7});put(B,SP(.16),'#ffe07a',x+.2,wy+.36,z)}}emit(toGeo(B),pm,[[PC0[0],PC0[1],0,new THREE.Matrix4().makeTranslation(OX-4,0,OZ-4),1]],{shadow:false})}/* 12/3 연잎도 옮긴 연못으로 */
    sign(-124+OX,-23.2+OZ,'낚시터','',0);window.__pond={ok:1}}
   /* 주스가게 옆: 믹서기·착즙기 / 터미널 동쪽 옆: 기내식 포장대(게시판 반대편) */
-  {const J=M.BLD.find(b=>b[0]==='주스가게');if(J)place('02_blender_juicer',J[1]+J[3]/2+6,J[2]-J[4]/2+4,Math.PI,3.15);
-   const T2=M.BLD.find(b=>b[0]==='터미널');if(T2)place('03_inflight_meal_packing',T2[1]+T2[3]/2+6.2,T2[2]-T2[4]/2+4,Math.PI,3.15)}
+  /* 12/21 믹서기·기내식 포장대는 묶음(카페 음료·주방)으로 옮김 */
   /* 마을 게시판: 터미널 옆(서쪽), 광장(남쪽)을 보게. 동숲 안내소 앞 게시판처럼 */
   {const T=M.BLD.find(b=>b[0]==='터미널');if(T){const x=T[1]-T[3]/2-4.2,z=T[2]-T[4]/2+3;/* 터미널 서쪽 옆, 앞모서리 근처 */place('noticeboard',x,z,Math.PI,2.4);window.__nb=[x,z]}}
   /* 양봉장: 뒷산(북쪽 높은 단) 언덕 위, 기준점에서 가까운 평평하고 트인 자리부터 */
@@ -2121,7 +2144,7 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
   let LM=-99;for(let k=0;k<L.length;k++)if(!WM[k]&&L[k]>LM)LM=L[k];let best=null;
   {const C=[];for(let j=4;j<NZ-4;j++)for(let i=4;i<NX-4;i++){const k=j*NX+i,x=X0+i*D,z=Z0+j*D;if(MIz(x,z)<170||WM[k]||L[k]<LM-2||L[k]>=LM)continue;{const t=MF(-46,242);C.push([Math.hypot(x-t[0],z-t[1]),x,z])}}C.sort((a,b)=>a[0]-b[0]);for(const [,x,z] of C){if(flatOk(x,z,10)&&flatOk(x+6.6,z+1.8,3.5)&&flatOk(x-6.5,z+1.5,3.5)){best=[x,z];break}}}
   if(best){const [x,z]=best;[[0,0,0],[4.4,1.2,.25],[-4.3,1,-.2]].forEach(([a,b,ry])=>place('cozy_beehive',x+a*1.5,z+b*1.5,Math.PI+ry,3.45))}
-  flushAO();window.__props={hive:best}};go()}catch(e){console.error('fac',e)}};document.head.appendChild(sc3);
+  flushAO();window.__props={hive:best}}catch(e){console.error('fac2',e)}})};go()}catch(e){console.error('fac',e)}};document.head.appendChild(sc3);
  /* ---------- 버섯 5종 (장식): 동숲처럼 나무 밑동 둘레에 같은 종류 1~3개씩 소복이, 가끔 두 종류 섞어서. 금빛 꾀꼬리는 뒷산 숲 깊은 곳 두 군데만, 숲 안쪽에 버섯 고리 하나 ---------- */
  const sc5=document.createElement('script');sc5.src='b/mush.js';sc5.onload=()=>{try{const go=()=>{if(!window.__rocks||!window.__PB){setTimeout(go,300);return}
   const MG={};for(const k in window.MUSH)MG[k]=mkGeo(window.MUSH[k]);const mm=snowify(wetify(new THREE.MeshLambertMaterial({vertexColors:true})),1.2,.3,.8);mm.customProgramCacheKey=()=>'mush';
@@ -2443,12 +2466,33 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   '03_stoneworking_open':{nm:'석공대',ic:'🪨',mo:'hammer',kind:'craft',fx:'dust',fxp:[.2,.8,.2]},
   '04_crafting_bench_open':{nm:'제작대',ic:'🔨',mo:'hammer',kind:'craft',fx:'sparkle',fxp:[0,1.,.3]},
   'bait_bench':{nm:'미끼 제작대',ic:'🪱',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.15,.1]},
-  '05_research_station_open':{nm:'연구대',ic:'🔬',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.2,.1]}};
+  '05_research_station_open':{nm:'연구대',ic:'🔬',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.2,.1]},
+  /* 12/21 새 제작대 20개 (Tripo 3D, b/mach3d). 재료·결과는 새로 지은 설정 */
+  'M20':{nm:'항공유 정제기',ic:'⛽',mo:'puff',kind:'craft',fx:'bubble',fxp:[0,1.6,.3]},
+  'M21':{nm:'무선기 조립대',ic:'📻',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.2,.3]},
+  'M22':{nm:'퇴비통',ic:'🪣',mo:'puff',kind:'craft',fx:'bubble',fxp:[0,1.6,.2]},
+  'M23':{nm:'물감 염색대',ic:'🎨',mo:'bob',kind:'craft',fx:'juice',fxp:[0,1.2,.3]},
+  'M24':{nm:'FOD 분류함',ic:'🗑',mo:'shake',kind:'craft',fx:'dust',fxp:[0,1.2,.4]},
+  'M25':{nm:'잼 제조기',ic:'🍯',mo:'bob',kind:'craft',fx:'bubble',fxp:[0,1.5,.3]},
+  'M26':{nm:'버섯 재배기',ic:'🍄',mo:'sway',kind:'craft',fx:'sparkle',fxp:[0,1.2,.3]},
+  'M27':{nm:'씨앗 추출기',ic:'🌱',mo:'spin',kind:'craft',fx:'flour',fxp:[0,.8,.5]},
+  'M28':{nm:'사료 제조기',ic:'🐄',mo:'spin',kind:'craft',fx:'flour',fxp:[0,.8,.5]},
+  'M29':{nm:'방직기',ic:'🧶',mo:'sway',kind:'craft',fx:'sparkle',fxp:[0,1.2,.3]},
+  'M30':{nm:'재봉틀',ic:'🧵',mo:'shake',kind:'craft',fx:'sparkle',fxp:[0,1.1,.3]},
+  'M31':{nm:'드론 작업대',ic:'🛸',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.2,.3]},
+  'M32':{nm:'모형 비행기 제작대',ic:'✈',mo:'saw',kind:'craft',fx:'chips',fxp:[0,1.,.3]},
+  'M33':{nm:'약 제조대',ic:'💊',mo:'bob',kind:'craft',fx:'bubble',fxp:[0,1.2,.3]},
+  'M34':{nm:'수족관 장식대',ic:'🐠',mo:'bob',kind:'craft',fx:'bubble',fxp:[0,.8,.3]},
+  'M35':{nm:'약초 재배기',ic:'🌿',mo:'sway',kind:'craft',fx:'sparkle',fxp:[0,1.3,.3]},
+  'M36':{nm:'관측대',ic:'🔭',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.8,.2]},
+  'M37':{nm:'곤충 채집장',ic:'🦋',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,.8,.3]},
+  'M38':{nm:'도자기 가마',ic:'🏺',mo:'puff',kind:'craft',fx:'dust',fxp:[0,1.,.5]},
+  'M39':{nm:'위성 탑재체 조립대',ic:'🛰',mo:'bob',kind:'craft',fx:'sparkle',fxp:[0,1.3,.3]}};
  const ICON={'사과':'🍎','체리':'🍒','당근':'🥕','양배추':'🥬','옥수수':'🌽','호박':'🎃','양파':'🧅','당근 씨앗':'🌱','양배추 씨앗':'🌱','옥수수 씨앗':'🌱','호박 씨앗':'🌱','양파 씨앗':'🌱','딸기':'🍓','블루베리':'🫐','오렌지':'🍊','우유':'🥛','달걀':'🥚','밀':'🌾','밀가루':'🥣','버터':'🧈','치즈':'🧀','요구르트':'🍶','꿀':'🍯','커피 체리':'🍒','로스팅 원두':'🫘','생선':'🐟','허브':'🌿','토마토':'🍅','감자':'🥔','버섯':'🍄','라즈베리':'🍓',
   '식빵':'🍞','애플파이':'🥧','블루베리 머핀':'🧁','딸기 케이크':'🍰','치즈 오믈렛':'🍳','꿀 팬케이크':'🥞','버섯수프':'🍲','허브 생선구이':'🍢','토마토 파스타':'🍝','매시드포테이토':'🥔','아메리카노':'☕','카페라떼':'☕','허니라떼':'☕','사과주스':'🧃','오렌지주스':'🧃','딸기라떼':'🥤','당근 케이크':'🥕','호박 파이':'🥧','옥수수빵':'🍞','카레라이스':'🍛','양배추 롤':'🥬','호박수프':'🎃','양파수프':'🧅','버터 옥수수구이':'🌽','코울슬로':'🥗','콩 크로켓':'🧆','당근주스':'🥕','두유':'🥛',
-  '기내식 도시락':'🍱','디저트 박스':'🎁','딸기잼':'🫙','사과잼':'🫙','건조 사과':'🍏','건조 허브':'🌿','훈제 생선':'🐠','철광석':'🪨','구리 광석':'🟠','은 광석':'⚪','금 광석':'🟡','은 주괴':'🥈','금 주괴':'🥇','철 주괴':'🔩','쇠못':'📌','공구':'🔧','돌':'🪨','돌 블록':'🧱','통나무':'🪵','목재 판자':'🪵','바구니':'🧺','연구 노트':'📒','황금 달걀':'🥚','빨간 점박이버섯':'🍄','밤색버섯':'🍄','크림버섯':'🍄','라벤더버섯':'🍄','금빛 꾀꼬리버섯':'🍄','지렁이':'🪱','작은 민물새우':'🦐','꽃게':'🦀','바지락':'🦪','소라':'🐚','쌀':'🍚','콩':'🫘'};
+  '기내식 도시락':'🍱','디저트 박스':'🎁','딸기잼':'🫙','사과잼':'🫙','건조 사과':'🍏','건조 허브':'🌿','훈제 생선':'🐠','철광석':'🪨','구리 광석':'🟠','은 광석':'⚪','금 광석':'🟡','은 주괴':'🥈','금 주괴':'🥇','철 주괴':'🔩','쇠못':'📌','공구':'🔧','돌':'🪨','돌 블록':'🧱','통나무':'🪵','목재 판자':'🪵','바구니':'🧺','연구 노트':'📒','황금 달걀':'🥚','빨간 점박이버섯':'🍄','밤색버섯':'🍄','크림버섯':'🍄','라벤더버섯':'🍄','금빛 꾀꼬리버섯':'🍄','지렁이':'🪱','작은 민물새우':'🦐','꽃게':'🦀','바지락':'🦪','소라':'🐚','쌀':'🍚','콩':'🫘','지속가능 항공유':'⛽','무선기':'📻','퇴비':'🟫','천':'🧻','실':'🧵','목화':'☁','파란 천':'🟦','분홍 천':'🩷','노란 천':'🟨','블루베리잼':'🫙','오렌지 마멀레이드':'🫙','체리잼':'🫙','동물 사료':'🌾','앞치마':'🦺','파란 스카프':'🧣','분홍 리본':'🎀','노란 모자':'👒','드론':'🛸','모형 비행기':'✈','모형 글라이더':'🛩','허브 연고':'🧴','감기 시럽':'💊','약초':'🌿','어항 장식':'🪸','별 관측 노트':'📓','곤충 관찰 노트':'📗','도자기 그릇':'🥣','화분':'🪴','소형 위성':'🛰','구리선':'🧶','알루미늄 주괴':'🔩','구리 주괴':'🟠','철 스크랩':'🔩','알루미늄 스크랩':'🥫','구리 스크랩':'🟤'};
  /* 시험용 가방 (아직 채집·수확이 없어서 재료를 조금 넣어 둠) */
- const BAG=window.BAG={'곡물 미끼':5,'지렁이 미끼':3,'새우 미끼':3,'특제 혼합 미끼':2,'사과':6,'딸기':6,'블루베리':5,'오렌지':4,'우유':8,'달걀':6,'밀':8,'밀가루':3,'버터':1,'꿀':3,'커피 체리':6,'로스팅 원두':1,'생선':4,'허브':4,'토마토':4,'감자':4,'버섯':4,'철 스크랩':2,'돌':6,'통나무':6,'빨간 점박이버섯':1};
+ const BAG=window.BAG={'곡물 미끼':5,'지렁이 미끼':3,'새우 미끼':3,'특제 혼합 미끼':2,'사과':6,'딸기':6,'블루베리':5,'오렌지':4,'우유':8,'달걀':6,'밀':8,'밀가루':3,'버터':1,'꿀':3,'커피 체리':6,'로스팅 원두':1,'생선':4,'허브':4,'토마토':4,'감자':4,'버섯':4,'철 스크랩':2,'돌':6,'통나무':6,'빨간 점박이버섯':1,'목화':6};
  /* 레시피: [결과, 개수, {재료:개수}, 걸리는 초] */
  const RC={
   'cozy_stone_oven':[['식빵',1,{'밀가루':2},10],['애플파이',1,{'사과':2,'밀가루':1,'버터':1},14],['블루베리 머핀',2,{'블루베리':2,'밀가루':1,'달걀':1},12],['딸기 케이크',1,{'딸기':2,'밀가루':1,'달걀':1,'우유':1},16],
@@ -2471,7 +2515,28 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   '04_crafting_bench_open':[['바구니',1,{'목재 판자':2},4]],
   /* 🪱 미끼 제작대 (12/2): 바로 완성(0초) · 여러 개 한꺼번에 · 연료 없음 · 반복 제작 XP 없음 (일반 제작대에서 옮겨 옴) */
   'bait_bench':[['지렁이 미끼',2,{'지렁이':1,'밀':1},0],['새우 미끼',2,{'작은 민물새우':1,'밀가루':1},0],['특제 혼합 미끼',2,{'지렁이':1,'작은 민물새우':1,'꿀':1},0]],
-  '05_research_station_open':[['연구 노트',1,{'빨간 점박이버섯':1},5]]};
+  '05_research_station_open':[['연구 노트',1,{'빨간 점박이버섯':1},5]],
+  /* 12/21 새 제작대 레시피 (새 설정). 흐름: 쇠·나무 → 항공 정비, 퇴비 → 약초·버섯, 실 → 천 → 염색 → 옷 */
+  'M20':[['지속가능 항공유',1,{'옥수수':3},16],['지속가능 항공유',1,{'콩':3},16]],
+  'M21':[['무선기',1,{'구리선':2,'철 주괴':1,'목재 판자':1},12]],
+  'M22':[['퇴비',2,{'양배추':1,'당근':1},20],['퇴비',1,{'허브':2},16],['퇴비',1,{'사과':1,'감자':1},18]],
+  'M23':[['파란 천',1,{'천':1,'블루베리':2},10],['분홍 천',1,{'천':1,'딸기':2},10],['노란 천',1,{'천':1,'양파':1},10]],
+  'M24':[['철 스크랩',1,{'돌':3},6],['구리 스크랩',1,{'돌':5},8]],
+  'M25':[['블루베리잼',1,{'블루베리':3},12],['오렌지 마멀레이드',1,{'오렌지':3},12],['체리잼',1,{'체리':3},12]],
+  'M26':[['버섯',3,{'통나무':1,'퇴비':1},30],['빨간 점박이버섯',1,{'통나무':1,'퇴비':2},40]],
+  'M27':[['당근 씨앗',2,{'당근':1},6],['양배추 씨앗',2,{'양배추':1},6],['옥수수 씨앗',2,{'옥수수':1},6],['호박 씨앗',2,{'호박':1},6],['양파 씨앗',2,{'양파':1},6]],
+  'M28':[['동물 사료',2,{'옥수수':1,'밀':1},10],['동물 사료',2,{'콩':1,'밀':1},10]],
+  'M29':[['실',2,{'목화':2},10],['천',1,{'실':3},14]],
+  'M30':[['앞치마',1,{'천':2},12],['파란 스카프',1,{'파란 천':1},8],['분홍 리본',1,{'분홍 천':1},8],['노란 모자',1,{'노란 천':1,'실':1},10]],
+  'M31':[['드론',1,{'알루미늄 주괴':2,'구리선':2,'무선기':1},20]],
+  'M32':[['모형 비행기',1,{'목재 판자':2,'쇠못':2},14],['모형 글라이더',1,{'목재 판자':3},10]],
+  'M33':[['허브 연고',1,{'약초':2,'꿀':1},10],['감기 시럽',1,{'약초':1,'꿀':1,'오렌지':1},10]],
+  'M34':[['어항 장식',1,{'돌':2,'소라':1},8]],
+  'M35':[['약초',3,{'허브':1,'퇴비':1},24]],
+  'M36':[['별 관측 노트',1,{'연구 노트':1},10]],
+  'M37':[['곤충 관찰 노트',1,{'꿀':1,'허브':1},10]],
+  'M38':[['도자기 그릇',1,{'돌':2,'돌 블록':1},18],['화분',1,{'돌 블록':2},16]],
+  'M39':[['소형 위성',1,{'무선기':1,'알루미늄 주괴':2,'별 관측 노트':1},30]]};
  const DESC={'grill':'굽는 동안 기다렸다가 꺼내요. 너무 오래 두면 타요!','craft':'재료를 고르고 만들기를 눌러요.'};
  const L=[];const tv=new THREE.Vector3(),tq=new THREE.Quaternion(),ts=new THREE.Vector3(),tm=new THREE.Matrix4(),te=new THREE.Euler();
  /* ---- 소리 (WebAudio 즉석 합성) ---- */
@@ -6265,14 +6330,14 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  /* ==== 차양막 (12월 1일): 생산 데크 위 나무 지붕 · 지붕 아래 들어가면 시점 전환 · 밖에서 지붕이 캐릭터를 가리면 흐려짐 ·
     지붕 아래는 비·눈이 안 들어오고 바닥이 안 젖음 · 지붕 빗소리. 부품은 b/canopy3d.js (ChatGPT canopy_kit.glb) ==== */
  const CNP={on:false,L:[],k:0,lt:null,z:null,ld:0,fov:40};window.CNP=CNP;
- const CNP_GLOW=new THREE.MeshStandardMaterial({color:'#3a2a12',emissive:'#ffc46b',emissiveIntensity:.3,roughness:.6});const CNP_PAL={'카페·요리':'cream','금속·돌':'dark','목공·제작':'dark','농장 가공':'mint','저장·훈제':'mint>#ec8a74'};
+ const CNP_GLOW=new THREE.MeshStandardMaterial({color:'#3a2a12',emissive:'#ffc46b',emissiveIntensity:.3,roughness:.6});const CNP_PAL={'주방':'cream','카페 음료':'cream','쇠·불':'dark','목공·돌':'dark','항공 정비':'dark','농장':'mint','실·옷':'mint>#ec8a74','약방':'mint','박물관 마당':'cream','위성 조립':'dark','카페·요리':'cream','금속·돌':'dark','목공·제작':'dark','농장 가공':'mint','저장·훈제':'mint>#ec8a74'};
  const cnpGeo={};const cnpDec=k=>{if(cnpGeo[k])return cnpGeo[k];const kk=k.split('>'),rc=kk[1]?new THREE.Color(kk[1].split('_')[0]).convertSRGBToLinear():null;const d=window.CANOPY3D[rc?k.replace(/_mint>.*/,'_mint'):k];const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
   const p=new Int16Array(b(d.p)),c=new Uint8Array(b(d.c)),ix=new Uint16Array(b(d.i));const n=p.length/3,pos=new Float32Array(n*3),col=new Float32Array(n*3);
   for(let j=0;j<n*3;j++){pos[j]=p[j]/32767*d.s;const v=c[j]/255;col[j]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
   if(rc){const mr=159,mg=216,mb=196,ml=.299*mr+.587*mg+.114*mb;for(let j=0;j<n;j++){const r=c[j*3],gg=c[j*3+1],b=c[j*3+2];if(Math.abs(r-mr)+Math.abs(gg-mg)+Math.abs(b-mb)<70){const f=Math.pow((.299*r+.587*gg+.114*b)/ml,2.2);col[j*3]=rc.r*f;col[j*3+1]=rc.g*f;col[j*3+2]=rc.b*f}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(new THREE.BufferAttribute(ix,1));g.computeVertexNormals();return cnpGeo[k]=g};
  /* 지붕 무늬 (사용자 패턴 세트): [윗면, 밑면(천장)]. 크기는 한 타일의 세계 크기(m) */
- const CNP_PAT={'카페·요리':['top01','bot03'],'금속·돌':['top08','bot06'],'목공·제작':['top08','bot06'],'농장 가공':['top02','bot02'],'저장·훈제':['top04','bot04']};
+ const CNP_PAT={'주방':['top01','bot03'],'카페 음료':['top01','bot03'],'쇠·불':['top08','bot06'],'목공·돌':['top08','bot06'],'항공 정비':['top08','bot06'],'농장':['top02','bot02'],'실·옷':['top04','bot04'],'약방':['top02','bot02'],'박물관 마당':['top01','bot03'],'위성 조립':['top08','bot06'],'카페·요리':['top01','bot03'],'금속·돌':['top08','bot06'],'목공·제작':['top08','bot06'],'농장 가공':['top02','bot02'],'저장·훈제':['top04','bot04']};
  const CNP_TS={"top01":[0.936,2.005],"top02":[1.727,1.004],"top03":[1.728,1.008],"top04":[0.936,2.005],"top05":[0.936,2.005],"top06":[2.892,1.992],"top07":[2.94,1.968],"top08":[3.108,1.992],"top09":[3.756,3.756],"top10":[3.336,0.72],"bot01":[0.868,0.868],"bot02":[1.24,1.24],"bot03":[1.209,1.209],"bot04":[1.632,1.632],"bot05":[1.632,1.632],"bot06":[0.81,0.81],"bot07":[0.826,0.826],"bot08":[0.816,0.816],"bot09":[3.756,3.756],"bot10":[3.024,3.288]};
  const cnpTexC={};const cnpTx=n=>{if(cnpTexC[n])return cnpTexC[n];const t=new THREE.TextureLoader().load('b/canopy_pat/'+n+'.webp');t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;const w=CNP_TS[n]||[2,2];t.repeat.set(1/w[0],1/w[1]);return cnpTexC[n]=t};
  /* 지붕 판 → [모서리·용마루(원래 색), 윗면(무늬), 밑면(무늬)] 세 묶음. 판 색 = 가장 많이 쓰인 두 색. 무늬는 세계 x 기준이라 칸끼리 이어짐 */
