@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v270';
+var BUILD='newmap-v271';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1563,6 +1563,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
   for(let t=0;t<4000&&placed.length<190;t++){const x=X0+6+r2()*(NX*D-12),z=Z0+6+r2()*(NZ*D-12);const k=ci(x,z);if(k<0)continue;
    let nearW=false;for(const o of[3,-3,3*NX,-3*NX])if(WM[k+o]||LKx[k+o])nearW=true;const nearT=TRx.some(t=>Math.abs(t[0]-x)<9&&Math.abs(t[1]-z)<9);if(!(nearW||nearT)||r2()>.5)continue;
    const ki=nearW?[6,7,11,12][Math.floor(r2()*4)]:Math.floor(r2()*13);const a=r2()*6.28;for(let q=0;q<2;q++)put(ki,x+Math.cos(a)*q*4.8,z+Math.sin(a)*q*4.8)}
+  /* 12/23 수국 3종 자리는 3D 수국(T3Hydra)으로 → 잎 덤불에서 빼서 따로 그림 */if(window.T3D_ON){window.__hydPts=[...byK[6],...byK[7],...byK[11]].map(p=>[p[0],p[1],.9+((Math.abs(p[0]*7+p[1]*3))%5)*.04]);byK[6]=[];byK[7]=[];byK[11]=[]}
   /* 그리기 */
   const SC=2.15;/* 동숲 비율: 캐릭터(3.6m)의 가슴~어깨 = 높이 약 2.4m, 폭 약 2.7m */const SHRUB_FLOWERS=false;/* 일단 잎만 (꽃 카드는 나중에 다시) */SK.forEach(([nm,cell,cnt,fs],ki)=>{const list=byK[ki];if(!list.length)return;const fg=(SHRUB_FLOWERS&&cell>=0)?flowerGeo(cell,cnt,fs):null;
    const mk=(g,mt)=>{const im=new THREE.InstancedMesh(g,mt,list.length);list.forEach(([x,z],i)=>{(R(),q.set(0,0,0,1));const sc=SC*(.9+R()*.2);sv.set(sc,sc*(.92+R()*.12),sc);pv.set(x,groundLv(x,z)*TS-.05,z);mtx.compose(pv,q,sv);im.setMatrixAt(i,mtx)});im.frustumCulled=false;im.castShadow=true;im.receiveShadow=true;S.add(im)};
@@ -1577,7 +1578,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
   /* ---- 동숲식 땅 꽃 (튤립·장미·코스모스·국화·히아신스·팬지, b/tree/groundfl 4x3). 카메라 방향이 고정(쿼터뷰)이라
      꽃 한 포기 그림을 늘 카메라 쪽으로 돌려 세움(세로축 빌보드) → 어느 각도에서 봐도 그림 그대로 통통한 입체로 보임. 바람에 꽃송이만 살랑.
      키는 캐릭터(3.6m)의 약 1/3 = 1.25m. 동숲처럼 같은 꽃끼리 2~4줄 덩어리로: 건물 앞, 길가, 물가, 풀밭 ---- */
-  if(window.__GFLOWERS)/* 꽃 카드는 일단 끔 (저폴리 3D 꽃으로 바꿀 예정) */{const FS=1.25,CELLS=12;const fq=new THREE.PlaneGeometry(1,1);fq.translate(0,.5,0);
+  if(window.__GFLOWERS||window.T3D_ON)/* 꽃 카드는 끔 → 12/23 3D 튤립 포기(T3Tulip)로: 자리 고르기는 그대로 쓰고, 1×1 칸에 한 포기씩 */{const T3F=!window.__GFLOWERS;const FS=1.25,CELLS=12;const fq=new THREE.PlaneGeometry(1,1);fq.translate(0,.5,0);
    const fmat=new THREE.MeshLambertMaterial({map:tx('b/tree/groundfl.webp'),alphaTest:.5,side:THREE.DoubleSide});
    fmat.onBeforeCompile=sh=>{sh.uniforms.uTime=WU.uTime;sh.vertexShader='uniform float uTime;attribute float aCell;\n'+sh.vertexShader
     .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
@@ -1602,7 +1603,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    /* 같은 꽃 덩어리: 종류 하나(+같은 종 다른 색 섞기), cols x rows 격자 + 살짝 흔들림 */
    const SPC=[[0,1,2],[3,4],[5,6],[7,8],[9,10],[11]];
    const patch=(x,z,cols,rows,sp,ax)=>{const sp_=SPC[Math.floor(r2()*SPC.length)];const main=sp_[Math.floor(r2()*sp_.length)];let n=0;
-    for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const u=(a-(cols-1)/2)*1.25,v=(b-(rows-1)/2)*1.25;const px=x+(ax?u:v)+(r2()-.5)*.35,pz=z+(ax?v:u)+(r2()-.5)*.35;
+    for(let a=0;a<cols;a++)for(let b=0;b<rows;b++){const u=(a-(cols-1)/2)*1.25,v=(b-(rows-1)/2)*1.25;let px=x+(ax?u:v)*(T3F?1.6:1)+(r2()-.5)*.35,pz=z+(ax?v:u)*(T3F?1.6:1)+(r2()-.5)*.35;if(T3F){px=G1(px);pz=G1(pz)}
      if(okF(px,pz)){FL.push([px,pz,r2()<.25?sp_[Math.floor(r2()*sp_.length)]:main]);n++}}return n};
    /* 1) 건물 앞 덤불 옆으로 꽃 줄 */
    M.BLD.forEach(([n,bx,bz,w,d],bi)=>{if(air(bx,bz))return;const fz=bz-d/2-3.4;for(const sd of[-1,1])patch(bx+sd*(w/2-1.5),fz,3,1,1.25,1)});
@@ -1610,11 +1611,12 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    if(PCx){let runs=0;for(let t=0;t<6000&&runs<60;t++){const i=2+Math.floor(r2()*(NX-4)),j=2+Math.floor(r2()*(NZ-4)),k=j*NX+i;if(!PCx[k])continue;const horiz=PCx[k+1]&&PCx[k-1];const sg=r2()<.5?-1:1;
     const x0=X0+i*D+(horiz?0:sg*3.2),z0=Z0+j*D+(horiz?sg*3.2:0);if(MIz(x0,z0)<-12)continue;if(patch(x0,z0,2+Math.floor(r2()*3),1+Math.floor(r2()*2),1.25,horiz?1:0))runs++}}
    /* 3) 물가·풀밭 덩어리 */
-   for(let t=0;t<9000&&FL.length<(window.MOBILE||/Mobi|Android/i.test(navigator.userAgent)?420:700);t++){const x=X0+6+r2()*(NX*D-12),z=-10+r2()*(Z0+NZ*D-6+10);const k=ci(x,z);if(k<0)continue;
+   for(let t=0;t<9000&&FL.length<(T3F?(window.MOBILE||/Mobi|Android/i.test(navigator.userAgent)?110:170):(window.MOBILE||/Mobi|Android/i.test(navigator.userAgent)?420:700));t++){const x=X0+6+r2()*(NX*D-12),z=-10+r2()*(Z0+NZ*D-6+10);const k=ci(x,z);if(k<0)continue;
     let nearW=false;for(const o of[3,-3,3*NX,-3*NX])if(WM[k+o]||LKx[k+o])nearW=true;if(!nearW&&r2()>.12)continue;patch(x,z,2+Math.floor(r2()*3),2+Math.floor(r2()*2),1.25,r2()<.5?1:0)}
-   const fi=new THREE.InstancedMesh(fq,fmat,FL.length);const cellA=new Float32Array(FL.length);
+   if(T3F){window.__tulPts=FL.map(f=>[f[0],f[1],.85+((f[2]*37)%7)*.05])}else{const fi=new THREE.InstancedMesh(fq,fmat,FL.length);const cellA=new Float32Array(FL.length);
    FL.forEach(([x,z,c],i)=>{const sc=FS*(.88+r2()*.24);sv.set(sc,sc,sc);q.identity();pv.set(x,groundLv(x,z)*TS-.08,z);mtx.compose(pv,q,sv);fi.setMatrixAt(i,mtx);cellA[i]=c});
-   fq.setAttribute('aCell',new THREE.InstancedBufferAttribute(cellA,1));fi.frustumCulled=false;fi.castShadow=false;fi.receiveShadow=true;S.add(fi);window.__gflowers=FL.length}
+   fq.setAttribute('aCell',new THREE.InstancedBufferAttribute(cellA,1));fi.frustumCulled=false;fi.castShadow=false;fi.receiveShadow=true;S.add(fi);window.__gflowers=FL.length}}
+   /* 12/23 3D 수국·튤립 그리기 (정면 고정, 칸 한가운데) */if(window.T3D_ON){const go3=(nm,pts,sc,pri)=>{if(!pts||!pts.length)return;window.t3Load(nm,1,pri).then(o=>{const im=new THREE.InstancedMesh(o.g,o.m,pts.length);const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sv=new THREE.Vector3();pts.forEach(([x,z,k],i)=>{const s2=sc*(k||1);v.set(x,groundLv(x,z)*TS,z);sv.set(s2,s2,s2);mt.compose(v,q,sv);im.setMatrixAt(i,mt)});im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;S.add(im);(window.__fl3=window.__fl3||{})[nm]=pts.length}).catch(e=>console.warn('fl3',nm,e))};go3('T3Hydra',window.__hydPts,.72,90);go3('T3Tulip',window.__tulPts,1,95)}
   window.__shrubs=placed.length;window.__shrubPts=placed}
 
  /* ---- 푸른 동굴 입구 (v228): 서이안 집 앞 풀밭의 바위 둔덕 (blue_cave_entrance.glb → b/cavegate.js). 정면을 카메라(남쪽)로.
