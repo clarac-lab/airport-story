@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v272';
+var BUILD='newmap-v273';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1598,7 +1598,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    const okF=(x,z)=>{const k=ci(x,z);if(k<0||WM[k]||LKx[k])return false;if(PCx&&PCx[k])return false;const lv=L[k];for(const o of[1,-1,NX,-NX])if(L[k+o]!==lv)return false;if(air(x,z))return false;
     if(M.BLD.some(([n,bx,bz,w,d])=>Math.abs(x-bx)<w/2+.8&&Math.abs(z-bz)<d/2+.8))return false;if(TRx.some(t=>Math.abs(t[0]-x)<2.6&&Math.abs(t[1]-z)<2.6))return false;
     if(placed.some(p=>Math.abs(p[0]-x)<1.7&&Math.abs(p[1]-z)<1.7))return false;if((M.BRIDGES||[]).some(B=>x>=B.x0-1&&x<=B.x1+1&&z>=B.z0-1&&z<=B.z1+1))return false;
-    if(T3F&&FL.some(f=>Math.hypot(f[0]-x,f[1]-z)<11))return false;/* 튤립끼리 11m 이상 */const kk=key(x,z);if(occF.has(kk))return false;occF.add(kk);return true};
+    if(T3F&&FL.some(f=>Math.hypot(f[0]-x,f[1]-z)<11))return false;if(T3F&&PCx){for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(PCx[k+a+b*NX])return false}/* 12/24 꽃은 풀밭에만: 길에서 2칸 이상 */if(T3F&&window.__PB){const B=window.__PB;for(const [a2,b2] of [[0,0],[2.6,0],[-2.6,0],[0,2.6],[0,-2.6],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){const I=Math.floor(((x+a2-X0)/D+.5)/2),J=Math.floor(((z+b2-Z0)/D+.5)/2);if(I>=0&&J>=0&&I<B.BX&&J<B.BZ&&B.PB[J*B.BX+I])return false}}/* 튤립끼리 11m 이상 */const kk=key(x,z);if(occF.has(kk))return false;occF.add(kk);return true};
    const FL=[];/* [x,z,cell] */
    /* 같은 꽃 덩어리: 종류 하나(+같은 종 다른 색 섞기), cols x rows 격자 + 살짝 흔들림 */
    const SPC=[[0,1,2],[3,4],[5,6],[7,8],[9,10],[11]];
@@ -1616,7 +1616,8 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    if(T3F){window.__tulPts=FL.map(f=>[f[0],f[1],.85+((f[2]*37)%7)*.05])}else{const fi=new THREE.InstancedMesh(fq,fmat,FL.length);const cellA=new Float32Array(FL.length);
    FL.forEach(([x,z,c],i)=>{const sc=FS*(.88+r2()*.24);sv.set(sc,sc,sc);q.identity();pv.set(x,groundLv(x,z)*TS-.08,z);mtx.compose(pv,q,sv);fi.setMatrixAt(i,mtx);cellA[i]=c});
    fq.setAttribute('aCell',new THREE.InstancedBufferAttribute(cellA,1));fi.frustumCulled=false;fi.castShadow=false;fi.receiveShadow=true;S.add(fi);window.__gflowers=FL.length}}
-   /* 12/23 3D 수국·튤립 그리기 (정면 고정, 칸 한가운데) */if(window.T3D_ON){const go3=(nm,pts,sc,pri)=>{if(!pts||!pts.length)return;window.t3Load(nm,1,pri).then(o=>{const im=new THREE.InstancedMesh(o.g,o.m,pts.length);const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sv=new THREE.Vector3();pts.forEach(([x,z,k],i)=>{const s2=sc*(k||1);v.set(x,groundLv(x,z)*TS,z);sv.set(s2,s2,s2);mt.compose(v,q,sv);im.setMatrixAt(i,mt)});im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;S.add(im);(window.__fl3=window.__fl3||{})[nm]=pts.length}).catch(e=>console.warn('fl3',nm,e))};go3('T3Hydra',window.__hydPts,.72,90);go3('T3Tulip',window.__tulPts,1.7,95)/* 12/24 크게(키 약 2.4m) */}
+   /* 12/23 3D 수국·튤립 그리기 (정면 고정, 칸 한가운데) */if(window.T3D_ON){const go3=(nm,pts,sc,pri)=>{if(!pts||!pts.length)return;window.t3Load(nm,1,pri).then(o=>{const im=new THREE.InstancedMesh(o.g,o.m,pts.length);const mt=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),sv=new THREE.Vector3();pts.forEach(([x,z,k],i)=>{const s2=sc*(k||1);v.set(x,groundLv(x,z)*TS,z);sv.set(s2,s2,s2);mt.compose(v,q,sv);im.setMatrixAt(i,mt)});im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;S.add(im);(window.__fl3=window.__fl3||{})[nm]=pts.length}).catch(e=>console.warn('fl3',nm,e))};go3('T3Hydra',window.__hydPts,.72,90);{const onB=(x,z)=>{const B=window.__PB;if(!B)return false;for(const [a,b] of [[0,0],[2.6,0],[-2.6,0],[0,2.6],[0,-2.6],[1.8,1.8],[-1.8,1.8],[1.8,-1.8],[-1.8,-1.8]]){const I=Math.floor(((x+a-X0)/D+.5)/2),J=Math.floor(((z+b-Z0)/D+.5)/2);if(I>=0&&J>=0&&I<B.BX&&J<B.BZ&&B.PB[J*B.BX+I])return true}return false};
+    const goT=()=>{if(!window.__PB)return setTimeout(goT,500);go3('T3Tulip',(window.__tulPts||[]).filter(p=>!onB(p[0],p[1])),1.7,95)};goT()}/* 벽돌 인도 위·바로 옆은 빼고 풀밭에만 *//* 12/24 크게(키 약 2.4m) */}
   window.__shrubs=placed.length;window.__shrubPts=placed}
 
  /* ---- 푸른 동굴 입구 (v228): 서이안 집 앞 풀밭의 바위 둔덕 (blue_cave_entrance.glb → b/cavegate.js). 정면을 카메라(남쪽)로.
