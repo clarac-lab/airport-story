@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v267';
+var BUILD='newmap-v270';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -189,7 +189,8 @@ function genMap(){
  const BLD0=[['터미널',44,96,40,14],['관사',-24,72,12,12],['온실',-40,72,14,10],['카페',8,36,12,12],['식당',64,18,12,12],['미용실',84,58,11,11],['관제탑',60,-12.5,9,9],['격납고',-63,-10,22,22],
   ['연구소',152,92,15,15],['박물관',-14,138,19,19],['기념품점',-92,82,13,13],['빵집',-9,38,12,12]/* 카페 바로 옆 (오 사장이 둘 다 운영) */,['공방',136,40,12,12],['서이안 집',-162,140,11,11],['백노아 집',150,224,11,11],['무선 아저씨 집',-132,206,9,9],['주스가게',-96,222,12,12],
   ['병원',0,104,15,15],['소방서',-100,-30,14,14],['축사',-80,32,15,15],['가공소',87,112,13,13]/* 12/2: 수로가 넓어져 서쪽으로 3 */,['발사대',-150,-120,14,14],['우주 관제센터',-150,-92,12,12],['미르 집',20,150,11,10]];
- const BLD=BLD0.map(b=>{const q=MF(b[1],b[2]);return [b[0],GB(q[0],b[3]),GB(q[1],b[4]),b[3],b[4]]});/* 12/21 건물 끝을 칸 경계에 */
+ /* 12/23 건물 데크 = 실제 건물 바닥 크기 + 사방 0.5 (짝수 칸으로 올림). 모델 크기는 그때 그대로 고정(sc), 데크 가운데 = 건물 바닥 가운데(o) */window.BFIT={"카페":[14,14,0.0,0.0,12.726],"빵집":[14,14,0.0,0.0,12.726],"관제탑":[8,8,0.0,0.0,22.535],"식당":[14,12,-0.05,0.3,12.726],"관사":[12,16,0.55,-0.15,15.209],"온실":[10,10,0.0,0.0,12.006],"격납고":[24,20,0.0,0.0,23.331],"병원":[12,12,3.2,0.75,15.908],"미용실":[12,12,0.3,-0.2,11.994],"터미널":[32,18,0.0,0.0,30.747],"축사":[18,14,-0.4,-0.1,15.904],"소방서":[16,12,0.0,0.0,14.847],"기념품점":[14,12,0.0,0.3,14.846],"공방":[14,10,0.0,0.0,12.726],"가공소":[14,12,-0.35,0.0,13.787],"박물관":[28,24,0.0,-0.2,25.175],"미르 집":[12,12,-0.05,-0.1,13.973],"연구소":[16,14,0.6,1.0,14.003],"우주 관제센터":[10,10,-0.25,-0.25,13.006],"발사대":[16,16,0.0,0.0,16.055],"서이안 집":[14,10,0.0,-0.4,14.587],"주스가게":[14,12,0.0,-0.15,12.726],"무선 아저씨 집":[10,10,0.3,-0.2,9.545],"백노아 집":[14,10,0.0,-0.1,12.655]};
+ const BLD=BLD0.map(b=>{const q=MF(b[1],b[2]);const F=window.BFIT[b[0]];if(!F)return [b[0],GB(q[0],b[3]),GB(q[1],b[4]),b[3],b[4]];const x=GB(q[0],b[3])+F[2],z=GB(q[1],b[4])+F[3];return [b[0],GB(x,F[0]),GB(z,F[1]),F[0],F[1],F[4],[F[2],F[3]]]});/* 12/21 건물 끝을 칸 경계에 */
 
  /* 물: 큰 강, 새 물길, 큰 호수, 작은 연못 */
  /* 동숲식 물길: 칸에 맞춘 직선·직각 경로 (2m 간격 점) */
@@ -1241,11 +1242,11 @@ const HG=new THREE.Group();HG.visible=false;S.add(HG);window.__HG=HG;/* 12/6 건
  setInterval(()=>{try{if(!HG.visible||typeof P==='undefined'||window.__cvIn)return;tk++;
   if(tk%3===0){ON.clear();fr.copy(cam.position);for(const hy of [1.2,3.2,5.2]){to.set(P.x,P.y+hy,P.z);dir.copy(to).sub(fr);const L=dir.length();dir.normalize();rc.set(fr,dir);rc.far=L-.6;for(const h of rc.intersectObjects(HG.children,true)){let o=h.object;while(o.parent&&o.parent!==HG)o=o.parent;ON.add(o)}}}
   for(const o of HG.children){const tgt=ON.has(o)?0:1;o.traverse(m=>{const mt=m.material;if(!mt||Array.isArray(mt))return;let op=mt.opacity+(tgt-mt.opacity)*.3;if(Math.abs(op-tgt)<.02)op=tgt;if(op!==mt.opacity){mt.opacity=op;const fade=op<.99;if(mt.transparent!==fade){mt.transparent=fade;mt.stencilWrite=!fade;mt.side=fade?THREE.FrontSide:THREE.DoubleSide;mt.needsUpdate=true}}m.visible=op>.02})}/* 12/6 반투명으로 남기면 속 면이 보라 유리 조각처럼 비쳐서 → 완전히 사라졌다 다시 나타나게 */}catch(e){window.__hgErr=e.message}},50)}window.__HEXP=M.BLD.filter(b=>HOUSES[b[0]]).length;/* v259: 건물은 다 받을 때까지 숨겨 두었다가 한 프레임에 같이 보임 */
-M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot(x-20,z-12)).then(buf=>{const H=HBQ(buf),P=H.P,N=H.N,U=H.U,I=H.I;
+M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-=oP[0];z-=oP[1]}hbQ(f,Math.hypot(x-20,z-12)).then(buf=>{const H=HBQ(buf),P=H.P,N=H.N,U=H.U,I=H.I;
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingBox();
   const em=(H.e||HE[f])?ldTex('b/'+f+'_e.jpg'):null;
   const mat=new THREE.MeshLambertMaterial({map:ldTex('b/'+f+'.jpg'),emissiveMap:em,emissive:em?new THREE.Color('#ffe2b0'):new THREE.Color(0,0,0),emissiveIntensity:em?1.25:0,side:THREE.DoubleSide,/* 12/2: 건물 칸 표시(스텐실 4) → 주인공 실루엣은 건물 뒤에서만 비침 */stencilWrite:true,stencilRef:4,stencilFunc:THREE.AlwaysStencilFunc,stencilZPass:THREE.ReplaceStencilOp});snowify(mat,1.3,.18,.5);wetify(mat,.75);vivid(mat,LOOK.sat,LOOK.gain,'house');/* 건물 지붕에도 눈이 쌓이고 비에 젖게: 트리포 지붕은 경사가 급해서 기준을 낮춤 */if(f==='TripoOnsil')mat.userData.dayOff=1;if(em)(window.HMATS=window.HMATS||[]).push(mat);
-  const bb=g.boundingBox,sz=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),scA=Math.max(w,dd)*1.15/sz*(HSC[f]||1),hh=bb.max.y-bb.min.y,ex0=bb.max.x-bb.min.x,ez0=bb.max.z-bb.min.z,rr0=Math.abs(Math.sin(HROT[f]||0))>.9,fx=rr0?ez0:ex0,fz=rr0?ex0:ez0,diag=Math.abs(Math.abs(HROT[f]||0)-Math.PI/4)<.1,scF=(diag?Math.min(w,dd)*.9/Math.hypot(ex0,ez0)*1.25:Math.min(w*1.06/fx,dd*1.2/fz))*(HSC[f]||1)/* 가로 폭은 데크 폭에 맞추고(처마가 살짝 넘어도 됨), 깊이는 뒤로 20%까지 넘쳐도 됨 */,sc=TH[nm]?Math.min(Math.max(TH[nm]/hh,scF)/* 데크를 채우게: 돌린 방향 기준 가로·세로 모두 데크의 92%까지 키움 (v225) */,Math.max(w,dd)*1.6/sz):scA;/* 크기를 건물 자리에 맞춤 (트리포 모델은 1m 크기로 나와서 제한 없앰) */
+  const bb=g.boundingBox,sz=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),scA=Math.max(w,dd)*1.15/sz*(HSC[f]||1),hh=bb.max.y-bb.min.y,ex0=bb.max.x-bb.min.x,ez0=bb.max.z-bb.min.z,rr0=Math.abs(Math.sin(HROT[f]||0))>.9,fx=rr0?ez0:ex0,fz=rr0?ex0:ez0,diag=Math.abs(Math.abs(HROT[f]||0)-Math.PI/4)<.1,scF=(diag?Math.min(w,dd)*.9/Math.hypot(ex0,ez0)*1.25:Math.min(w*1.06/fx,dd*1.2/fz))*(HSC[f]||1)/* 가로 폭은 데크 폭에 맞추고(처마가 살짝 넘어도 됨), 깊이는 뒤로 20%까지 넘쳐도 됨 */,sc0=TH[nm]?Math.min(Math.max(TH[nm]/hh,scF)/* 데크를 채우게: 돌린 방향 기준 가로·세로 모두 데크의 92%까지 키움 (v225) */,Math.max(w,dd)*1.6/sz):scA,sc=scP||sc0;/* 크기를 건물 자리에 맞춤 (트리포 모델은 1m 크기로 나와서 제한 없앰) */
   (window.__hsz=window.__hsz||{})[nm]=[+fx.toFixed(2),+fz.toFixed(2),+hh.toFixed(2),+sc.toFixed(2),w,dd];const m=new THREE.Mesh(g,mat);m.scale.setScalar(sc);if(f==='TripoCafe'){/* 커피잔 속 채우기: 비어 있던 잔에 라떼 (거품 하트) */const cv=document.createElement('canvas');cv.width=cv.height=128;const c2=cv.getContext('2d');const gr=c2.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'#8a5634');gr.addColorStop(.7,'#63391f');gr.addColorStop(1,'#4a2a16');c2.fillStyle=gr;c2.fillRect(0,0,128,128);
    c2.fillStyle='#e9d2b0';c2.beginPath();c2.moveTo(64,92);c2.bezierCurveTo(30,66,40,36,64,52);c2.bezierCurveTo(88,36,98,66,64,92);c2.fill();const cg=new THREE.CircleGeometry(.124,40);cg.rotateX(-Math.PI/2);
    const cm=new THREE.Mesh(cg,new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv)}));const nrm=new THREE.Vector3(.08,1,.223).normalize();cm.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),nrm);cm.position.set(-.161,.447,.137).addScaledVector(nrm,-.03);m.add(cm)}m.rotation.y=Math.PI+(HROT[f]||0);m.position.set(x,groundLv(x,z)*TS+.22-bb.min.y*sc,z);(window.__HG||S).add(m);if(window.__worldShown){m.visible=false;(window.__HLATE=window.__HLATE||[]).push(m)}/* 시작 화면이 시간 초과로 먼저 걷혔으면, 늦게 온 건물은 남은 게 다 올 때 한꺼번에 */if(f==='TripoHosp')try{window.__hospSplit&&window.__hospSplit(m,mat,sc)}catch(e){window.__hpErr=e.message}window.__houses++;window.__hDone=(window.__hDone||0)+1;{m.updateMatrixWorld(true);const wb=new THREE.Box3().setFromObject(m),sx=(wb.max.x-wb.min.x)*.06,sz=(wb.max.z-wb.min.z)*.06;(window.SOLID=window.SOLID||[]).push({nm,x0:wb.min.x+sx,x1:wb.max.x-sx,z0:wb.min.z+sz,z1:wb.max.z-sz,door:[x,wb.min.z-1.6]})}if(em){const gy=groundLv(x,z)*TS,Hh=(bb.max.y-bb.min.y)*sc,fz=z-dd/2;
@@ -2058,9 +2059,12 @@ M.BLD.forEach(([nm,x,z,w,dd])=>{const f=HOUSES[nm];if(!f)return;hbQ(f,Math.hypot
    const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,1,.12),[wm,wm,wm,wm,new THREE.MeshLambertMaterial({map:(st=Object.assign(new THREE.CanvasTexture(cv),{encoding:THREE.sRGBEncoding}))}),wm]);try{document.fonts&&document.fonts.load('88px Jua').then(drawT).catch(()=>{})}catch(e){}b.position.set(0,2.2,-.19);/* 기둥(반지름 .11) 바로 앞에 붙임 */b.rotation.y=Math.PI;b.castShadow=true;g.add(b);
    const rf=new THREE.Mesh(new THREE.BoxGeometry(2.9,.12,.4),new THREE.MeshLambertMaterial({color:lin('#d9893d')}));rf.position.set(0,2.78,-.1);g.add(rf);COLL.push({nm:'prop',x0:x-1.2,x1:x+1.2,z0:z-.2,z1:z+.2,door:[1e9,1e9]})};
   /* 구역: 시설을 길 반대쪽 끝에 한 줄로, 모두 길 쪽(face)을 보게 → 앞 마당이 넓게 트여 접근 쉬움. 입구 = 길 쪽 전체 */
-  const zone=(cx,cz,W,H,list,title,ic,face,raw)=>{list=list.filter(k=>FG[k]&&DG[k]);if(!list.length)return;if(!raw){const q=MF(cx,cz);cx=q[0];cz=q[1]}(window.__ZONES=window.__ZONES||[]).push({cx,cz,W,H,title,face});const fs0=face==='N'?1:-1;/* 길 방향 */const fs=-1;/* 시설은 늘 남쪽(카메라)을 보게: 줄은 북쪽 끝 */deckF(cx,cz,W,H,fs0===1?0:fs);const mg=.7;
+  const zone=(cx,cz,W,H,list,title,ic,face,raw)=>{list=list.filter(k=>FG[k]&&DG[k]);if(!list.length)return;if(!raw){const q=MF(cx,cz);cx=q[0];cz=q[1]}const fs0=face==='N'?1:-1;/* 길 방향 */const fs=-1;/* 시설은 늘 남쪽(카메라)을 보게: 줄은 북쪽 끝 */const mg=.7;
    /* 모델마다 원래 크기가 달라서(대장간 화덕 1.67 vs 제련소 2.32) 높이를 비슷하게 맞추는 배율 *//* 작업대 3종(목공·석공·제작대)은 전체 높이가 아니라 판(작업면) 높이로 맞춤: 커피머신·로스터기 카운터처럼 판이 약 2.5m 높이에 오게 */const TOPY={};/* 12/21 새 3D는 높이로 맞춤 */const F=k=>TOPY[k]?2.5/TOPY[k]/3.15:Math.max(.85,Math.min(1.25,Math.pow(2.1/(FG[k].boundingBox.max.y||2),.75)));
-   const w1=k=>(DG[k].bb.max.x-DG[k].bb.min.x)*F(k);const sum=list.reduce((s,k)=>s+w1(k),0);const S0=Math.min(3.15,(W-2*mg-.8*list.length)/sum);/* 1.5배 (2.1→3.15), 칸이 모자라면 자동으로 줄임 */
+   const w1=k=>(DG[k].bb.max.x-DG[k].bb.min.x)*F(k);const sum=list.reduce((s,k)=>s+w1(k),0);const S0=Math.min(3.15,(W-2*mg-.8*list.length)/sum);
+   /* 12/23 데크 = 제작대 크기에 딱 맞게: 폭 = 제작대 폭 합 + 사이 0.8 + 양끝 0.7, 깊이 = 가장 깊은 제작대 + 뒤 0.7 + 앞 서는 자리 3 (짝수 칸으로 올림). 앞(길 쪽) 끝은 그대로 */
+   {const dmax=Math.max(...list.map(k=>(DG[k].bb.max.z-DG[k].bb.min.z)*S0*F(k)));const Wt=Math.ceil((sum*S0+.8*list.length+2*mg)/2)*2,Ht=Math.ceil((dmax+mg+3)/2)*2;const front=cz+fs0*H/2;cz=front-fs0*Ht/2;W=Wt;H=Ht;cx=GB(cx,W);cz=GB(cz,H)}
+   (window.__ZONES=window.__ZONES||[]).push({cx,cz,W,H,title,face});deckF(cx,cz,W,H,fs0===1?0:fs);/* 1.5배 (2.1→3.15), 칸이 모자라면 자동으로 줄임 */
    const sc=k=>S0*F(k);const gap=(W-2*mg-list.reduce((s,k)=>s+(DG[k].bb.max.x-DG[k].bb.min.x)*sc(k),0))/list.length;const zB=cz-fs*H/2;let xx=cx-W/2+mg+gap/2;
    for(const k of list){const bb=DG[k].bb,S=sc(k),w=(bb.max.x-bb.min.x)*S;const xc=xx+w/2;
     if(fs<0)place(k,xc+(bb.max.x+bb.min.x)/2*S,zB-mg+bb.min.z*S,Math.PI,S);else place(k,xc-(bb.max.x+bb.min.x)/2*S,zB+mg-bb.min.z*S,0,S);xx+=w+gap}
@@ -2450,7 +2454,7 @@ addEventListener('message',e=>{const d=e.data||{};if(d.pix==='exit'||d.pix==='sl
 const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
  /* 기기 정보 (모델 좌표: 앞 = +z, 바닥 = 0). fire:[x,y,z,크기] smoke/steam:[x,y,z] */
  const DEF={
-  'cozy_stone_oven':{nm:'돌 화덕',ic:'🔥',fire:[[0,.5,.35,.55]],smoke:[0,2.2,-.1],mo:'puff',kind:'grill'},
+  'cozy_stone_oven':{nm:'돌 화덕',ic:'🔥',fire:[[0,1.2,.2,.42]]/* 12/23 불은 위쪽 둥근 화덕 입구 안 (아래 칸은 장작 보관) */,smoke:[0,2.2,-.1],mo:'puff',kind:'grill'},
   '01_cooking_station':{nm:'조리대',ic:'🍳',fire:[[-.5,1.12,.15,0]],steam:[-.5,1.5,.1],mo:'bob',kind:'grill',fx:'steam'},
   '01_blacksmith_open':{nm:'대장간',ic:'⚒',fire:[[-.5,.95,.25,.45]],smoke:[-.55,2.15,-.1],mo:'hammer',kind:'craft',needFire:1,fx:'spark'},
   '02_smelter':{nm:'제련로',ic:'🔥',fire:[[-.1,.7,.3,.55]],smoke:[0,2.25,0],mo:'puff',kind:'grill'},
@@ -2541,7 +2545,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const DESC={'grill':'굽는 동안 기다렸다가 꺼내요. 너무 오래 두면 타요!','craft':'재료를 고르고 만들기를 눌러요.'};
  const L=[];const tv=new THREE.Vector3(),tq=new THREE.Quaternion(),ts=new THREE.Vector3(),tm=new THREE.Matrix4(),te=new THREE.Euler();
  /* ---- 소리 (WebAudio 즉석 합성) ---- */
- const SND=(()=>{let C=null,nb=null,mg=null;/* 받은 효과음 파일 (창 열기·고르기·시작·안 됨·완성·다 됨·타요·노크) */const BUF={};const init=()=>{if(C)return C;try{C=new (window.AudioContext||window.webkitAudioContext)();mg=C.createGain();mg.gain.value=.9;mg.connect(C.destination);['open','tap','start','no','get','ready','burn','knock'].forEach(n=>fetch('b/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>C.decodeAudioData(a,ok,ng))).then(b=>{BUF[n]=b}).catch(()=>{}));
+ const SND=(()=>{let C=null,nb=null,mg=null;/* 받은 효과음 파일 (창 열기·고르기·시작·안 됨·완성·다 됨·타요·노크) */const BUF={};const init=()=>{if(C)return C;try{C=new (window.AudioContext||window.webkitAudioContext)();mg=C.createGain();mg.gain.value=.9;mg.connect(C.destination);/* 12/23 아늑한 울림: 작은 나무 방 같은 짧은 잔향(1.1초)을 살짝 섞음 */try{const L=Math.floor(C.sampleRate*1.1),ib=C.createBuffer(2,L,C.sampleRate);for(let ch=0;ch<2;ch++){const d=ib.getChannelData(ch);let lp=0;for(let i=0;i<L;i++){lp+=(Math.random()*2-1-lp)*.35;d[i]=lp*Math.pow(1-i/L,2.6)}}const cv=C.createConvolver();cv.buffer=ib;const wg=C.createGain();wg.gain.value=.28;mg.connect(cv);cv.connect(wg);wg.connect(C.destination)}catch(e){}['open','tap','start','no','get','ready','burn','knock'].forEach(n=>fetch('b/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>C.decodeAudioData(a,ok,ng))).then(b=>{BUF[n]=b}).catch(()=>{}));
    const n=C.sampleRate;nb=C.createBuffer(1,n,n);const d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}catch(e){C=null}return C};
   ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{init();if(C&&C.state==='suspended')C.resume()},{passive:true}));
   const noise=(t0,dur,type,f0,f1,q,g0,vol)=>{const s=C.createBufferSource();s.buffer=nb;const f=C.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t0);f.frequency.exponentialRampToValueAtTime(f1,t0+dur);
@@ -2556,21 +2560,70 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    whirr(v){if(!C)return;const t=C.currentTime;const o=C.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(110,t);const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=C.createGain();g.gain.setValueAtTime(.05*v,t);g.gain.linearRampToValueAtTime(0,t+.3);o.connect(f);f.connect(g);g.connect(mg);o.start(t);o.stop(t+.32)},
    scrape(v){if(!C)return;const t=C.currentTime;noise(t,.18,'bandpass',900,1400,2,.03,.12*v)},
    pop(v){if(!C)return;const t=C.currentTime;tone(t,500+Math.random()*300,900,.08,.06*v)},
+   /* ===== 12/23 제작대마다 다른 아늑한 소리 (모두 합성: 낮게 깎은 잡음·부드러운 사인) ===== */
+   fireLoop(){if(!C)return null;/* 타오르는 불 바탕소리: 낮은 '우웅'(깎은 잡음) + 너울거리는 '화르르' */const s1=C.createBufferSource();s1.buffer=nb;s1.loop=true;const f1=C.createBiquadFilter();f1.type='lowpass';f1.frequency.value=420;f1.Q.value=.5;
+     const s2=C.createBufferSource();s2.buffer=nb;s2.loop=true;const f2=C.createBiquadFilter();f2.type='bandpass';f2.frequency.value=900;f2.Q.value=.7;const g2=C.createGain();g2.gain.value=.35;
+     const lfo=C.createOscillator();lfo.frequency.value=.35+Math.random()*.3;const lg=C.createGain();lg.gain.value=.25;lfo.connect(lg);lg.connect(g2.gain);
+     const g=C.createGain();g.gain.value=0;s1.connect(f1);f1.connect(g);s2.connect(f2);f2.connect(g2);g2.connect(g);g.connect(mg);s1.start(0,Math.random()*.9);s2.start(0,Math.random()*.9);lfo.start();
+     return {set(v){g.gain.setTargetAtTime(v,C.currentTime,.25)},stop(){try{g.gain.setTargetAtTime(0,C.currentTime,.3);const t=C.currentTime+1.5;s1.stop(t);s2.stop(t);lfo.stop(t)}catch(e){}}}},
+   crackle(v){if(!C)return;/* 타닥타닥: 작은 '틱' 1~4번 몰아서 + 가끔 장작 옹이 터지는 낮은 '탁' */const t=C.currentTime,n=1+Math.floor(Math.random()*4);for(let i=0;i<n;i++){const t1=t+i*(.02+Math.random()*.06);noise(t1,.012+Math.random()*.02,'highpass',2200+Math.random()*2500,3000,1,.001,(.08+Math.random()*.16)*v)}
+     if(Math.random()<.18){noise(t,.07,'bandpass',600+Math.random()*400,350,2.5,.002,.22*v);tone(t,140+Math.random()*60,70,.08,.1*v)}},
+   kind(k,v){if(!C||v<=0)return;const t=C.currentTime,R=Math.random;
+    switch(k){
+     case'bake':/* 화덕: 빵 껍질이 익으며 내는 아주 작은 '틱틱' + 오븐 안 따뜻한 웅웅 */for(let i=0;i<2;i++)noise(t+R()*.3,.01,'highpass',4500,5000,1,.001,.05*v);noise(t,.9,'lowpass',260,200,.6,.3,.05*v);break;
+     case'fry':/* 조리대: 지글지글(팬) + 냄비 보글 */noise(t,.45,'bandpass',4200+R()*1500,5200,.5,.05,.09*v);for(let i=0;i<3;i++)noise(t+R()*.4,.015,'highpass',3000,4000,1,.001,.08*v);if(R()<.4)tone(t+R()*.3,220+R()*120,420,.07,.05*v);break;
+     case'coffee':/* 커피머신: '치익' 김 + 똑똑 떨어지는 커피 */noise(t,.6,'highpass',3200,6500,.4,.08,.07*v);for(let i=0;i<2;i++)tone(t+.15+i*.22+R()*.05,900+R()*200,500,.06,.06*v);break;
+     case'roast':/* 로스터: 드럼 도는 낮은 '구르릉' + 원두 '자글자글' */noise(t,.7,'lowpass',180,140,1,.2,.1*v);for(let i=0;i<5;i++)noise(t+R()*.6,.008,'bandpass',2800+R()*1500,2500,3,.001,.06*v);break;
+     case'blend':{/* 믹서기: '위잉' 모터 (높낮이 살짝 출렁) */const o=C.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.linearRampToValueAtTime(175,t+.25);o.frequency.linearRampToValueAtTime(150,t+.55);const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=900;const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045*v,t+.08);g.gain.linearRampToValueAtTime(0,t+.6);o.connect(f);f.connect(g);g.connect(mg);o.start(t);o.stop(t+.62);noise(t,.6,'bandpass',600,500,1.2,.1,.04*v);break}
+     case'mill':/* 맷돌·사료: 돌 갈리는 '드르륵' 낮은 소리 */noise(t,.8,'bandpass',220,170,1.5,.25,.13*v);noise(t+.3,.25,'bandpass',1200,900,2,.05,.03*v);break;
+     case'churn':/* 유가공기: 우유가 '찰랑' 휘저어짐 */noise(t,.5,'lowpass',700,350,1.5,.2,.1*v);tone(t+.2,260,330,.12,.04*v);break;
+     case'slosh':/* 염색: 물감 물 '찰박' */noise(t,.35,'lowpass',900,400,2,.08,.09*v);break;
+     case'smelt':/* 제련로: 낮게 끓는 쇳물 '부글' */noise(t,.8,'lowpass',160,120,1,.25,.12*v);for(let i=0;i<2;i++){const t1=t+R()*.6;tone(t1,90+R()*40,140,.12,.08*v)}break;
+     case'saw':/* 톱질: '쓱-싹' 왕복 */noise(t,.32,'bandpass',1300,2300,1.6,.14,.12*v);noise(t+.4,.3,'bandpass',2100,1300,1.6,.12,.1*v);break;
+     case'chisel':/* 정: '똑' 맑은 두드림 + 돌 부스러기 */tone(t,1600+R()*300,1400,.09,.07*v,'triangle');tone(t,240,170,.07,.08*v);noise(t+.02,.12,'highpass',3500,3000,1,.005,.04*v);break;
+     case'tap':/* 작업대: 나무 망치 '톡톡' */for(let i=0;i<2;i++){const t1=t+i*.18;tone(t1,520+R()*80,380,.06,.08*v,'triangle');noise(t1,.04,'bandpass',900,700,3,.002,.05*v)}break;
+     case'pack':/* 포장: 종이 바스락 + 뚜껑 '딸깍' */noise(t,.3,'bandpass',3000,2200,.8,.05,.06*v);tone(t+.32,1300,1100,.04,.06*v,'triangle');break;
+     case'bubble':/* 보글보글 (통·냄비·약·잼) */for(let i=0;i<3;i++){const t1=t+R()*.5,f0=180+R()*220;tone(t1,f0,f0*2.1,.06+R()*.05,.06*v)}break;
+     case'rustle':/* 잎·천 바스락 */noise(t,.5,'bandpass',2400,1800,.7,.2,.05*v);break;
+     case'loom':/* 베틀: 나무 '탁-탁' 규칙적으로 */tone(t,330,260,.05,.09*v,'triangle');noise(t,.05,'bandpass',1100,900,4,.002,.08*v);tone(t+.32,300,240,.05,.07*v,'triangle');break;
+     case'sew':/* 재봉틀: '다다다닥' 바늘 */for(let i=0;i<8;i++)noise(t+i*.055,.018,'bandpass',2600,2400,5,.001,.06*v);break;
+     case'rattle':/* 분류·씨앗: 작은 알갱이 '찰랑찰랑' */for(let i=0;i<6;i++)noise(t+R()*.5,.01,'bandpass',3200+R()*2000,3000,4,.001,.05*v);break;
+     case'beep':{/* 무선·드론·연구: 부드러운 '삐-뽀' */const a=[880,988,1175,1319][Math.floor(R()*4)];tone(t,a,a,.12,.035*v);if(R()<.5)tone(t+.15,a*1.25,a*1.25,.12,.03*v);break}
+     case'twinkle':{/* 관측대: 오르골처럼 맑은 음 하나 */const a=[784,880,1047,1175,1319,1568][Math.floor(R()*6)];tone(t,a,a,1.2,.04*v,'triangle');tone(t,a*2,a*2,.6,.012*v);break}
+     case'chirp':/* 곤충: 풀벌레 '찌르르' */for(let i=0;i<4;i++)tone(t+i*.05,4200,4100,.03,.02*v);break;
+     case'buzz':{/* 벌: '붕-' */const o=C.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(210+R()*30,t);o.frequency.linearRampToValueAtTime(240,t+.5);const f=C.createBiquadFilter();f.type='bandpass';f.frequency.value=500;const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.02*v,t+.15);g.gain.linearRampToValueAtTime(0,t+.6);o.connect(f);f.connect(g);g.connect(mg);o.start(t);o.stop(t+.62);break}
+    }},
+   anvil(v){if(!init())return;/* 모루: 쇠가 '깡-' 울리는 여러 배음(정수배가 아니라 진짜 쇠 같음) */const t=C.currentTime;[[1,1],[2.76,.5],[5.4,.25],[8.9,.12]].forEach(([r,a])=>tone(t,1180*r,1180*r*.995,.9/r+.15,.11*a*v));noise(t,.04,'highpass',3000,4000,1,.001,.12*v)},
+   ding(v){if(!init())return;/* 다 됐어요: 작은 오븐 종 */const t=C.currentTime;tone(t,1568,1568,.9,.09*v);tone(t,3136,3136,.4,.02*v);tone(t+.16,2093,2093,1.1,.08*v)},
    done(){if(!init())return;const t=C.currentTime;tone(t,880,880,.25,.16);tone(t+.13,1320,1320,.4,.14)},
    no(){if(!init())return;const t=C.currentTime;tone(t,240,180,.22,.15,'triangle')},
    burn(){if(!init())return;const t=C.currentTime;tone(t,400,200,.5,.12,'square')}}})();
  /* ---- 불꽃 (화면을 보는 판 + 절차적 불꽃 셰이더, 더하기 혼합 → 블룸으로 빛남) ---- */
  const FG=new THREE.PlaneGeometry(1,1.7);FG.translate(0,.85,0);
  const FV='varying vec2 vU;void main(){vU=uv;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);vec2 sc=vec2(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz));c.xy+=position.xy*sc;gl_Position=projectionMatrix*c;}';
- const FF=`uniform float uT,uS,uA;varying vec2 vU;
+ /* 12/23 불꽃 다시 (발헤임·스타일 캠프파이어 참고): 한 불 = 흰 심지 불꽃 1 + 주황 몸통 1 + 둘레 붉은 혀 3, 위로 갈수록 가늘어지고 끝이 찢어져 떨어져 나감,
+    온도(가운데·아래가 뜨거움)로 색: 짙은 빨강 → 주황 → 노랑 → 흰노랑. uK 0 = 심지(희게), 1 = 몸통, 2 = 둘레 혀(붉게, 연하게) */
+ const FF=`uniform float uT,uS,uA,uK;varying vec2 vU;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-  void main(){vec2 p=vU;float t=uT*1.7+uS;float nz=n(vec2(p.x*4.+uS,p.y*3.-t*2.3))*.6+n(vec2(p.x*9.,p.y*7.-t*3.9))*.4;
-   float x=(p.x-.5)*2.+(nz-.5)*.7*p.y;float w=mix(.9,.05,pow(p.y,.85));
-   float body=1.-smoothstep(w*.45,w,abs(x));body*=smoothstep(0.,.1,p.y)*(1.-smoothstep(.4,.95,p.y+(nz-.5)*.45));
-   float core=(1.-smoothstep(w*.15,w*.5,abs(x)))*(1.-smoothstep(.1,.55,p.y+(nz-.5)*.2));
-   vec3 c=mix(vec3(1.,.24,.04),vec3(1.,.55,.12),smoothstep(.2,.8,body));c=mix(c,vec3(1.,.8,.38),core);
-   float a=clamp(body,0.,1.)*uA;gl_FragColor=vec4(c*1.55*a,a);}`;
+  float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+  void main(){vec2 p=vU;float t=uT*1.55+uS;
+   float d=fb(vec2(p.x*3.+uS,p.y*2.2-t*2.7)),d2=fb(vec2(p.x*6.5-uS*.3,p.y*5.-t*4.4));
+   float x=(p.x-.5)*2.+(d-.5)*.95*p.y+sin(p.y*5.-t*2.6+uS)*.1*p.y;
+   float w=mix(.95,.02,pow(p.y,.72));
+   float hh=p.y+(d2-.5)*.6*p.y+(d-.5)*.22;
+   float body=(1.-smoothstep(w*.32,w,abs(x)))*smoothstep(0.,.07,p.y)*(1.-smoothstep(.5,.97,hh));
+   float tg=smoothstep(.6,.72,d2)*smoothstep(.42,.85,p.y)*(1.-smoothstep(.88,1.,p.y))*(1.-smoothstep(.25,.6,abs(x)));
+   body=max(body,tg*.85);
+   float core=(1.-smoothstep(w*.06,w*.42,abs(x)))*(1.-smoothstep(.04,.48,hh));
+   float T=clamp(body*.72+core,0.,1.);
+   vec3 c=mix(vec3(.5,.05,.02),vec3(1.,.3,.05),smoothstep(.04,.32,T));c=mix(c,vec3(1.,.66,.16),smoothstep(.32,.7,T));c=mix(c,vec3(1.,.95,.74),smoothstep(.74,1.,T));
+   float a=clamp(body,0.,1.)*uA;
+   if(uK<.5){c=mix(c,vec3(1.,.97,.86),.4);}else if(uK>1.5){c*=vec3(1.,.78,.66);a*=.72;}
+   gl_FragColor=vec4(c*1.65*a,a);}`;
+ /* 불 밑 달아오른 빛(숯불 자리): 바닥에 둥글게 번지는 주황 빛, 끈 뒤에도 잠깐 남음 */
+ const GF=`uniform float uT,uA,uS;varying vec2 vU;void main(){vec2 q=(vU-.5)*2.;float r=length(q*vec2(1.,1.35));float g=exp(-r*r*3.2)*(.86+.08*sin(uT*9.+uS)+.06*sin(uT*15.7+uS*2.));
+   vec3 c=mix(vec3(1.,.28,.05),vec3(1.,.62,.2),exp(-r*r*7.));gl_FragColor=vec4(c*g*uA*.75,g*uA);}`;
  /* 오븐 유리창 너머 불: 창 안에서 불꽃 혀 여러 개가 일렁이고 바탕이 주황으로 달아오름 */
  const WF=`uniform float uT,uA;varying vec2 vU;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -2588,7 +2641,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    /* 창 안쪽이 통째로 따뜻하게 물듦 (점·막 없이), 천천히 깜박임 */float g=(1.-.35*r*r)*smoothstep(1.,.9,r);
    float fl=.85+.1*sin(t*3.1)+.05*sin(t*7.7);
    gl_FragColor=vec4(vec3(1.,.38,.08)*g*fl*.6*uA,1.);}`;
- const flameMat=()=>new THREE.ShaderMaterial({uniforms:{uT:{value:0},uS:{value:Math.random()*20},uA:{value:0}},vertexShader:FV,fragmentShader:FF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+ const flameMat=k=>new THREE.ShaderMaterial({uniforms:{uT:{value:0},uS:{value:Math.random()*20},uA:{value:0},uK:{value:k||1}},vertexShader:FV,fragmentShader:FF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+ const glowMat=()=>new THREE.ShaderMaterial({uniforms:{uT:{value:0},uS:{value:Math.random()*20},uA:{value:0}},vertexShader:FV,fragmentShader:GF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});const GQ=new THREE.PlaneGeometry(1,1);
  /* ---- 입자 (불씨·불똥 = 더하기 / 연기·김·가루·톱밥 = 보통) ---- */
  const PS=(add,max)=>{const g=new THREE.BufferGeometry(),pos=new Float32Array(max*3),col=new Float32Array(max*4),siz=new Float32Array(max);
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aC',new THREE.BufferAttribute(col,4));g.setAttribute('aS',new THREE.BufferAttribute(siz,1));
@@ -2598,12 +2652,42 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     :'varying vec4 vC;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float a=smoothstep(.5,.15,d)*(.85+.15*sin(q.x*9.+q.y*7.));gl_FragColor=vec4(vC.rgb,vC.a*a);}'});
   const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=3;S.add(pts);const P0=[];
   return {m,pts,P0,max,emit(o){if(P0.length<max)P0.push(o)},step(dt,amb){let n=0;for(let i=P0.length-1;i>=0;i--){const p=P0[i];p.t+=dt;if(p.t>=p.L){P0.splice(i,1);continue}}
-    for(const p of P0){const k=p.t/p.L;p.vx*=1-p.dr*dt;p.vz*=1-p.dr*dt;p.vy+=(p.by||0)*dt;p.vy*=1-p.dr*dt*.5;if(p.wd){p.vx+=WINDU.value.x*p.wd*dt;p.vz+=WINDU.value.y*p.wd*dt}
+    for(const p of P0){const k=p.t/p.L;if(p.sw){p.x+=Math.sin(p.t*p.sf+p.ph)*p.sw*dt;p.z+=Math.cos(p.t*p.sf*.8+p.ph)*p.sw*.6*dt}p.vx*=1-p.dr*dt;p.vz*=1-p.dr*dt;p.vy+=(p.by||0)*dt;p.vy*=1-p.dr*dt*.5;if(p.wd){p.vx+=WINDU.value.x*p.wd*dt;p.vz+=WINDU.value.y*p.wd*dt}
      p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.gr&&p.y<p.gr){p.y=p.gr;p.vy*=-.25;p.vx*=.6;p.vz*=.6}
-     pos[n*3]=p.x;pos[n*3+1]=p.y;pos[n*3+2]=p.z;const lit=p.lit?1:amb;const fa=k<.15?k/.15:1-Math.pow((k-.15)/.85,1.4);
-     col[n*4]=p.r*lit;col[n*4+1]=p.g*lit;col[n*4+2]=p.b*lit;col[n*4+3]=p.a*fa;siz[n]=p.s0+(p.s1-p.s0)*k;n++}
+     pos[n*3]=p.x;pos[n*3+1]=p.y;pos[n*3+2]=p.z;const lit=p.lit?1:amb;let fa=k<.15?k/.15:1-Math.pow((k-.15)/.85,1.4);if(p.fk)fa*=.55+.45*Math.sin(p.t*p.fk+p.ph);
+     const r0=p.r1==null?p.r:p.r+(p.r1-p.r)*k,g0=p.g1==null?p.g:p.g+(p.g1-p.g)*k,b0=p.b1==null?p.b:p.b+(p.b1-p.b)*k;col[n*4]=r0*lit;col[n*4+1]=g0*lit;col[n*4+2]=b0*lit;col[n*4+3]=p.a*fa;siz[n]=p.s0+(p.s1-p.s0)*(p.eo?1-(1-k)*(1-k):k);n++}
     g.setDrawRange(0,n);g.attributes.position.needsUpdate=g.attributes.aC.needsUpdate=g.attributes.aS.needsUpdate=true}}};
  const ADD=PS(true,mob?260:500),NRM=PS(false,mob?300:600);
+ /* 12/23 연기·김 전용 (발헤임 굴뚝 연기 참고): 동그라미 하나가 아니라 덩어리마다 다른 뭉게 모양(잡음 3겹)이 천천히 돌며 커지고,
+    위쪽은 밝고 아래쪽은 그늘, 처음엔 진하고 작게 → 위로 솟다 느려지며 크게 퍼지고 바람에 밀려 옅어짐. 불 가까운 아래쪽은 불빛을 받아 주황빛 */
+ const SPS=(max)=>{const g=new THREE.BufferGeometry(),pos=new Float32Array(max*3),col=new Float32Array(max*4),siz=new Float32Array(max),sd=new Float32Array(max*2),wm=new Float32Array(max);
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('aC',new THREE.BufferAttribute(col,4));g.setAttribute('aS',new THREE.BufferAttribute(siz,1));g.setAttribute('aR',new THREE.BufferAttribute(sd,2));g.setAttribute('aW',new THREE.BufferAttribute(wm,1));
+  const m=new THREE.ShaderMaterial({uniforms:{uH:{value:600},uT:{value:0}},transparent:true,depthWrite:false,fog:false,
+   vertexShader:'attribute vec4 aC;attribute float aS,aW;attribute vec2 aR;varying vec4 vC;varying vec2 vR;varying float vW;uniform float uH;void main(){vC=aC;vR=aR;vW=aW;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(aS*uH/max(-mv.z,.1),300.);}',
+   fragmentShader:`varying vec4 vC;varying vec2 vR;varying float vW;uniform float uT;
+    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    void main(){vec2 q=gl_PointCoord-.5;float an=vR.x*6.283+vR.y*1.6;float cs=cos(an),sn=sin(an);vec2 r=vec2(cs*q.x-sn*q.y,sn*q.x+cs*q.y);
+     float nz=n(r*3.2+vR.x*31.)*.55+n(r*6.5-vR.x*13.+vR.y)*.3+n(r*13.+vR.x*7.)*.15;
+     float d=length(q)*2.;float dens=1.-smoothstep(.28+.42*nz,1.,d+(.5-nz)*.35);
+     dens*=.7+.45*nz;if(dens<.01)discard;
+     float sh=.8+.38*clamp(-q.y*2.+(nz-.5)*.6,-1.,1.);vec3 c=vC.rgb*sh;
+     c=mix(c,vec3(1.,.55,.22)*max(sh,.9),vW*clamp(q.y*2.+.6,0.,1.));
+     gl_FragColor=vec4(c,vC.a*dens);}`});
+  const pts=new THREE.Points(g,m);pts.frustumCulled=false;pts.renderOrder=3;S.add(pts);const P0=[];
+  return {m,pts,P0,max,emit(o){if(P0.length<max){o.sd=o.sd==null?Math.random():o.sd;o.rs=o.rs==null?(Math.random()-.5)*1.2:o.rs;P0.push(o)}},step(dt,amb){let n=0;for(let i=P0.length-1;i>=0;i--){const p=P0[i];p.t+=dt;if(p.t>=p.L)P0.splice(i,1)}
+    for(const p of P0){const k=p.t/p.L;if(p.sw){p.x+=Math.sin(p.t*p.sf+p.ph)*p.sw*dt;p.z+=Math.cos(p.t*p.sf*.8+p.ph)*p.sw*.6*dt}p.vx*=1-p.dr*dt;p.vz*=1-p.dr*dt;p.vy+=(p.by||0)*dt;p.vy*=1-p.dr*dt*.6;
+     if(p.wd){const wk=Math.min(1,k*3);p.vx+=WINDU.value.x*p.wd*wk*dt;p.vz+=WINDU.value.y*p.wd*wk*dt}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+     pos[n*3]=p.x;pos[n*3+1]=p.y;pos[n*3+2]=p.z;const fi=p.fi||.08,fo=p.fo||.45;const fa=k<fi?k/fi:k>fo?Math.pow(1-(k-fo)/(1-fo),1.6):1;
+     const lt=amb*(.55+.45*amb)+.12;const r0=p.r1==null?p.r:p.r+(p.r1-p.r)*k,g0=p.g1==null?p.g:p.g+(p.g1-p.g)*k,b0=p.b1==null?p.b:p.b+(p.b1-p.b)*k;
+     col[n*4]=r0*lt;col[n*4+1]=g0*lt;col[n*4+2]=b0*lt;col[n*4+3]=p.a*fa;siz[n]=p.s0+(p.s1-p.s0)*(1-Math.pow(1-k,2.2));sd[n*2]=p.sd;sd[n*2+1]=p.rs*p.t;wm[n]=(p.wm||0)*Math.max(0,1-k*3)*(1-amb*.7);n++}
+    g.setDrawRange(0,n);for(const a of ['position','aC','aS','aR','aW'])g.attributes[a].needsUpdate=true}}};
+ const SMK=SPS(mob?220:420);
+ /* 굴뚝 연기 한 덩어리 / 김 한 줄기 */
+ const smokePuff=(w,s,o)=>{const R=Math.random,dk=o&&o.dark?o.dark:0,bv=.46+R()*.1-dk*.25;SMK.emit({x:w.x+(R()-.5)*.25*s,y:w.y+R()*.1*s,z:w.z+(R()-.5)*.25*s,vx:(R()-.5)*.35,vy:1.3+R()*.7+(o&&o.vy||0),vz:(R()-.5)*.35,dr:.42,by:.12,wd:1.7,sw:.35,sf:.7+R()*.6,ph:R()*6.3,t:0,L:(o&&o.L||5)+R()*2.5,
+   s0:(.32+R()*.18)*s/3,s1:(o&&o.big||2.9+R()*1.3)*s/3,r:bv,g:bv*.97,b:bv*.95,r1:.8,g1:.8,b1:.83,a:(o&&o.a||.62),fi:.06,fo:.38,wm:o&&o.wm||0})};
+ const steamPuff=(w,s,o)=>{const R=Math.random;SMK.emit({x:w.x+(R()-.5)*.12*s,y:w.y,z:w.z+(R()-.5)*.1*s,vx:(R()-.5)*.25,vy:1.1+R()*.8,vz:(R()-.5)*.25,dr:1.1,by:.25,wd:.9,sw:.5,sf:2+R()*2,ph:R()*6.3,t:0,L:1.1+R()*.9,
+   s0:.1*s/3,s1:(.75+R()*.5)*s/3,r:.98,g:.98,b:1,a:(o&&o.a||.5),fi:.1,fo:.25})};
  /* ---- 불빛: 고정 개수 점광원(셰이더 다시 안 만들게) → 가까운 켜진 불에 붙임 ---- */
  const NL=mob?2:3,FL=[];for(let i=0;i<NL;i++){const p=new THREE.PointLight('#ff9a48',0,14,2);p.position.set(0,-999,0);S.add(p);FL.push(p)}
  /* ---- 기기 등록 ---- */
@@ -2613,7 +2697,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    m.front=[loc(r,[bb.min.x,0,bb.max.z+.3]),loc(r,[bb.max.x,0,bb.max.z+.3])];m.ctr=loc(r,[(bb.min.x+bb.max.x)/2,0,(bb.min.z+bb.max.z)/2]);
    if(d.kind==='grill'){const ns=2;/* 12/4 굽는 기기 전부 화구 2칸 */m.qs=new Array(ns).fill(null);m.sl=0;delete m.q;Object.defineProperty(m,'q',{get(){return this.qs[this.sl]},set(v){this.qs[this.sl]=v},configurable:true});
     m.slp=ns>1?[loc(r,[bb.min.x+(bb.max.x-bb.min.x)*.28,bb.max.y+.15,0]),loc(r,[bb.min.x+(bb.max.x-bb.min.x)*.72,bb.max.y+.15,0])]:[m.top]}
-   for(const f of (d.fire||[])){const w=loc(r,f);for(let j=0;j<(f[3]>0?2:0);j++){const fm=new THREE.Mesh(FG,flameMat());fm.position.copy(w);if(j)fm.position.x+=.12*r.S*(Math.random()-.5);fm.userData.s=f[3]*r.S*(j?.7:1);fm.scale.setScalar(.001);fm.visible=false;fm.renderOrder=4;fm.frustumCulled=false;S.add(fm);m.flames.push(fm)}m.fw=(m.fw||[]).concat([[w,f[3]*r.S]]);if(!m.lp&&d.lp)m.lp=loc(r,d.lp);if(!m.lp)m.lp=loc(r,[f[0],f[1]+.35,f[2]+.45])}
+   for(const f of (d.fire||[])){const w=loc(r,f);/* 12/23 불 한 자리 = 몸통·심지·둘레 혀 3 (붙일 때 심지 → 몸통 → 혀 순서로 번짐) + 바닥 숯불 빛 */const FC=[[1,0,0,1,.12],[0,0,.03,.6,0],[2,-.3,-.04,.7,.32],[2,.32,-.04,.74,.42],[2,.05,-.09,.55,.55]];
+    if(f[3]>0){for(const [k,dx,dz,sz,dl] of FC){const fm=new THREE.Mesh(FG,flameMat(k));fm.position.copy(w);fm.position.x+=dx*f[3]*r.S*.55;fm.position.z+=dz*r.S;fm.userData={s:f[3]*r.S*sz,dl,k};fm.scale.setScalar(.001);fm.visible=false;fm.renderOrder=k===0?5:4;fm.frustumCulled=false;S.add(fm);m.flames.push(fm)}
+     const gm=new THREE.Mesh(GQ,glowMat());gm.position.copy(w);gm.position.y+=.05*r.S;gm.userData.s=f[3]*r.S*2.1;gm.visible=false;gm.renderOrder=3;gm.frustumCulled=false;S.add(gm);(m.glows=m.glows||[]).push(gm)}m.fw=(m.fw||[]).concat([[w,f[3]*r.S]]);if(!m.lp&&d.lp)m.lp=loc(r,d.lp);if(!m.lp)m.lp=loc(r,[f[0],f[1]+.35,f[2]+.45])}
    if(d.win){const [x0,x1,y0,y1,wz,rnd]=d.win;const wm=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({uniforms:{uT:{value:0},uA:{value:0}},vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:rnd?WR:WF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));wm.matrixAutoUpdate=false;wm.matrix.copy(r.m0).multiply(new THREE.Matrix4().makeTranslation((x0+x1)/2,(y0+y1)/2,wz)).multiply(new THREE.Matrix4().makeScale(x1-x0,y1-y0,1));wm.visible=false;wm.renderOrder=4;wm.frustumCulled=false;S.add(wm);m.win=wm}
    if(d.glow&&r.me){/* 로스터기 원형 관찰창: 모델에 납작하게 붙은 원두·뒷벽을 지우고, 창 뒤로 진짜 드럼 공간(안쪽 벽+뒤판)을 만든 뒤
       원두(모델의 원두 모양 그대로)를 드럼 바닥에 입체로 쌓음. 드럼이 돌면 벽 따라 올라갔다 떨어지는 텀블링.
@@ -2814,8 +2900,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const open=m=>{SND.play('open',.55);qty=1;cur=m;const R=RC[m.k]||[];sel=Math.max(0,R.findIndex(have));render();W.style.opacity='0';W.style.display='flex';const tk=W._tk=(W._tk||0)+1;CWREADY.then(()=>requestAnimationFrame(()=>{if(W._tk===tk&&cur===m){W.style.transition='opacity .12s';W.style.opacity='1'}}))};
  const close=()=>{W.style.display='none';cur=null};
  addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- const ignite=m=>{if(m.lit)return;m.lit=1;m.age=0;SND.ignite(1);toast('🔥 '+m.d.nm+' 불을 붙였어요');for(const [w,s] of m.fw)for(let i=0;i<14;i++)ADD.emit({x:w.x,y:w.y+.2*s,z:w.z,vx:(Math.random()-.5)*3,vy:1.5+Math.random()*3,vz:(Math.random()-.5)*3,dr:1.5,by:-2,t:0,L:.5+Math.random()*.6,s0:.18,s1:.05,r:1,g:.6,b:.2,a:1,lit:1})};
- const douse=m=>{if(!m.lit)return;m.lit=0;m.out=1;m.age=0;SND.out(1);if(m.q&&m.q.st==='cook'){m.q.paused=1}};
+ const ignite=m=>{if(m.lit)return;m.lit=1;m.age=0;SND.ignite(1);toast('🔥 '+m.d.nm+' 불을 붙였어요');for(const [w,s] of m.fw)for(let i=0;i<14;i++)ADD.emit({x:w.x,y:w.y+.2*s,z:w.z,vx:(Math.random()-.5)*3,vy:1.5+Math.random()*3,vz:(Math.random()-.5)*3,dr:1.5,by:-2,t:0,L:.5+Math.random()*.6,s0:.18,s1:.05,r:1,g:.6,b:.2,a:1,lit:1});/* 12/23 붙일 때: 불똥이 사방으로 튀고 작은 회색 연기 한 번 */for(const [w,sz] of (m.fw||[]))for(let i=0;i<3;i++)smokePuff({x:w.x,y:w.y+.4*sz,z:w.z},sz*.7,{a:.35,L:2.2,big:1.6})};
+ const douse=m=>{if(!m.lit)return;m.lit=0;m.out=1;m.age=0;SND.out(1);/* 끌 때: 불 자리에서 희뿌연 연기가 '푹' 솟음 */for(const [w,s] of (m.fw||[]))for(let i=0;i<7;i++)smokePuff({x:w.x,y:w.y+.3*s,z:w.z},s*.8,{a:.55,L:2.5,big:2.2,vy:.6});if(m.q&&m.q.st==='cook'){m.q.paused=1}};
  const take=(m,si)=>{if(si!=null&&m.qs)m.sl=si;const q=m.q;if(!q||q.st==='cook')return;try{bdAdd('cook')}catch(e){}const it=q.r[0],n=q.r[1]*(q.n||1),st=qStar(q);BAG[it]=(BAG[it]||0)+n;qAdd(it,n,st);touch(it);if(m._bs){m._bs.stop();m._bs=null}m.q=null;/* 칸이 다 비면 불·연기·불빛도 꺼짐 */if(m.lit&&!anyQ(m))douse(m);SND.play('get',.6)||SND.done();popItem(m.slp?m.slp[m.sl]:m.top,it,n);toast(`${ICON[it]||''} ${it} +${n}  ${stars(st)}`);if(cur===m)render()};
   const adj=(m,i)=>{const q=m.qs&&m.qs[i];if(!q||!q.fw)return;q.fw=0;q.fwt=0;SND.play('tap',.6);toast('🔥 화력을 맞췄어요!');const w=m.slp[i];for(let k=0;k<10;k++)ADD.emit({x:w.x,y:w.y,z:w.z,vx:(Math.random()-.5)*2,vy:1+Math.random()*2,vz:(Math.random()-.5)*2,dr:1.2,by:-2,t:0,L:.5,s0:.16,s1:.04,r:1,g:.85,b:.4,a:1,lit:1})};
  const start=m=>{const R=RC[m.k]||[],r=R[sel];if(!r)return;if(!fireOK(m)){SND.play('no',.6)||SND.no();toast('불을 먼저 피워야 해요');return}const n=qty||1;if(!have(r,n)){SND.play('no',.6)||SND.no();toast('재료가 모자라요');try{window.__face&&window.__face('sad',1300)}catch(e){}return}if(m.work>0||m.q)return;
@@ -6352,7 +6438,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const h=new THREE.BufferGeometry();h.setAttribute('position',g.attributes.position);h.setAttribute('color',g.attributes.color);h.setAttribute('normal',g.attributes.normal);h.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   h.setIndex(A.concat(T,B));h.addGroup(0,A.length,0);h.addGroup(A.length,T.length,1);h.addGroup(A.length+T.length,B.length,2);return h};
  function cnpBuild(){const Z=(window.__ZONES||[]).filter(z=>CNP_PAL[z.title]);
-  Z.forEach((z,zi)=>{const pal=CNP_PAL[z.title],y0=canGo(z.cx,z.cz)??(lvAt(z.cx,z.cz)*TS);const n=Math.max(2,Math.round(z.W/4)),x0=z.cx-n*2,D=z.H,zf=z.cz-D/2+.4,zb=z.cz+D/2-.4,PH=8,top=y0+PH;
+  Z.forEach((z,zi)=>{const pal=CNP_PAL[z.title],y0=canGo(z.cx,z.cz)??(groundLv(z.cx,z.cz)*TS);const n=Math.max(2,Math.round(z.W/4)),x0=z.cx-n*2,D=z.H,zf=z.cz-D/2+.4,zb=z.cz+D/2-.4,PH=8,top=y0+PH;
    /* 기둥 8.0 (캐릭터 5.4 → 머리 위 여유 2.6, 6.0일 땐 0.6이라 답답했음) */
    const G=new THREE.Group();S.add(G);
    const mP=snowify(wetify(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,metalness:0})),.8);
@@ -6419,7 +6505,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    B.textContent=q&&q.st!=='cook'?'✅ '+q.r[0]+' 꺼내기':q?`⏳ ${q.r[0]} ${Math.ceil(q.T-q.t)}초 남음`:near.work>0?`⏳ ${near.wr[0]} ${Math.ceil(near.work)}초 남음`:near.d.ic+' '+near.d.nm+' 열기';
    const a=document.getElementById('act');B.style.bottom=(a&&a.style.display!=='none')?'99px':'55px'}else B.style.display='none';
   if(cur&&dist(cur)>5)close();if(tT>0){tT-=dt;if(tT<=0)T.style.display='none'}
-  const lights=[];
+  const lights=[];if(!window.SPRO)window.SPRO={'cozy_stone_oven':['bake',1.1],'01_cooking_station':['fry',.7],'01_coffee_machine':['coffee',1.4],'03_coffee_roaster':['roast',.8],'02_blender_juicer':['blend',.65],'01_grain_mill':['mill',.9],'02_dairy_processor':['churn',.8],'02_smelter':['smelt',1],'02_woodworking_open':['saw',.9],'M32':['saw',1],'03_stoneworking_open':['chisel',.6],'04_crafting_bench_open':['tap',.8],'bait_bench':['tap',.8],'05_research_station_open':['beep',1.3],'03_inflight_meal_packing':['pack',1.1],'03_aging_barrels':['bubble',1.2],'04_drying_rack':['rustle',1.6],'M20':['bubble',.9],'M21':['beep',1.1],'M22':['bubble',1.3],'M23':['slosh',.9],'M24':['rattle',.8],'M25':['bubble',.8],'M26':['rustle',1.5],'M27':['rattle',.7],'M28':['mill',.9],'M29':['loom',.7],'M30':['sew',.7],'M31':['beep',1],'M33':['bubble',1],'M34':['bubble',1.1],'M35':['rustle',1.5],'M36':['twinkle',1.4],'M37':['chirp',1.2],'M39':['beep',.9]};let nFL=0;
   for(const m of L){const d=m.d,far=Math.hypot(P.x-m.ctr.x,P.z-m.ctr.z);m.age+=dt;
    /* 불 세기: 붙일 때 화륵 커졌다 자리잡음, 끌 때 서서히 */
    if(d.fire){const tg=m.lit?1:0;m.f+=(tg-m.f)*Math.min(1,dt*(m.lit?3.2:2.2));const burst=m.lit?1+.45*Math.exp(-m.age*3)*Math.abs(Math.sin(m.age*9)):1;
@@ -6431,20 +6517,24 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
        D.BE.forEach((b,i)=>{if(on){if(!b.fly){b.th+=W*dtt;b.u=Math.sin(b.th)*b.rho;b.v=-Math.cos(b.th)*b.rho;if(b.th>b.rel){b.fly=1;b.vu=W*b.rho*Math.cos(b.th);b.vv=W*b.rho*Math.sin(b.th)}}
          else{b.vv-=GR*dtt;b.u+=b.vu*dtt;b.v+=b.vv*dtt;b.rx+=b.sx*dtt;b.ry+=b.sy*dtt;const rl=Math.hypot(b.u,b.v);if(rl>=b.rho&&b.vv<0){b.u*=b.rho/rl;b.v*=b.rho/rl;b.th=Math.atan2(b.u,-b.v);b.fly=0;b.vu=b.vv=0;b.rel=.6+Math.random()*.7}}}
         else{b.fly=0;b.u+=(b.u0-b.u)*Math.min(1,dtt*2.5);b.v+=(b.v0-b.v)*Math.min(1,dtt*2.5);b.th=Math.atan2(b.u,-b.v)}
-        p4.set(D.cx+b.u*D.RX,D.cy+b.v*D.RY,b.z);q4.setFromEuler(e4.set(b.rx,b.ry,b.rz));m4.compose(p4,q4,s4.setScalar(b.sc));D.bm.setMatrixAt(i,m4)});D.bm.instanceMatrix.needsUpdate=true}}if(m.win){m.win.visible=vis;m.win.material.uniforms.uT.value=t;m.win.material.uniforms.uA.value=Math.min(1,m.f*burst)}for(const fm of m.flames){fm.visible=vis;if(!vis)continue;const s=fm.userData.s*m.f*burst*(1+.08*Math.sin(t*11+fm.material.uniforms.uS.value));fm.scale.set(s*(1-.05*Math.sin(t*7)),s,s);fm.material.uniforms.uT.value=t;fm.material.uniforms.uA.value=Math.min(1,m.f*1.2)}
+        p4.set(D.cx+b.u*D.RX,D.cy+b.v*D.RY,b.z);q4.setFromEuler(e4.set(b.rx,b.ry,b.rz));m4.compose(p4,q4,s4.setScalar(b.sc));D.bm.setMatrixAt(i,m4)});D.bm.instanceMatrix.needsUpdate=true}}if(m.win){m.win.visible=vis;m.win.material.uniforms.uT.value=t;m.win.material.uniforms.uA.value=Math.min(1,m.f*burst)}m.gl=(m.gl||0)+((m.lit?1:0)-(m.gl||0))*Math.min(1,dt*(m.lit?2.5:.35));/* 숯불 빛은 불보다 천천히 식음 */
+    for(const fm of m.flames){fm.visible=vis;if(!vis)continue;const U=fm.material.uniforms,ud=fm.userData,sd=U.uS.value;const ig=m.lit?Math.min(1,Math.max(0,(m.age-ud.dl)/.45)):1;const igE=ig<1?ig*ig*(3-2*ig)*(1+.35*Math.sin(ig*3.14)):1;
+     const fl=1+.09*Math.sin(t*10.7+sd)+.06*Math.sin(t*17.3+sd*2.1)+.04*Math.sin(t*4.1+sd*.7);const s=ud.s*m.f*burst*igE*fl;fm.scale.set(s*(1+.06*Math.sin(t*6.3+sd)),s*(1+.05*Math.sin(t*8.9+sd*1.3)),s);U.uT.value=t;U.uA.value=Math.min(1,m.f*1.2)*Math.min(1,ig*1.6)}
+    for(const gm of (m.glows||[])){const gv=m.gl>.01&&far<70;gm.visible=gv;if(!gv)continue;const s=gm.userData.s*(.75+.25*m.f);gm.scale.set(s,s*.62,s);gm.material.uniforms.uT.value=t;gm.material.uniforms.uA.value=m.gl*(m.lit?1:.7)}
     if(m.f>.05&&far<45){lights.push([far,m]);
-     /* 불씨 */m.nx-=dt;if(m.nx<0){m.nx=.07+Math.random()*.18;const [w,s]=m.fw[(Math.random()*m.fw.length)|0];ADD.emit({x:w.x+(Math.random()-.5)*.4*s,y:w.y+.3*s,z:w.z+(Math.random()-.5)*.4*s,vx:(Math.random()-.5)*.6,vy:1.2+Math.random()*1.4,vz:(Math.random()-.5)*.6,dr:.6,by:-.15,wd:.6,t:0,L:1+Math.random()*1.2,s0:.09,s1:.02,r:1,g:.55+Math.random()*.3,b:.15,a:m.f,lit:1})}
-     /* 타닥 소리 */if(far<16){m.cr-=dt;if(m.cr<0){m.cr=.05+Math.random()*.35;SND.crack(m.f*(1-far/16))}}}}
+     /* 불씨: 열기를 타고 빙글빙글 오르며 깜빡이다 꺼짐 + 가끔 '탁' 튀는 불똥 무리 */m.nx-=dt;if(m.nx<0){m.nx=.05+Math.random()*.14;const [w,s]=m.fw[(Math.random()*m.fw.length)|0];const R=Math.random;ADD.emit({x:w.x+(R()-.5)*.35*s,y:w.y+.35*s,z:w.z+(R()-.5)*.3*s,vx:(R()-.5)*.5,vy:1.4+R()*1.8,vz:(R()-.5)*.5,dr:.7,by:-.1,wd:.8,sw:.6+R()*.8,sf:3+R()*4,ph:R()*6.3,fk:14+R()*12,t:0,L:1.1+R()*1.4,s0:.07+R()*.05,s1:.015,r:1,g:.5+R()*.35,b:.12,g1:.25,b1:.05,a:m.f,lit:1})}
+     m.pop=(m.pop==null?1+Math.random()*2:m.pop)-dt;if(m.pop<0){m.pop=.8+Math.random()*2.6;const [w,s]=m.fw[(Math.random()*m.fw.length)|0];const R=Math.random;for(let i=0;i<4+R()*5;i++)ADD.emit({x:w.x,y:w.y+.4*s,z:w.z,vx:(R()-.5)*2.2,vy:2+R()*2.4,vz:(R()-.5)*1.4,dr:.9,by:-2.2,t:0,L:.45+R()*.5,s0:.06,s1:.02,r:1,g:.78,b:.35,g1:.4,a:m.f,lit:1});if(far<16)SND.crack(m.f*(1-far/16))}
+     /* 타닥타닥 */if(far<18){m.cr-=dt;if(m.cr<0){m.cr=.08+Math.random()*.4;SND.crackle(m.f*(1-far/18))}}}
+    /* 불 타는 바탕소리 (가까운 불 3개까지) */if(m.lit&&far<22&&nFL<3){nFL++;if(!m.fls)m.fls=SND.fireLoop();if(m.fls)m.fls.set(.16*m.f*Math.pow(1-far/22,1.6))}else if(m.fls){m.fls.stop();m.fls=null}}
    /* 연기: 불 켜졌을 때만 (끈 뒤엔 잠깐 남은 연기) */
    const smk=d.smoke?(m.lit?Math.min(1,m.age/1.2):m.out?Math.max(0,1-m.age/3):0):0;
-   if(d.smoke&&smk>0&&far<80){m.sm-=dt;if(m.sm<0){m.sm=(m.q?.12:.22)/Math.max(.3,smk);const w=m.sw,s=m.S;const g=m.q&&m.q.st==='burn'?.35:.78;
-     NRM.emit({x:w.x+(Math.random()-.5)*.2*s,y:w.y,z:w.z+(Math.random()-.5)*.2*s,vx:(Math.random()-.5)*.3,vy:1.1+Math.random()*.6,vz:(Math.random()-.5)*.3,dr:.35,by:.05,wd:1.4,t:0,L:3.5+Math.random()*2,s0:.5*s/3,s1:2.6*s/3,r:g,g:g*.98,b:g*1.02,a:.72*smk})}}
+   if(d.smoke&&smk>0&&far<80){m.sm-=dt;if(m.sm<0){m.sm=(m.q?.1:.16)/Math.max(.3,smk);const burnt=m.q&&m.q.st==='burn';smokePuff(m.sw,m.S,{dark:burnt?1.2:0,a:(burnt?.8:.6)*smk,big:burnt?4.2:undefined,wm:m.lit?.8:0})}}
    /* 굽기 (발헤임 조리대식: 다 되면 꺼내야 함, 오래 두면 탐) */
    if(m.qs){let busyC=0;for(let si=0;si<m.qs.length;si++){const q=m.qs[si];if(!q)continue;if(q.st!=='cook'){if(q.st!=='done'){q.st='done';q.dd=q.dd||GDn()}continue}busyC=1;
       if(m.lit){q.t+=dt;if(q.fw){q.fwt+=dt;if(q.fwt>FWIN){q.fw=0;q.star=Math.max(1,(q.star||3)-1);toast('🔥 화력 조절을 놓쳤어요… ★ 하나 줄었어요');SND.play('no',.4)}}
        else if(q.fc&&q.fi<q.fc.length&&q.t>=q.fc[q.fi]){q.fi++;if(far<30){q.fw=1;q.fwt=0;toast('화력이 불안정해요! 화력을 조절하세요!');SND.play('ready',.45)}/* 멀리 있으면 그냥 넘어감 (스트레스 없게) */}}
-      if(q.t>=q.T){if(q.fw){q.fw=0;q.star=Math.max(1,(q.star||3)-1)}q.st='done';q.dd=GDn();if(far<30)SND.play('ready',.7)||SND.done()}}
-     if(busyC&&m.lit&&far<14){m._sz=(m._sz||0)-dt;if(m._sz<0){m._sz=.4;SND.sizzle(1-far/14)}}
+      if(q.t>=q.T){if(q.fw){q.fw=0;q.star=Math.max(1,(q.star||3)-1)}q.st='done';q.dd=GDn();if(far<30){if(m.k==='cozy_stone_oven'||m.k==='01_cooking_station')SND.ding(1-far/30);else SND.play('ready',.7)||SND.done()}}}
+     if(busyC&&m.lit&&far<14&&m.k==='01_cooking_station'){m._sz=(m._sz||0)-dt;if(m._sz<0){m._sz=.4;SND.sizzle(1-far/14)}}
      if(cur===m&&anyQ(m)&&((acc+=dt)>.5)){acc=0;render()}}
     const q=m.q;
     const working=m.work>0||(m.qs&&m.qs.some(x=>x&&x.st==='cook')&&m.lit);
@@ -6452,12 +6542,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     if(m.work<=0){m.work=0;const r=m.wr,n=r[1]*(m.wn||1);BAG[r[0]]=(BAG[r[0]]||0)+n;touch(r[0]);if(m.lit)douse(m);SND.play('get',.6)||SND.done();popItem(m.top,r[0],n);toast(`${ICON[r[0]]||''} ${r[0]} +${n}`);if(cur===m)render()}}
    {const mo=working?d.mo:null;const k=m.mk=(m.mk||0)+((working?1:0)-(m.mk||0))*Math.min(1,dt*6);let sx=1,sy=1,sz=1,rz=0,ry=0,rx=0;
     if(k>.001){const s=t;switch(mo||m._mo){case'bob':sy=1+.03*Math.sin(s*9)*k;sx=sz=1-.015*Math.sin(s*9)*k;break;case'shake':rz=.014*Math.sin(s*41)*k;rx=.008*Math.sin(s*37)*k;break;case'spin':ry=.03*Math.sin(s*6)*k;sy=1+.01*Math.sin(s*12)*k;break;case'puff':sy=1+.018*Math.sin(s*4)*k;sx=sz=1+.008*Math.sin(s*4)*k;break;
-      case'sway':rz=.02*Math.sin(s*2.5)*k;break;case'saw':rx=.012*Math.sin(s*14)*k;sx=1+.01*Math.sin(s*14)*k;break;case'hammer':{const ph=(s*1.6)%1;const hit=ph<.12?Math.sin(ph/.12*Math.PI):0;sy=1-.035*hit*k;sx=sz=1+.018*hit*k;if(working&&ph<m._ph&&far<40){if(d.fx==='spark'||m.k==='01_blacksmith_open'){SND.clink(1-far/40);const w=m.fw?m.fw[0][0]:m.fxw;for(let i=0;i<12;i++)ADD.emit({x:w.x,y:w.y+.6,z:w.z,vx:(Math.random()-.5)*4,vy:1+Math.random()*3,vz:(Math.random()-.5)*4,dr:.8,by:-6,gr:m.y+.15,t:0,L:.5+Math.random()*.5,s0:.07,s1:.02,r:1,g:.7,b:.25,a:1,lit:1})}else SND.scrape(1-far/40)}m._ph=ph;break}}
+      case'sway':rz=.02*Math.sin(s*2.5)*k;break;case'saw':rx=.012*Math.sin(s*14)*k;sx=1+.01*Math.sin(s*14)*k;break;case'hammer':{const ph=(s*1.6)%1;const hit=ph<.12?Math.sin(ph/.12*Math.PI):0;sy=1-.035*hit*k;sx=sz=1+.018*hit*k;if(working&&ph<m._ph&&far<40){if(d.fx==='spark'||m.k==='01_blacksmith_open'){SND.anvil(1-far/40);const w=m.fw?m.fw[0][0]:m.fxw;for(let i=0;i<12;i++)ADD.emit({x:w.x,y:w.y+.6,z:w.z,vx:(Math.random()-.5)*4,vy:1+Math.random()*3,vz:(Math.random()-.5)*4,dr:.8,by:-6,gr:m.y+.15,t:0,L:.5+Math.random()*.5,s0:.07,s1:.02,r:1,g:.7,b:.25,a:1,lit:1})}else SND.scrape(1-far/40)}m._ph=ph;break}}
      m._mo=mo||m._mo}
     tq.setFromEuler(te.set(rx,ry,rz));tm.compose(ts.set(0,0,0),tq,tv.set(sx,sy,sz));m.me.matrix.multiplyMatrices(m.m0,tm);m.me.matrixWorldNeedsUpdate=true}
+   /* 12/23 제작대마다 다른 작업 소리 (가까울수록 크게) */{const sp=window.SPRO[m.k];if(sp&&working&&far<28){m.wsn=(m.wsn==null?Math.random()*.4:m.wsn)-dt;if(m.wsn<0){m.wsn=sp[1]*(.8+Math.random()*.4);SND.kind(sp[0],Math.pow(1-far/28,1.5))}}}
    /* 작업 효과 입자 */
    if(working&&far<45){m.fxn=(m.fxn||0)-dt;const fx=d.fx;if(m.fxn<0){m.fxn=.2;const w=m.fxw||m.stw||m.ctr,s=m.S,R=Math.random;
-     if(fx==='steam'||d.steam){const w2=m.stw||w;m.fxn=.12;NRM.emit({x:w2.x+(R()-.5)*.3*s,y:w2.y,z:w2.z+(R()-.5)*.2*s,vx:(R()-.5)*.2,vy:.9+R()*.5,vz:(R()-.5)*.2,dr:.6,wd:.6,t:0,L:1.4+R(),s0:.3*s/3,s1:1.3*s/3,r:1,g:1,b:1,a:.5})}
+     if(fx==='steam'||d.steam){const w2=m.stw||w;/* 김: '치익' 하고 세 번 뿜고 잠깐 쉼 */m.sti=((m.sti||0)+1)%9;m.fxn=m.sti<6?.06:.18;steamPuff(w2,s,{a:m.sti<6?.55:.3})}
      if(fx==='flour'){m.fxn=.06;NRM.emit({x:w.x+(R()-.5)*.6*s,y:w.y,z:w.z+(R()-.5)*.3*s,vx:(R()-.5)*.8,vy:.4+R()*.5,vz:.3+R()*.4,dr:1,by:-.2,wd:.4,t:0,L:1.2+R(),s0:.25*s/3,s1:.9*s/3,r:1,g:.97,b:.88,a:.45})}
      if(fx==='chips'||fx==='dust'){m.fxn=.05;const c=fx==='chips'?[.95,.72,.45]:[.82,.8,.8];NRM.emit({x:w.x+(R()-.5)*.5*s,y:w.y,z:w.z+(R()-.5)*.3*s,vx:(R()-.5)*2.4,vy:1+R()*1.6,vz:(R()-.5)*2.4,dr:.4,by:-7,gr:m.y+.16,t:0,L:1+R()*.6,s0:.09*s/3,s1:.07*s/3,r:c[0],g:c[1],b:c[2],a:1});if(R()<.08)SND.scrape(1-far/45)}
      if(fx==='juice'){m.fxn=.05;const c=R()<.5?[1,.55,.2]:[1,.35,.45];NRM.emit({x:w.x,y:w.y,z:w.z,vx:(R()-.5)*1.6,vy:1.2+R()*1.2,vz:(R()-.5)*1.6,dr:.3,by:-8,t:0,L:.6,s0:.08*s/3,s1:.05*s/3,r:c[0],g:c[1],b:c[2],a:1});if(R()<.1)SND.whirr(1-far/45)}
@@ -6471,8 +6562,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   }
   /* 불빛: 가까운 켜진 불부터 */
   lights.sort((a,b)=>a[0]-b[0]);FL.forEach((p,i)=>{const e=lights[i];if(!e){p.intensity=0;p.position.y=-999;return}const m=e[1],w=m.fw[0][0];p.position.copy(m.lp);
-   const fl=.82+.1*Math.sin(t*13.1+i)+.06*Math.sin(t*23.7+i*2)+.05*Math.sin(t*5.3);p.intensity=(1.6+1.4*(1-amb))*m.f*fl*Math.max(0,1-(e[0]-30)/15);p.distance=6+4*m.S/3});
-  const H=window.__ghIn&&window.__ghUH?window.__ghUH():R.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));ADD.m.uniforms.uH.value=NRM.m.uniforms.uH.value=H;ADD.step(dt,1);NRM.step(dt,amb)}}})();
+   const fl=.8+.1*Math.sin(t*13.1+i)+.06*Math.sin(t*23.7+i*2)+.05*Math.sin(t*5.3)+.04*Math.sin(t*31.3+i*5);const fls=m.lit?1+.9*Math.exp(-m.age*5):1;/* 붙이는 순간 화악 밝아짐 */p.intensity=(1.6+1.4*(1-amb))*m.f*fl*fls*Math.max(0,1-(e[0]-30)/15);p.distance=6+4*m.S/3});
+  const H=window.__ghIn&&window.__ghUH?window.__ghUH():R.domElement.height/(2*Math.tan(cam.fov*Math.PI/360));ADD.m.uniforms.uH.value=NRM.m.uniforms.uH.value=SMK.m.uniforms.uH.value=H;SMK.m.uniforms.uT.value=t;ADD.step(dt,1);NRM.step(dt,amb);SMK.step(dt,amb)}}})();
 
 window.CRAFT=CRAFT;{/* 글씨체 바꿔 보기: 왼쪽 위 좌표 상자를 누르면 차례로 바뀜 */const FS=['Gowun Dodum','Gaegu','Poor Story','Single Day','Jua'];let fi=0;try{const v=localStorage.getItem('uf');if(v&&FS.includes(v)){fi=FS.indexOf(v)}}catch(e){}const ap=()=>document.documentElement.style.setProperty('--uf','"'+FS[fi]+'"');ap();
  const ib=document.getElementById('info');ib.style.pointerEvents='auto';ib.addEventListener('click',()=>{fi=(fi+1)%FS.length;ap();try{localStorage.setItem('uf',FS[fi])}catch(e){}const t=document.getElementById('ctoast');if(t){t.textContent='글씨체: '+FS[fi];t.style.display='block';clearTimeout(window.__uft);window.__uft=setTimeout(()=>t.style.display='none',1800)}})}LIGHT.apply();LIGHT.register(S);/* v259: 시작 화면은 건물 전부 + 주인공이 준비되고 셰이더까지 컴파일된 뒤에 걷힘 (하나씩 뜨는 게 안 보이게). 40초 넘으면 먼저 열고, 늦은 건물은 남은 게 다 오면 한 번에 */
