@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v287';
+var BUILD='newmap-v288';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -188,7 +188,7 @@ function genMap(){
  /* 건물 자리 (정면은 카메라 쪽) */
  const BLD0=[['터미널',44,96,40,14],['관사',-24,72,12,12],['온실',-40,72,14,10],['카페',8,36,12,12],['식당',64,18,12,12],['미용실',84,58,11,11],['관제탑',60,-12.5,9,9],['격납고',-63,-10,22,22],
   ['연구소',152,92,15,15],['박물관',-14,138,19,19],['기념품점',-92,82,13,13],['빵집',-9,38,12,12]/* 카페 바로 옆 (오 사장이 둘 다 운영) */,['공방',136,40,12,12],['서이안 집',-162,140,11,11],['백노아 집',150,224,11,11],['무선 아저씨 집',-132,206,9,9],['주스가게',-96,222,12,12],
-  ['병원',0,104,15,15],['소방서',-100,-30,14,14],['축사',-80,32,15,15],['가공소',87,112,13,13]/* 12/2: 수로가 넓어져 서쪽으로 3 */,['발사대',-150,-120,14,14],['우주 관제센터',-150,-92,12,12],['미르 집',20,150,11,10]];
+  ['병원',0,104,15,15],['소방서',-100,-30,14,14],['축사',-50.7,50.7,15,15]/* 12/24 마을 북서쪽 빈 풀밭으로 옮김 (옆에 동물 울타리) */,['가공소',87,112,13,13]/* 12/2: 수로가 넓어져 서쪽으로 3 */,['발사대',-150,-120,14,14],['우주 관제센터',-150,-92,12,12],['미르 집',20,150,11,10]];
  /* 12/23 건물 데크 = 실제 건물 바닥 크기 + 사방 0.5 (짝수 칸으로 올림). 모델 크기는 그때 그대로 고정(sc), 데크 가운데 = 건물 바닥 가운데(o) */window.BFIT={"카페":[14,14,0.0,0.0,12.726],"빵집":[14,14,0.0,0.0,12.726],"관제탑":[8,8,0.0,0.0,22.535],"식당":[14,12,-0.05,0.3,12.726],"관사":[12,16,0.55,-0.15,15.209],"온실":[10,10,0.0,0.0,12.006],"격납고":[24,20,0.0,0.0,23.331],"병원":[12,12,3.2,0.75,15.908],"미용실":[12,12,0.3,-0.2,11.994],"터미널":[32,18,0.0,0.0,30.747],"축사":[18,14,-0.4,-0.1,15.904],"소방서":[16,12,0.0,0.0,14.847],"기념품점":[14,12,0.0,0.3,14.846],"공방":[14,10,0.0,0.0,12.726],"가공소":[14,12,-0.35,0.0,13.787],"박물관":[28,24,0.0,-0.2,25.175],"미르 집":[12,12,-0.05,-0.1,13.973],"연구소":[16,14,0.6,1.0,14.003],"우주 관제센터":[10,10,-0.25,-0.25,13.006],"발사대":[16,16,0.0,0.0,16.055],"서이안 집":[14,10,0.0,-0.4,14.587],"주스가게":[14,12,0.0,-0.15,12.726],"무선 아저씨 집":[10,10,0.3,-0.2,9.545],"백노아 집":[14,10,0.0,-0.1,12.655]};
  const BLD=BLD0.map(b=>{const q=MF(b[1],b[2]);const F=window.BFIT[b[0]];if(!F)return [b[0],GB(q[0],b[3]),GB(q[1],b[4]),b[3],b[4]];const x=GB(q[0],b[3])+F[2],z=GB(q[1],b[4])+F[3];return [b[0],GB(x,F[0]),GB(z,F[1]),F[0],F[1],F[4],[F[2],F[3]]]});/* 12/21 건물 끝을 칸 경계에 */
 
@@ -1663,6 +1663,19 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    for(let z=z0;z<z1;z+=9)for(let x=x0;x<x1;x+=9){const jx=x+(Math.sin(x*12.9+z*7.1)*3),jz=z+(Math.cos(x*3.3-z*5.7)*3);if(siteOK(jx,jz))cand.push([jx,jz,Math.abs(Math.sin(jx*.37+jz*.71))])}
    cand.sort((a,b)=>a[2]-b[2]);const sites=[];for(const c of cand){if(sites.every(s=>Math.hypot(s[0]-c[0],s[1]-c[1])>42))sites.push(c);if(sites.length>=14)break}
    window.__aniSites=sites.length;const keys=Object.keys(SP).filter(k=>D[k]);const parts={};for(const k of keys)parts[k]=mkSpecies(k,D[k]);
+   /* 12/24 🐄 축사 옆 울타리(목장)에 6종을 다 모음: 축사 동쪽 24×20. 울타리는 나무 기둥+가로대 2줄, 남쪽 가운데 4m는 문(열려 있음). 동물은 울타리 안에서만 돌아다님 */
+   const BN=(window.__MAP&&window.__MAP.BLD||[]).find(b=>b[0]==='축사');
+   if(BN){const PW=24,PH=20,pcx=BN[1]+BN[3]/2+3+PW/2,pcz=BN[2]-3,x0=pcx-PW/2,x1=pcx+PW/2,z0=pcz-PH/2,z1=pcz+PH/2,y=groundLv(pcx,pcz)*TS;window.__PEN={x0,x1,z0,z1};
+    const mt=new THREE.MeshLambertMaterial({color:new THREE.Color('#c97a3e').convertSRGBToLinear()}),mt2=new THREE.MeshLambertMaterial({color:new THREE.Color('#e9a25e').convertSRGBToLinear()});
+    const post=new THREE.BoxGeometry(.32,1.5,.32),SO=(window.SOLID=window.SOLID||[]);const gate=[pcx-2,pcx+2];
+    const side=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/2.4));for(let i=0;i<=n;i++){const px=ax+(bx-ax)*i/n,pz=az+(bz-az)*i/n;const m=new THREE.Mesh(post,mt);m.position.set(px,y+.75,pz);m.castShadow=true;S.add(m)}
+     for(const h of [.55,1.1]){const r=new THREE.Mesh(new THREE.BoxGeometry(az===bz?L:.14,.16,az===bz?.14:L),mt2);r.position.set((ax+bx)/2,y+h,(az+bz)/2);r.castShadow=true;S.add(r)}
+     SO.push({nm:'prop',x0:Math.min(ax,bx)-.25,x1:Math.max(ax,bx)+.25,z0:Math.min(az,bz)-.25,z1:Math.max(az,bz)+.25,door:[1e9,1e9]})};
+    side(x0,z1,x1,z1);side(x0,z0,x0,z1);side(x1,z0,x1,z1);side(x0,z0,gate[0],z0);side(gate[1],z0,x1,z0);
+    /* 자리: 3×2 칸에 한 종씩 */const cells=[];for(let j=0;j<2;j++)for(let i=0;i<3;i++)cells.push([x0+PW*(i+.5)/3,z0+PH*(j+.5)/2]);
+    keys.forEach((sp,si)=>{const c=cells[si%cells.length];for(let i=0;i<SP[sp].n;i++){const a=build(sp,parts[sp]);const x=c[0]+(i-1)*2.2,z=c[1]+((i*7)%3-1)*1.6;a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
+     AN.list.push(Object.assign(a,{sp,hx:c[0],hz:c[1],lv:groundLv(x,z),x,z,h:a.root.rotation.y,tx:x,tz:z,st:'idle',w:1+Math.random()*3,ph:Math.random()*6,gz:0,look:0,pen:1}))}});
+    window.__aniSites=1;AN.ready=1;return}
    sites.forEach((st,si)=>{if(si>=keys.length*2)return;const sp=keys[si%keys.length],n=SP[sp].n-(si>=keys.length?1:0);
     for(let i=0;i<n;i++){const a=build(sp,parts[sp]);const x=st[0]+(i-1)*3.6,z=st[1]+((i*7)%3-1)*3;a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
      AN.list.push(Object.assign(a,{sp,hx:st[0],hz:st[1],lv:groundLv(st[0],st[1]),x,z,h:a.root.rotation.y,tx:x,tz:z,st:'idle',w:1+Math.random()*3,ph:Math.random()*6,gz:0,look:0}))}});
@@ -1672,7 +1685,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    for(const a of AN.list){const dP=Math.hypot(P.x-a.x,P.z-a.z);a.root.visible=dP<140;if(dP>90)continue;const S2=SP[a.sp];a.ph+=dt;
     const near=dP<3.2;let mv=0;
     if(near){a.st='idle';a.w=Math.max(a.w,1.5)}
-    if(a.st==='idle'){a.w-=dt;if(a.w<=0&&!near){for(let k=0;k<6;k++){const r=2+Math.random()*5,t2=Math.random()*6.28,x=a.hx+Math.cos(t2)*r,z=a.hz+Math.sin(t2)*r;if(okAt(x,z,a.lv)){a.tx=x;a.tz=z;a.st='walk';break}}if(a.st!=='walk')a.w=1+Math.random()*2}
+    if(a.st==='idle'){a.w-=dt;if(a.w<=0&&!near){for(let k=0;k<6;k++){const r=2+Math.random()*5,t2=Math.random()*6.28,PN=a.pen&&window.__PEN;const x=PN?PN.x0+1.6+Math.random()*(PN.x1-PN.x0-3.2):a.hx+Math.cos(t2)*r,z=PN?PN.z0+1.6+Math.random()*(PN.z1-PN.z0-3.2):a.hz+Math.sin(t2)*r;if(PN||okAt(x,z,a.lv)){a.tx=x;a.tz=z;a.st='walk';break}}if(a.st!=='walk')a.w=1+Math.random()*2}
      a.gz+=(((a.ph%7)<3.5&&!near?1:0)-a.gz)*Math.min(1,dt*2)}
     else{const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);if(d<.3){a.st='idle';a.w=2+Math.random()*4}else{const th=Math.atan2(dx,dz);let dh=Math.atan2(Math.sin(th-a.h),Math.cos(th-a.h));a.h+=dh*Math.min(1,dt*3);
       if(Math.abs(dh)<.6){const v=S2.spd*a.sc*.9*dt;const nx=a.x+Math.sin(a.h)*v,nz=a.z+Math.cos(a.h)*v;if(okAt(nx,nz,a.lv)&&Math.hypot(P.x-nx,P.z-nz)>1.6){a.x=nx;a.z=nz;mv=1}else{a.st='idle';a.w=1}}}a.gz*=1-Math.min(1,dt*4)}
@@ -2094,6 +2107,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
     if(bldHit(x,z,2)||pathHit(x,z,.4)||treeHit(x,z,2.6)||shrubHit(x,z,2.2)||air(x,z,2))return false;if(M.BLD.some(([n,bx,bz,w,d])=>Math.abs(x-bx)<w/2+3&&z<bz&&z>bz-d/2-9))return false;
     if((M.BRIDGES||[]).some(B=>x>=B.x0-2&&x<=B.x1+2&&z>=B.z0-2&&z<=B.z1+2))return false;if(rockPts.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1))return false}return true};
   const zFind=(px,pz,W,H)=>{const C=[];for(let dz=-40;dz<=40;dz+=2)for(let dx=-40;dx<=40;dx+=2){const cx=GB(px+dx,W),cz=GB(pz+dz,H),d=Math.hypot(dx,dz);if(d>40)continue;const road=pathHit(cx,cz-H/2-2.6,1.6);C.push([d+(road?0:14),cx,cz])}C.sort((a,b)=>a[0]-b[0]);for(const [,cx,cz] of C)if(zFree(cx,cz,W,H))return [cx,cz];return null};
+  window.__zFree=zFree;/* 확인용 */
   const bAt=(nm,dx,dz)=>{const b=M.BLD.find(q=>q[0]===nm);return b?[b[1]+(dx||0),b[2]+(dz||0)]:null};
   /* 묶음: 앞 기계에서 나온 재료를 옆 기계가 바로 씀 */
   const ZN=[
