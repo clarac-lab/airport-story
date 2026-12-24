@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v275';
+var BUILD='newmap-v276';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -2598,6 +2598,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     }},
    anvil(v){if(!init())return;/* 모루: 쇠가 '깡-' 울리는 여러 배음(정수배가 아니라 진짜 쇠 같음) */const t=C.currentTime;[[1,1],[2.76,.5],[5.4,.25],[8.9,.12]].forEach(([r,a])=>tone(t,1180*r,1180*r*.995,.9/r+.15,.11*a*v));noise(t,.04,'highpass',3000,4000,1,.001,.12*v)},
    ding(v){if(!init())return;/* 다 됐어요: 작은 오븐 종 */const t=C.currentTime;tone(t,1568,1568,.9,.09*v);tone(t,3136,3136,.4,.02*v);tone(t+.16,2093,2093,1.1,.08*v)},
+   flap(v){if(!init())return;/* 푸드덕: 짧은 바람 소리 여러 번 */const t=C.currentTime;for(let i=0;i<5;i++)noise(t+i*.07+Math.random()*.02,.06,'bandpass',700+Math.random()*300,500,1.2,.005,.09*v)},
    det(v,f){if(!init())return;/* 12/24 FOD 탐지기 '삐' (가까울수록 높고 잦음) */const t=C.currentTime;tone(t,f,f,.07,.045*v,'triangle');tone(t,f*2,f*2,.04,.012*v)},
    fanfare(v){if(!init())return;/* 점검 끝: 짧은 3음 */const t=C.currentTime;[[784,0],[988,.12],[1319,.24]].forEach(([f,d])=>{tone(t+d,f,f,.45,.07*v,'triangle');tone(t+d,f*2,f*2,.2,.015*v)})},
    done(){if(!init())return;const t=C.currentTime;tone(t,880,880,.25,.16);tone(t+.13,1320,1320,.4,.14)},
@@ -3177,6 +3178,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const fodResult=()=>{FDX.done=1;const t=FDX.t,n=FDX.n0||0,star=t<=150?3:t<=300?2:1;let best=0;try{best=+localStorage.getItem('fodBest')||0}catch(e){}const nb=!best||t<best;if(nb)try{localStorage.setItem('fodBest',String(Math.round(t)))}catch(e){}
   const rw=star===3?2:star===2?1:0;if(rw){BAG['구리 스크랩']=(BAG['구리 스크랩']||0)+rw;touch('구리 스크랩')}XP(star*2,'FOD');SND.fanfare(1);try{window.__face&&window.__face(star===3?'surprise':'blink',1300,{force:1})}catch(e){}
   if(!FDR){FDR=document.createElement('div');FDR.id='fodres';document.body.appendChild(FDR)}fodHud();FDR.innerHTML=`<b>✈️ 오늘 밤 FOD 점검 끝!</b>${n}개 모두 주웠어요 · ${fodFmt(t)}<div class="st">${'★'.repeat(star)}${'☆'.repeat(3-star)}</div>${rw?`보너스 구리 스크랩 +${rw}`:'2분 30초 안에 끝내면 ★★★'}<small>${nb?'🎉 최고 기록!':'최고 기록 '+fodFmt(best)}</small>`;FDR.classList.add('on');setTimeout(()=>FDR.classList.remove('on'),4200)};
+ /* 미니게임 결과 카드 공용 (FOD·새 쫓기·…): 제목 / 내용 / 별 / 아래 작은 줄 */
+ window.__mgCard=(ti,body,star,sm)=>{fodHud();if(!FDR){FDR=document.createElement('div');FDR.id='fodres';document.body.appendChild(FDR)}FDR.innerHTML=`<b>${ti}</b>${body}${star?`<div class="st">${'★'.repeat(star)}${'☆'.repeat(3-star)}</div>`:''}${sm?`<small>${sm}</small>`:''}`;FDR.classList.remove('on');void FDR.offsetWidth;FDR.classList.add('on');clearTimeout(FDR._to);FDR._to=setTimeout(()=>FDR.classList.remove('on'),4200)};
+ window.__mgHud=h=>{const H=fodHud();if(!h){if(H.style.display!=='none')H.style.display='none';return}if(H._h!==h){H._h=h;H.innerHTML=h}if(H.style.display!=='block')H.style.display='block'};
  const fodNear=()=>{let b=null,bd=3;for(const f of FODS){if(f.got)continue;const d=Math.hypot(P.x-f.x,P.z-f.z);if(d<bd){bd=d;b=f}}return b};
  const fodPick=f=>{if(f.got)return;f.got=1;XP(3,'FOD');bdAdd('fod');if(f.urg)bdAdd('fodU');f.anim=1e-4;const it=f.silver?'은 스크랩':FK[f.k][0];const n=1+(Math.random()<.15?1:0)+(f.urg?1:0);BAG[it]=(BAG[it]||0)+n;touch(it);SND.play('get',.55)||SND.done();popItem(new THREE.Vector3(f.x,f.y+1.4,f.z),it,n);
   for(let i=0;i<10;i++)NRM.emit({x:f.x,y:f.y+.2,z:f.z,vx:(Math.random()-.5)*2,vy:1+Math.random(),vz:(Math.random()-.5)*2,dr:.4,by:-6,gr:f.y,t:0,L:.5,s0:.12,s1:.05,r:.78,g:.78,b:.84,a:.8});
@@ -3194,7 +3198,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    if(f.urg){f.o.position.y=f.y+.08*Math.abs(Math.sin(t*5))}}
   FODS.forEach((f,i)=>{if(f.got&&!f.anim&&f.o.parent===null)FODS[i]=null});for(let i=FODS.length-1;i>=0;i--)if(!FODS[i])FODS.splice(i,1);
   {const L=FODS.filter(q=>!q.got&&!q.urg),A=M.AIR,RW=A&&A.RW;const onAir=RW&&P.x>RW.x0-30&&P.x<RW.x1+30&&Math.abs(P.z-RW.z)<RW.w/2+70;const act=night&&FDX.n0&&!FDX.done&&L.length&&onAir;const H=fodHud();
-   if(!act){if(H.style.display!=='none')H.style.display='none'}else{FDX.t+=dt;let nd=1e9;for(const q of L)nd=Math.min(nd,Math.hypot(P.x-q.x,P.z-q.z));const sig=nd<30?Math.max(1,Math.ceil(5*(1-nd/30))):0;
+   if(!act){if(H._fod){H._fod=0;H.style.display='none'}}else{H._fod=1;FDX.t+=dt;let nd=1e9;for(const q of L)nd=Math.min(nd,Math.hypot(P.x-q.x,P.z-q.z));const sig=nd<30?Math.max(1,Math.ceil(5*(1-nd/30))):0;
     FDX.bp-=dt;if(sig&&FDX.bp<=0){FDX.bp=.14+nd/30*1.1;SND.det(.6+.4*(1-nd/30),620+(1-nd/30)*720)}
     const h=`🔦 FOD 점검 <b>${FDX.n0-L.length}/${FDX.n0}</b> · ${fodFmt(FDX.t)}<span class="sg">${[1,2,3,4,5].map(i=>`<i class="${i<=sig?'on':''}" style="height:${4+i*2}px"></i>`).join('')}</span>`;if(H._h!==h){H._h=h;H.innerHTML=h}if(H.style.display!=='block')H.style.display='block'}}};
 
@@ -3206,6 +3210,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     · 새 성격: 참새 = 금방 다시 앉음(짧게) / 비둘기 = 크게 돌다 멀리 / 까치 = 겁이 없어 바짝 가야 함 */
  const BH=location.hash,BK={sp:{n:[4,5],scare:7,far:8,fe:'솜깃',nm:'참새'},pg:{n:[3,4],scare:8,far:14,fe:'덮깃',nm:'비둘기'},mg:{n:[2,3],scare:4.5,far:10,fe:'첫째 날개깃',nm:'까치'}};
  const FLK=[];let bPrev=null,clapCD=0,clapT=0;
+ /* 12/24 새 쫓기 고도화②: 가까이 가면 '이쪽으로 날아갈 거예요' 땅 화살표(밖으로 나가면 초록 · 다시 활주로면 빨강) · 위쪽 표(남은 무리·첫 비행까지 남은 시간) · 다 몰아내면 결과 카드(날려 보낸 횟수로 별) */
+ const BDX={n0:0,sc:0,t:0,done:0};let BAR=null;
+ const bArrow=()=>{if(BAR)return BAR;const sh=new THREE.Shape();sh.moveTo(-.35,0);sh.lineTo(.35,0);sh.lineTo(.35,.72);sh.lineTo(.8,.72);sh.lineTo(0,1);sh.lineTo(-.8,.72);sh.lineTo(-.35,.72);sh.closePath();const g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);BAR=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#7ee08f',transparent:true,opacity:.55,depthWrite:false}));BAR.renderOrder=6;BAR.visible=false;S.add(BAR);return BAR};
  const bTod=()=>(typeof DAY!=='undefined'&&DAY.t!==undefined)?DAY.t:.5,bWin=()=>{const t=bTod();return (t>=.25&&t<.375)||/bird=now/.test(BH)};
  const bOnRW=(x,z)=>{const A=M.AIR,R=A.RW;return x>R.x0+2&&x<R.x1-2&&Math.abs(z-R.z)<R.w/2};
  const bGy=(x,z)=>groundLv(x,z)*TS+.03;
@@ -3214,9 +3221,10 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const B=BK[k],n=B.n[0]+Math.floor(Math.random()*(B.n[1]-B.n[0]+1)),birds=[];
    for(let i=0;i<n;i++){const b=CRIT.bird(k);b.scale.setScalar(.34);b.traverse(o=>{if(o.isMesh)o.castShadow=false});const ox=(Math.random()-.5)*3,oz=(Math.random()-.5)*3;b.position.set(cx+ox,bGy(cx+ox,cz+oz),cz+oz);b.rotation.y=Math.random()*6.28;S.add(b);birds.push({b,ox,oz,hop:0,ry:b.rotation.y})}
    FLK.push({k,cx,cz,birds,st:'ground',t:0})}
+  BDX.n0=FLK.length;BDX.sc=0;BDX.t=0;BDX.done=0;
   toast(`🐦 활주로에 새 떼 ${FLK.length}무리! 첫 비행 전에 활주로 밖으로 몰아내요`)};
  const bClear=()=>{for(const f of FLK)for(const q of f.birds)S.remove(q.b);FLK.length=0};
- const bScare=(f,fromX,fromZ,mult)=>{if(f.st!=='ground')return;const B=BK[f.k];let dx=f.cx-fromX,dz=f.cz-fromZ;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+ const bScare=(f,fromX,fromZ,mult)=>{if(f.st!=='ground')return;BDX.sc++;/* 12/24 날아오를 때 푸드덕 + 짹짹 */try{SND.flap(f.k==='pg'?1:.7);SND.kind('chirp',.9)}catch(e){}const B=BK[f.k];let dx=f.cx-fromX,dz=f.cz-fromZ;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
   const tx=f.cx+dx*B.far*(mult||1),tz=f.cz+dz*B.far*(mult||1);f.fx=f.cx;f.fz=f.cz;f.tx=tx;f.tz=tz;f.st='fly';f.t=0;f.out=!bOnRW(tx,tz);f.T=f.k==='pg'?2.6:1.5;
   for(const q of f.birds)q.dl=Math.random()*.25;SND.play('tap',.25)};
  const bNear=()=>{let b=null,bd=16;for(const f of FLK){if(f.st!=='ground')continue;const d=Math.hypot(P.x-f.cx,P.z-f.cz);if(d<bd){bd=d;b=f}}return b};
@@ -3235,7 +3243,14 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
      CRIT.animBird(b,t,(u>0&&u<.97)||f.out?'fly':'idle');if(f.out)b.scale.setScalar(.34*Math.max(0,1-Math.max(0,u-.6)*2.5))}
     if(allDone){if(f.out){for(const q of f.birds)S.remove(q.b);if(bPrev||bWin()){f.st='gone';BAG[B.fe]=(BAG[B.fe]||0)+1;touch(B.fe);SND.play('get',.5)||SND.done();popItem(new THREE.Vector3(f.tx,bGy(f.tx,f.tz)+2,f.tz),B.fe,1);bdAdd('bird');const left=FLK.filter(q=>q.st!=='gone').length;toast(left?`🐦 ${B.nm} 떼를 활주로 밖으로! ${B.fe} +1 · 남은 무리 ${left}`:'✈️ 활주로에서 새를 다 몰아냈어요! 첫 비행 준비 완료')}else f.st='gone'}
      else{f.cx=f.tx;f.cz=f.tz;/* 활주로 안에 다시 앉음 */const R=M.AIR.RW;f.cz=Math.max(R.z-R.w/2+2,Math.min(R.z+R.w/2-2,f.cz));f.cx=Math.max(R.x0+4,Math.min(R.x1-4,f.cx));f.st='ground'}}}}
-  for(let i=FLK.length-1;i>=0;i--)if(FLK[i].st==='gone'&&FLK.length&&!bWin()&&!bPrev)FLK.splice(i,1)};
+  for(let i=FLK.length-1;i>=0;i--)if(FLK[i].st==='gone'&&FLK.length&&!bWin()&&!bPrev)FLK.splice(i,1);
+  {const live=FLK.filter(f=>f.st!=='gone');const A=bArrow();let nf=null,nd=1e9;for(const f of live){if(f.st!=='ground')continue;const d=Math.hypot(P.x-f.cx,P.z-f.cz);if(d<nd){nd=d;nf=f}}
+   if(nf&&nd<BK[nf.k].scare*2.2&&w){const B=BK[nf.k];let dx=nf.cx-P.x,dz=nf.cz-P.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;const tx=nf.cx+dx*B.far,tz=nf.cz+dz*B.far,out=!bOnRW(tx,tz);
+    A.visible=true;A.position.set(nf.cx+dx*2,bGy(nf.cx,nf.cz)+.12,nf.cz+dz*2);A.rotation.y=Math.atan2(dx,dz);A.scale.set(2.2,1,Math.max(2,B.far-2));A.material.color.set(out?'#7ee08f':'#ff8a8a');A.material.opacity=.25+.35*(1-Math.min(1,(nd-B.scare)/(B.scare*1.2)))}else A.visible=false;
+   if(w&&BDX.n0&&!BDX.done){BDX.t+=dt;const T=bTod(),left=Math.max(0,(.375-T)*24*60);window.__mgHud&&window.__mgHud(live.length?`🐦 새 쫓기 <b>${BDX.n0-live.length}/${BDX.n0}</b> · 첫 비행까지 ${Math.ceil(left)}분`:'')
+    if(!live.length){BDX.done=1;const extra=BDX.sc-BDX.n0,star=extra<=1?3:extra<=4?2:1;if(star===3){const fe=BK[FLK[0]?FLK[0].k:'sp'].fe;BAG[fe]=(BAG[fe]||0)+1;touch(fe)}XP(star*2,'FOD');try{SND.fanfare(1)}catch(e){}
+     window.__mgCard&&window.__mgCard('✈️ 활주로 새 쫓기 끝!',`${BDX.n0}무리 모두 밖으로 · 날려 보낸 횟수 ${BDX.sc}번`,star,star===3?'한 번에 몰아냈어요! 보너스 깃털 +1':'무리 안쪽(활주로 가운데 쪽)에서 다가가면 한 번에 나가요');window.__mgHud&&window.__mgHud('')}}
+   else if(BDX.n0&&!w&&!BDX.off){BDX.off=1;window.__mgHud&&window.__mgHud('')}}};
 
  /* ==== 저장·이어하기 (자동) ====
     · 가방, 내 위치, 시각, 열매 덤불 상태, 기계 작업(만드는 중·굽는 중)을 10초마다 + 창을 닫을 때 저장
