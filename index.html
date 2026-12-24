@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v280';
+var BUILD='newmap-v281';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -2901,7 +2901,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   ['obs','🔭','관찰',['M37','M34','M36'],'별빛 관찰자']];
  const PFOF={};PROF.forEach(f=>f[3].forEach(k=>PFOF[k]=f[0]));
  const PCOND=[null,['n',20],['learn',4],['allm'],['n',100],['fam',3],['learn',0],['n',400],['mast',4],['n',1000]];/* 12/24 사용자: 5개로 2렙은 너무 빠름 → 4~5배 느리게 */
- const PREW=['기본 레시피를 만들 수 있어요','⏱ 제작 시간 10% 줄어요','🔓 제작대마다 3번째 레시피 열림 · ✨ 솜씨 보너스 10%','🧺 재료 1개 아낄 확률 10%','🔓 4번째 레시피 열림 · ⏱ 제작 시간 20% 줄어요','✨ 솜씨 보너스 20%','🔓 5번째부터 모든 레시피 열림 · 🧺 재료 아끼기 20%','⏱ 제작 시간 30% 줄어요','✨ 솜씨 보너스 30%','🏆 칭호'];
+ const PREW=['모든 레시피를 만들 수 있어요','⏱ 제작 시간 10% 줄어요','✨ 솜씨 보너스 10%','🧺 재료 1개 아낄 확률 10%','⏱ 제작 시간 20% 줄어요','✨ 솜씨 보너스 20%','🧺 재료 아끼기 20%','⏱ 제작 시간 30% 줄어요','✨ 솜씨 보너스 30%','🏆 칭호'];
  const pSv=()=>{try{return JSON.parse(localStorage.getItem('proStats')||'{}')}catch(e){return {}}};let PSD=pSv();
  const pPut=()=>{try{localStorage.setItem('proStats',JSON.stringify(PSD))}catch(e){}};
  const pF=id=>PROF.find(f=>f[0]===id);
@@ -2915,7 +2915,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const pBonus=k=>{const id=pOf(k);if(!id)return 0;const L=pLv(id);return L>=9?.3:L>=6?.2:L>=3?.1:0};
  const pSave=k=>{const id=pOf(k);if(!id)return 0;const L=pLv(id);return L>=7?.2:L>=4?.1:0};
  const pNeed=(k,i)=>{if(!pOf(k))return 1;return i<=1?1:i===2?3:i===3?5:7};
- const pLocked=(k,i)=>{const id=pOf(k);return !!id&&pLv(id)<pNeed(k,i)};
+ const pLocked=(k,i)=>false;/* 12/24 사용자: 쁘띠처럼 레벨로 레시피를 잠그지 않음 */
  const pAdd=(k,name,n)=>{const id=pOf(k);if(!id)return;const L0=pLv(id);const d=PSD[id]=PSD[id]||{n:0,r:{},m:{}};d.n=(d.n||0)+n;d.r=d.r||{};d.m=d.m||{};d.r[k+'|'+name]=(d.r[k+'|'+name]||0)+n;d.m[k]=1;pPut();const L1=pLv(id);
   if(L1>L0){const f=pF(id);try{SND.fanfare(1)}catch(e){}window.__mgCard&&window.__mgCard(`${f[1]} ${f[2]} 레벨 ${L1}!`,PREW[L1-1]+(L1===10?` · 「${f[4]}」`:''),0,'📘 전문 분야 창에서 다음 목표를 볼 수 있어요')}};
  const pBonusGive=(m,r,n)=>{if(Math.random()<pBonus(m.k)){const x=r[1];BAG[r[0]]=(BAG[r[0]]||0)+x;touch(r[0]);setTimeout(()=>toast(`✨ 솜씨 보너스! ${r[0]} +${x}`),700)}};
