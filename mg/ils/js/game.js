@@ -17,7 +17,7 @@ for(const [key,url] of Object.entries(src)){const im=new Image();im.onload=()=>{
 // the usable strip to 3.7km after the threshold, with margin beyond the 30s mission.
 const RUNWAY_THRESHOLD=3020, RUNWAY_END=6750, APPROACH_TIME=20, ROLLOUT_TIME=10, TOTAL_TIME=30;
 const weatherNames=['맑음 · 연습','산들바람 · 기본','돌풍 · 도전'];
-const weatherStrength=[.32,1,1.85];let difficulty=1,brake=0,brakeLatch=0,brakeEverUsed=false,stableT=0,stableAccum=0,bestStableT=0,comboBonus=0,warningT=0,assistedT=0,touchdownFX=0,fxClock=0,stopWasAssisted=false,runwayDrift=0,recordBeaten=false;
+const weatherStrength=[.32,1,1.85];let difficulty=(()=>{const q=new URLSearchParams(location.search);const v=+q.get('dif');return q.has('dif')&&v>=0&&v<=2?v:1})(),brake=0,brakeLatch=0,brakeEverUsed=false,stableT=0,stableAccum=0,bestStableT=0,comboBonus=0,warningT=0,assistedT=0,touchdownFX=0,fxClock=0,stopWasAssisted=false,runwayDrift=0,recordBeaten=false;
 let bestScore=0;try{bestScore=Number(localStorage.getItem('ils-cozy-best-v12'))||0}catch(_){}
 const safeLanding=()=>Math.abs(loc)<.26&&Math.abs(gp)<.26&&stableT>=1.05&&Math.abs(locVel)<.34&&Math.abs(gpVel)<.34;
 const markers=[{name:'OM',pos:935,color:'#74aaff'},{name:'MM',pos:2315,color:'#ffd47f'},{name:'IM',pos:2900,color:'#e8b5ff'}];

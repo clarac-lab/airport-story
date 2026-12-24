@@ -401,7 +401,7 @@ function update(dt){if(!active||paused||done)return;
   const requestedRate=keys.up?235:keys.down?-250:-20;
   s.altRate=lerp(s.altRate,requestedRate,clamp(dt*3.8,0,1));
   s.alt+=s.altRate*dt;
- const gust=(.039*Math.sin(s.clock*.45+.5)+.022*Math.sin(s.clock*.16+1.5)+.016*Math.sin(s.clock*.96))*(window.MG?(MG.gust*(MG.st?MG.st.g:1)):1);s.wind=lerp(s.wind,s.auto?0:gust,clamp(dt*2,0,1));s.x+=Math.sin(s.heading*R)*s.v*dt+s.wind*dt;s.z+=Math.cos(s.heading*R)*s.v*clamp(1/Math.max(cameraZoom,.3),1,1.45)*dt;
+ const gust=(.039*Math.sin(s.clock*.45+.5)+.022*Math.sin(s.clock*.16+1.5)+.016*Math.sin(s.clock*.96))*(window.MG?(MG.gust*(MG.st?MG.st.g:1)):1);s.wind=lerp(s.wind,s.auto?0:gust+((window.MG&&MG.st&&MG.st.xw)||0),clamp(dt*2,0,1));s.x+=Math.sin(s.heading*R)*s.v*dt+s.wind*dt;s.z+=Math.cos(s.heading*R)*s.v*clamp(1/Math.max(cameraZoom,.3),1,1.45)*dt;
  const target=desiredAlt();s.alt=clamp(s.alt,0,7500);if(s.auto){const k=clamp((s.z+1.85)/Math.max(.1,s.auto.z0+1.85),0,1);s.x=s.auto.x0*k;s.alt=lerp(s.alt,target,clamp(dt*2.2,0,1));s.altRate=0;s.offSectorSec=0}
  // Track VOR angular deviation and penalize / eventually reset sustained off-course flight.
  const off=s.z>0&&!withinSector();

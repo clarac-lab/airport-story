@@ -70,6 +70,8 @@ function noah(un){const o=document.createElement('div');o.id='mgRpt';
  MG.STAGES=[{n:'맑은 날',e:'☀️',g:.55},{n:'산들바람',e:'🍃',g:1},{n:'비와 돌풍',e:'🌧️',g:1.4},{n:'폭풍우',e:'⛈️',g:1.85,rain:1,storm:1},{n:'태양폭풍 교란',e:'🌞',g:1.15,noise:1}];
  MG.stage=Q.has('lv')?Math.max(0,Math.min(4,MG.lv)):null;
  MG.st=MG.stage==null?null:MG.STAGES[MG.stage];
+ /* 12/24 공항 쪽 '단계 고르기'에서 온 값이 있으면 그걸로 (게임마다 6단계: 이름·바람·잡음·비·폭풍·옆바람·판정 너그러움) */
+ if(Q.has('st')){MG.stage=Math.max(0,+Q.get('st')||0);MG.st={n:Q.get('sn')||'',e:Q.get('se')||'✈️',g:+(Q.get('g')||1),noise:+(Q.get('noise')||0),rain:+(Q.get('rain')||0),storm:+(Q.get('storm')||0),xw:+(Q.get('xw')||0)};MG.target*=+(Q.get('tol')||1);MG.stN=+(Q.get('stn')||6)}
  MG.half=(v,thr)=>{let s=.5;for(let i=0;i<thr.length;i++)if(v>=thr[i])s=1+i*.5;return s};
  MG.rankIdx=v=>Math.max(0,Math.min(4,Math.ceil(v)-1));
  MG.starHTML=v=>{let h='';for(let i=1;i<=5;i++)h+=v>=i?'<span class="mgS">★</span>':v>=i-.5?'<span class="mgS mgH">★</span>':'<span class="mgS mgE">★</span>';return h+` <span class="mgSv">${v.toFixed(1)}</span>`};

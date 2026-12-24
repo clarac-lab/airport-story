@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v277';
+var BUILD='newmap-v278';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -4356,13 +4356,27 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const MGN={vor:'🧭 VOR/DME 비행 점검',ils:'🛬 ILS 착륙 점검',mlat:'📡 MLAT 신호 포착',papi:'🔴 PAPI 접근각 점검'};
  const mgSites=()=>{const R=M.AIR&&M.AIR.RW;if(!R)return [];const Q=R.w/18;return [['vor',22.5,-215],['ils',R.x0+34*Q,R.z-R.w/2-22],['papi',R.x0+60,R.z-R.w/2-10],['mlat',150,-30]]};/* 12/6 활주로 2배에 맞춰 */
  let MGO=null;
- const mgOpen=k=>{if(MGO)return;const wx=(window.__GWX?window.__GWX():'clear'),day=npcDay+1;let lv=Math.min(2,day>=5?1:0);if(wx==='rain')lv=Math.max(lv,2);
+ /* 12/24 미니게임 4종 단계: 게임마다 6단계를 직접 골라서 함. 1단계는 처음부터, 다음 단계는 앞 단계를 통과하면 열림. 단계마다 날씨·시간·바람·잡음·판정 너그러움(tol)이 다르고,
+    게임 고유 값도 다름 (VOR: 옆바람 xw · ILS: 기본 난이도 dif · MLAT: 시작 경로 ml·시작 라운드 mr · PAPI: 돌풍 g). 기록은 localStorage 'mgStages' */
+ const MGST={
+  vor:[['맑은 아침 연습','☀️','바람 거의 없음 · 부채꼴이 넉넉해요',{g:.4,tol:1.25,hr:9}],['산들바람','🍃','살랑살랑 옆바람이 불어요',{g:1,tol:1,hr:13}],['새벽 비행','🌅','해 뜨기 전 · 부채꼴이 조금 좁아요',{g:1.1,tol:.92,hr:6}],['밤 비행','🌙','어두운 지도 · 계기만 믿고 날아요',{g:1.15,tol:.9,hr:21}],['비와 돌풍','🌧️','세찬 돌풍 + 한쪽으로 계속 밀려요',{g:1.5,tol:.9,wx:'rain',rain:1,xw:.018}],['태양폭풍 교란','🌞','전파가 흔들려 바늘이 떨려요',{g:1.2,tol:.85,wx:'solar',noise:1,xw:.01}]],
+  ils:[['맑음 연습','☀️','바람 약함 · 과녁 넉넉',{dif:0,tol:1.2,hr:10}],['산들바람','🍃','기본 바람',{dif:1,hr:13}],['안개 속 착륙','🌫️','활주로가 늦게 보여요',{dif:1,wx:'fog',tol:.95}],['밤 착륙','🌙','불빛만 보고 내려요',{dif:1,hr:21,tol:.95}],['눈 덮인 활주로','❄️','센 바람 · 미끄러워요',{dif:2,wx:'snow',tol:.92}],['폭풍우','⛈️','번개와 돌풍 · 가장 어려워요',{dif:2,lv:3,storm:1,rain:1,g:1.85,tol:.88}]],
+  mlat:[['첫 신호','📡','느린 비행기 · 신호 넉넉',{ml:0,mr:0}],['구름 위의 곡선','☁️','완만하게 도는 비행기',{ml:1,mr:0}],['바람개비 비행','🌀','2라운드부터 · 판정 엄격',{ml:2,mr:1,hr:6}],['두 번의 선회','🌙','밤 · 방향을 자주 바꿔요',{ml:3,mr:1,hr:21}],['별빛 신호 산책','✨','안개 · 긴 항적',{ml:4,mr:1,wx:'fog'}],['태양폭풍 신호','🌞','3라운드 연타 신호 · 최고 속도',{ml:4,mr:2,wx:'solar',noise:1}]],
+  papi:[['맑은 날','☀️','바람 약함',{g:.5,hr:11}],['산들바람','🍃','기본 바람',{g:1,hr:14}],['새벽 접근','🌅','어스름 · 바람 조금 셈',{g:1.1,hr:6}],['안개 접근','🌫️','불빛이 뿌옇게 보여요',{g:1.2,wx:'fog'}],['밤 접근','🌙','PAPI 불빛만 또렷해요',{g:1.3,hr:21}],['폭풍우 접근','⛈️','세찬 돌풍 · 가장 어려워요',{g:1.8,storm:1,rain:1,lv:3,wx:'rain'}]]};
+ const mgSv=()=>{try{return JSON.parse(localStorage.getItem('mgStages')||'{}')}catch(e){return {}}};
+ const mgSvPut=(k,i,score)=>{const d=mgSv();d[k]=d[k]||{};const o=d[k][i]||{};o.c=1;o.b=Math.max(o.b||0,score|0);d[k][i]=o;try{localStorage.setItem('mgStages',JSON.stringify(d))}catch(e){}};
+ let MGP=null;
+ const mgOpen=k=>{if(MGO)return;if(!MGST[k])return mgLaunch(k,null);if(!MGP){MGP=document.createElement('div');MGP.id='mgpick';document.body.appendChild(MGP);const st=document.createElement('style');st.textContent='#mgpick{position:fixed;inset:0;z-index:490;display:none;align-items:center;justify-content:center;background:rgba(30,22,70,.45)}#mgpick.on{display:flex}#mgpick .c{width:min(560px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#f6f0ff,#e4f5ff);border:3px solid #fff;border-radius:24px;padding:12px 14px;box-shadow:0 10px 30px rgba(60,40,150,.35);font:13px Jua,system-ui,sans-serif;color:#4a3b80}#mgpick h3{margin:2px 0 8px;text-align:center;font-size:17px}#mgpick .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}#mgpick button.s{position:relative;text-align:left;border:2px solid #fff;border-radius:16px;background:#fff;padding:8px 10px;font:13px Jua,system-ui,sans-serif;color:#4a3b80;cursor:pointer;box-shadow:0 2px 6px rgba(80,60,170,.12)}#mgpick button.s b{display:block;font-size:14px}#mgpick button.s small{display:block;color:#7a6fb0;font-size:11px;margin-top:2px}#mgpick button.s{padding-bottom:20px}#mgpick button.s i{position:absolute;right:10px;bottom:5px;font-style:normal;font-size:12px;color:#3f9a6f}#mgpick button.s.lk{opacity:.45;cursor:default}#mgpick .x{display:block;margin:10px auto 0;border:0;border-radius:12px;background:#ece4f4;color:#4a3b62;padding:7px 18px;font:14px Jua,sans-serif}';document.head.appendChild(st);['pointerdown','touchstart','mousedown'].forEach(t=>MGP.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+   MGP.addEventListener('click',e=>{if(e.target===MGP||e.target.classList.contains('x')){MGP.classList.remove('on');return}const b=e.target.closest('button.s');if(!b||b.classList.contains('lk'))return;MGP.classList.remove('on');mgLaunch(MGP._k,+b.dataset.i)})}
+  const d=mgSv()[k]||{},L=MGST[k];MGP._k=k;MGP.innerHTML=`<div class="c"><h3>${MGN[k]} · 단계 고르기</h3><div class="g">${L.map((q,i)=>{const open=i===0||(d[i-1]&&d[i-1].c),r=d[i];return `<button class="s ${open?'':'lk'}" data-i="${i}"><b>${open?q[1]:'🔒'} ${i+1}단계 · ${q[0]}</b><small>${open?q[2]:'앞 단계를 통과하면 열려요'}</small>${r&&r.c?`<i>✓ 최고 ${r.b}</i>`:''}</button>`}).join('')}</div><button class="x">닫기</button></div>`;MGP.classList.add('on')};
+ const mgLaunch=(k,si)=>{if(MGO)return;const wx=(window.__GWX?window.__GWX():'clear'),day=npcDay+1;let lv=Math.min(2,day>=5?1:0);if(wx==='rain')lv=Math.max(lv,2);
   const C=window.CAREER&&window.CAREER.get();const q=new URLSearchParams({k,ap:'별빛비행장',wx:wx==='clear'?'':wx,lv:String(lv),fac:k,sense:C&&C.sense?C.sense.join(','):'',hr:String(Math.floor(window.__HOUR())),season:['spring','summer','autumn','winter'][Math.floor((day-1)/7)%4]});
+  if(si!=null&&MGST[k]&&MGST[k][si]){const S2=MGST[k][si],pp=S2[3];q.set('st',String(si));q.set('stn',String(MGST[k].length));q.set('sn',S2[0]);q.set('se',S2[1]);q.set('lv',String(pp.lv||0));q.set('wx',pp.wx||'');if(pp.hr!=null)q.set('hr',String(pp.hr));for(const kk of ['g','tol','noise','rain','storm','xw','dif','ml','mr'])if(pp[kk]!=null)q.set(kk,String(pp[kk]))}
   const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:500;background:#1c1a45;opacity:0;transition:opacity .3s';const f=document.createElement('iframe');f.src='mg/'+k+'/index.html?'+q;f.setAttribute('allow','autoplay; fullscreen');f.style.cssText='border:0;width:100%;height:100%;display:block';o.appendChild(f);
-  ['pointerdown','touchstart','mousedown'].forEach(t=>o.addEventListener(t,e=>e.stopPropagation(),{passive:true}));document.body.appendChild(o);MGO={o,f,k};requestAnimationFrame(()=>o.style.opacity='1');f.onload=()=>{try{f.contentWindow.focus()}catch(e){}}};
+  ['pointerdown','touchstart','mousedown'].forEach(t=>o.addEventListener(t,e=>e.stopPropagation(),{passive:true}));document.body.appendChild(o);MGO={o,f,k,si};requestAnimationFrame(()=>o.style.opacity='1');f.onload=()=>{try{f.contentWindow.focus()}catch(e){}}};
  const mgClose=()=>{if(!MGO)return;const m=MGO;MGO=null;m.o.style.opacity='0';setTimeout(()=>m.o.remove(),320);try{window.focus()}catch(e){}};
  addEventListener('message',e=>{const d=e.data;if(!MGO||!d||d.src!=='airport-mg')return;
-  if(d.type==='close')mgClose();else if(d.type==='result'){if(d.ok){try{window.CAREER&&window.CAREER.careerMG(d.kind||MGO.k,d.score|0)}catch(_){}try{BD.mg[MGO.k]=1}catch(_){}try{window.__guestPlane&&window.__guestPlane(MGO.k)}catch(_){}toast('✅ '+MGN[MGO.k].replace(/^\S+\s/,'')+' 통과!')}mgClose()}
+  if(d.type==='close')mgClose();else if(d.type==='result'){if(d.ok){if(MGO.si!=null)mgSvPut(MGO.k,MGO.si,d.score|0);try{window.CAREER&&window.CAREER.careerMG(d.kind||MGO.k,d.score|0)}catch(_){}try{BD.mg[MGO.k]=1}catch(_){}try{window.__guestPlane&&window.__guestPlane(MGO.k)}catch(_){}toast('✅ '+MGN[MGO.k].replace(/^\S+\s/,'')+' 통과!')}mgClose()}
   else if(d.type==='ready'){try{MGO.f.contentWindow.focus()}catch(_){}}});
  const mgNear=()=>{for(const [k,x,z] of mgSites())if(Math.hypot(P.x-x,P.z-z)<7)return k;return null};
 
