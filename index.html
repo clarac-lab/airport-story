@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v279';
+var BUILD='newmap-v280';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -2900,15 +2900,15 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   ['herb','🌿','약방',['M35','M33'],'약초 박사'],
   ['obs','🔭','관찰',['M37','M34','M36'],'별빛 관찰자']];
  const PFOF={};PROF.forEach(f=>f[3].forEach(k=>PFOF[k]=f[0]));
- const PCOND=[null,['n',5],['learn',3],['allm'],['n',40],['fam',2],['learn',0],['n',120],['mast',3],['n',300]];
+ const PCOND=[null,['n',20],['learn',4],['allm'],['n',100],['fam',3],['learn',0],['n',400],['mast',4],['n',1000]];/* 12/24 사용자: 5개로 2렙은 너무 빠름 → 4~5배 느리게 */
  const PREW=['기본 레시피를 만들 수 있어요','⏱ 제작 시간 10% 줄어요','🔓 제작대마다 3번째 레시피 열림 · ✨ 솜씨 보너스 10%','🧺 재료 1개 아낄 확률 10%','🔓 4번째 레시피 열림 · ⏱ 제작 시간 20% 줄어요','✨ 솜씨 보너스 20%','🔓 5번째부터 모든 레시피 열림 · 🧺 재료 아끼기 20%','⏱ 제작 시간 30% 줄어요','✨ 솜씨 보너스 30%','🏆 칭호'];
  const pSv=()=>{try{return JSON.parse(localStorage.getItem('proStats')||'{}')}catch(e){return {}}};let PSD=pSv();
  const pPut=()=>{try{localStorage.setItem('proStats',JSON.stringify(PSD))}catch(e){}};
  const pF=id=>PROF.find(f=>f[0]===id);
  const pRecN=id=>pF(id)[3].reduce((a,k)=>a+(RC[k]||[]).length,0);
  const pVal=(id,c)=>{const d=PSD[id]||{n:0,r:{},m:{}},f=pF(id);if(c[0]==='n')return [d.n||0,c[1]];if(c[0]==='learn'){const all=pRecN(id),need=c[1]?Math.min(c[1],all):all;return [Object.keys(d.r||{}).length,need]}
-  if(c[0]==='allm')return [f[3].filter(k=>(d.m||{})[k]).length,f[3].length];if(c[0]==='fam')return [Object.values(d.r||{}).filter(v=>v>=10).length,c[1]];if(c[0]==='mast')return [Object.values(d.r||{}).filter(v=>v>=30).length,c[1]];return [0,1]};
- const pCondTxt=(id,c)=>{const [a,b]=pVal(id,c);const t={n:'누적 제작',learn:'배운 레시피',allm:'분야 제작대 모두 써 보기',fam:"'익숙'(10번) 레시피",mast:"'숙련'(30번) 레시피"}[c[0]];return `${t} (${Math.min(a,b)}/${b})`};
+  if(c[0]==='allm')return [f[3].filter(k=>(d.m||{})[k]).length,f[3].length];if(c[0]==='fam')return [Object.values(d.r||{}).filter(v=>v>=15).length,c[1]];if(c[0]==='mast')return [Object.values(d.r||{}).filter(v=>v>=50).length,c[1]];return [0,1]};
+ const pCondTxt=(id,c)=>{const [a,b]=pVal(id,c);const t={n:'누적 제작',learn:'배운 레시피',allm:'분야 제작대 모두 써 보기',fam:"'익숙'(15번) 레시피",mast:"'숙련'(50번) 레시피"}[c[0]];return `${t} (${Math.min(a,b)}/${b})`};
  const pLv=id=>{let L=1;for(let i=1;i<10;i++){const [a,b]=pVal(id,PCOND[i]);if(a>=b)L=i+1;else break}return L};
  const pOf=k=>PFOF[k]||null;
  const pT=k=>{const id=pOf(k);if(!id)return 1;const L=pLv(id);return L>=8?.7:L>=5?.8:L>=2?.9:1};
