@@ -1,3 +1,5 @@
+/* 12/25 단계 장치 · ⚠ 윈드시어 (MG.mx==='ws'): 14초쯤 경보 → 2초 동안 훅 떠오르고 → 4초 동안 세게 가라앉음. 그동안 PAPI가 흰4/빨4로 안 가면 +60 '탈출 성공' */
+const WSX=(()=>{try{return new URLSearchParams(location.search).get('mx')==='ws'}catch(e){return false}})();let wsPh=0,wsT0=0,wsOk=true,shear=0;
 function WM(){const M=window.MG;return (M&&M.gust||1)*(M&&M.st?M.st.g:1)}
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d',{alpha:false});
@@ -121,7 +123,7 @@ function resetFx(){perfectHold=0;imperfectHold=0;entryPlayed=false;streakPlayed=
  clearTimeout(celebratePerfect.hideTimer);$('fxOverlay').replaceChildren();$('fxMessage').classList.remove('show');$('papiScope').classList.remove('fxBurst','isPerfect');}
 function flash(msg,dur=2000){$('tip').textContent=msg;$('tip').classList.add('show');clearTimeout(hintHandle);hintHandle=setTimeout(()=>$('tip').classList.remove('show'),dur)}
 function sync(){const {approachAngle:a,white:n}=papiReadout();for(let i=0;i<4;i++)$('lamp'+i).className='lamp '+(i<n?'white':'red');$('lightCaption').textContent='빛을 관찰';$('lightHint').textContent='등화를 보고 맞혀 보세요';$('lightHint').classList.remove('ok');for(let i=0;i<4;i++)$('scopeLamp'+i).className='scopeBulb '+(i<n?'white':'red');$('papiScope').classList.toggle('isPerfect',n===2&&state==='playing');$('angleText').textContent=a.toFixed(1)+'°';$('altText').textContent=Math.round(alt).toLocaleString()+' ft';$('distText').textContent=dist.toFixed(2)+' NM';$('progressBar').style.width=Math.round(progress()*100)+'%';$('progressText').textContent='진행 '+Math.round(progress()*100)+'%';$('scoreText').textContent=Math.round(C(score,0,1000))+'점';$('modeLabel').textContent=state==='playing'?'접근 중 · 관측 진행':state==='goaround'?'↗ 복행 상승 중':state==='paused'?'일시 정지':state==='ended'?'검사 결과':'시험비행 준비';$('goBtn').disabled=state!=='playing';}
-function start(){unlockSound();resetFx();state='playing';t=0;flightTime=0;perfectTime=0;score=0;dist=START;alt=THRESHOLD+START*FT_NM*Math.tan((3.23)*DEG);wind=0;windPhase=0;buttonControl=0;control=0;smoothed=0;worldLookX=0;worldPitch=0;viewAim=0;worldRoll=0;manualLookX=0;yaw=0;yawSmooth=0;prevWhite=countWhite(angle());cautionHold=0;dangerHold=0;alarmClock=0;goaroundClock=0;goaroundType='';goaroundCause='';warningLevel=0;goaroundStartDist=0;$('warningBanner').classList.remove('visible','urgent');$('goaroundBanner').classList.remove('visible');$('goBtn').classList.remove('attention');$('goBtn').disabled=false;$('resultBadge').hidden=true;yokeDrag=null;$('yokeZone').classList.remove('active');$('yoke').style.transform='translateY(0px)';$('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('pauseBtn').textContent='⏸ 일시정지';sync();}
+function start(){unlockSound();resetFx();wsPh=0;wsOk=true;shear=0;state='playing';t=0;flightTime=0;perfectTime=0;score=0;dist=START;alt=THRESHOLD+START*FT_NM*Math.tan((3.23)*DEG);wind=0;windPhase=0;buttonControl=0;control=0;smoothed=0;worldLookX=0;worldPitch=0;viewAim=0;worldRoll=0;manualLookX=0;yaw=0;yawSmooth=0;prevWhite=countWhite(angle());cautionHold=0;dangerHold=0;alarmClock=0;goaroundClock=0;goaroundType='';goaroundCause='';warningLevel=0;goaroundStartDist=0;$('warningBanner').classList.remove('visible','urgent');$('goaroundBanner').classList.remove('visible');$('goBtn').classList.remove('attention');$('goBtn').disabled=false;$('resultBadge').hidden=true;yokeDrag=null;$('yokeZone').classList.remove('active');$('yoke').style.transform='translateY(0px)';$('startOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');$('pauseBtn').textContent='⏸ 일시정지';sync();}
 function finish(reason){
  if(state!=='playing' && state!=='goaround')return;
  state='ended';finalReason=reason;setControl(0);buttonControl=0;setWarning(0);
@@ -156,6 +158,9 @@ function tick(dt){
    sync();return;
  }
  if(state!=='playing')return;t+=dt;flightTime+=dt;dist=Math.max(END,dist-SPEED*dt);if(t>9&&windPhase===0){windPhase=1;wind=1.0*WM();flash('🍃 바람 변화 · 불빛을 계속 관찰하세요',1600)}if(t>21&&windPhase===1){windPhase=2;wind=-1.35*WM();flash('🌬️ 바람이 바뀝니다',1300)}wind*=Math.exp(-.3*dt);
+ shear=0;if(WSX){if(t>14&&wsPh===0){wsPh=1;wsT0=t;wsOk=true;flash('⚠ 윈드시어! 잠깐 떠오르다가 훅 가라앉아요 · 조종간을 당길 준비!',2600);try{alertNotes(2)}catch(_){}}
+  if(wsPh===1){const u=t-wsT0,k=.85+.15*WM();shear=u<2?28*k:u<6?-44*k:0;const wn=countWhite(angle());if(u>.6&&(wn===0||wn===4))wsOk=false;
+   if(u>=6){wsPh=2;if(wsOk){score=Math.min(1000,score+60);flash('✦ 윈드시어 탈출 성공 +60!',1800);try{playCuteChime('streak')}catch(_){}}else flash('윈드시어에 크게 흔들렸어요 · 다음엔 일찍 당겨요',1800)}}}
 // The pilot's physical nose/camera follows yoke smoothly and has a limited pitch range.
 // One source of truth: altitude and distance drive both the visible runway angle and PAPI.
 smoothed+=(control-smoothed)*C(dt*2.0,0,1);
@@ -166,7 +171,7 @@ viewAim=worldPitch;
 worldLookX+=(C(manualLookX+yawSmooth*.16,-.75,.75)-worldLookX)*C(dt*1.05,0,1);
 worldRoll+=(yawSmooth*.025-worldRoll)*C(dt*1.65,0,1);
 const response=54*(.78+.22*C(dist/.8,0,1));
-alt+=(-FT_NM*Math.tan(GLIDE_DEG*DEG)*SPEED + smoothed*response+wind)*dt;
+alt+=(-FT_NM*Math.tan(GLIDE_DEG*DEG)*SPEED + smoothed*response+wind+shear)*dt;
 const a=angle(),white=countWhite(a),ideal=C(1-Math.abs(a-3)/.3,0,1);prevWhite=white;updatePerfectFeedback(dt,white);if(white===2){perfectTime+=dt;score+=dt*(24+7*ideal)}else score+=dt*((white===3||white===1)?6:1);// Non-instructional PAPI: warning only after a real persistent danger,
  // not every time the PAPI is not exactly 2 white + 2 red.
  const caution=(dist<2.8 && (a<2.4||a>3.7));

@@ -43,7 +43,10 @@ function chime(kind='marker'){
 function ambientMusic(){if(!audioEnabled||!audioCtx||audioCtx.state!=='running'||!['approach','rollout'].includes(phase))return;
  const bar=Math.floor(elapsed/2.6);if(bar===ambientNote)return;ambientNote=bar;
  const arp=[392,440,523,587,523,440,392,349,392,440,587,523];const f=arp[bar%arp.length];tone(f,0,.75,.0046,'sine');tone(f*1.5,.24,.55,.0024,'sine')}
-function recalcScore(){score=Math.min(1000,Math.round(205*qualityLOC/APPROACH_TIME+205*qualityGP/APPROACH_TIME+markerBonus+landingBonus+stopBonus+comboBonus));}
+/* 12/25 단계 장치 · 🌬 옆바람 크랩 (MG.mx==='crab'): 한쪽에서 계속 부는 옆바람 → LOC 조종간을 바람 쪽으로 계속 대고 버텨야 함(크랩).
+   접지 2.5초 전 '디크랩!' → 바람을 날개로 받으니 조종간을 가운데로 돌려놔야 함. 접지 때 조종간이 가운데(±0.22)면 +40, 아니면 접지 점수 ×0.7 */
+const XW=(()=>{try{return new URLSearchParams(location.search).get('mx')==='crab'}catch(e){return false}})();const XWS=.16*(Math.random()<.5?-1:1);let xwDe=0,xwRes=0;
+function recalcScore(){score=Math.min(1000,Math.round(205*qualityLOC/APPROACH_TIME+205*qualityGP/APPROACH_TIME+markerBonus+landingBonus+stopBonus+comboBonus+(xwRes>0?40:0)));}
 function getStars(n){return window.MG&&MG.half?MG.half(n,[250,330,410,500,600,680,760,840,930]):(n>=900?5:n>=760?4:n>=600?3:n>=410?2:1)}
 const ri=v=>Math.max(0,Math.min(4,Math.ceil(v)-1));
 // The yellow guidance cursor is persistent across all approach stages.
@@ -233,7 +236,7 @@ function showLesson(){
 function restart(full=true){
  if(full){fuel=5;attempt=1}step=0;stepT=0;hold=0;stepDone=[false,false,false];elapsed=0;rollT=0;goT=0;travel=0;speed=0;locVel=gpVel=0;
  loc=(.41+Math.random()*.10)*(Math.random()<.5?-1:1);gp=(.36+Math.random()*.11)*(Math.random()<.5?-1:1);guide.init=false;guide.alignedGlow=0;joy.loc=joy.gp=0;brake=brakeLatch=0;brakeEverUsed=false;stableT=stableAccum=bestStableT=comboBonus=0;warningT=0;recordBeaten=false;assistedT=0;touchdownFX=0;stopWasAssisted=false;runwayDrift=0;touch.clear();
- markerHit=[false,false,false];markerGlow={index:-1,remaining:0};markerBonus=landingBonus=stopBonus=0;qualityLOC=qualityGP=0;score=0;stars=0;ambientNote=-1;phase='approach';initAudio();chime('start');note('LOC 좌우 + GP 상하를 동시에 맞추세요!');emit('start');
+ markerHit=[false,false,false];markerGlow={index:-1,remaining:0};markerBonus=landingBonus=stopBonus=0;qualityLOC=qualityGP=0;score=0;stars=0;ambientNote=-1;xwDe=0;xwRes=0;phase='approach';initAudio();chime('start');note('LOC 좌우 + GP 상하를 동시에 맞추세요!');emit('start');
 }
 function reset(){phase='ready';fuel=5;score=0;stars=0;step=0;attempt=1;stepDone=[false,false,false];elapsed=0;rollT=0;travel=0;speed=0;locVel=gpVel=0;loc=.3;gp=.18;joy.loc=joy.gp=0;brake=brakeLatch=0;brakeEverUsed=false;stableT=stableAccum=bestStableT=comboBonus=0;recordBeaten=false;assistedT=0;touchdownFX=0;stopWasAssisted=false;touch.clear();qualityLOC=qualityGP=0;markerBonus=landingBonus=stopBonus=0;markerHit=[false,false,false];markerGlow={index:-1,remaining:0};ambientNote=-1;render={loc:.3,gp:.18,p:0,jloc:0,jgp:0};guide.init=false;guide.alignedGlow=0;note('난이도를 선택하고 시작하세요')}
 function pause(){if(phase==='approach'||phase==='rollout'){phase=phase==='approach'?'paused-approach':'paused-rollout';joy.loc=joy.gp=0;brake=0;touch.clear();sync();note('일시정지')}else if(phase==='paused-approach'||phase==='paused-rollout'){phase=phase==='paused-approach'?'approach':'rollout';initAudio();note('다시 시작!')}else if(phase==='ready'||phase==='success'||phase==='failed')restart(true)}
@@ -257,7 +260,8 @@ function advance(dt){
   const sideWind=(.021*Math.sin(elapsed*.55+.3)+.020*Math.sin(elapsed*1.7)+.014*Math.sin(elapsed*2.65+.2))*windRamp*gust;
   const updraft=(.027*Math.sin(elapsed*.72+.2)+.017*Math.sin(elapsed*1.2+.6))*windRamp*gust;
   const settle=1-Math.exp(-dt*3.0);
-  locVel+=(joy.loc*.70+sideWind-locVel)*settle;
+  let xwF=0;if(XW){const late=elapsed>=APPROACH_TIME-2.5;if(late&&!xwDe){xwDe=1;note('🦶 디크랩! LOC 조종간을 가운데로 돌려놓으세요');chime('marker')}xwF=late?0:XWS*Math.min(1,elapsed/3)*(window.MG&&MG.gust||1)}
+  locVel+=(joy.loc*.70+sideWind+xwF-locVel)*settle;
   gpVel+=(-joy.gp*.70+updraft-gpVel)*settle;
   loc=clamp(loc+locVel*dt,-1.12,1.12);gp=clamp(gp+gpVel*dt,-1.12,1.12);
   const l=Math.abs(loc)<.32,g=Math.abs(gp)<.32;
@@ -283,9 +287,10 @@ function advance(dt){
   recalcScore();
   if(elapsed>=APPROACH_TIME){
    if(!safeLanding()){fail('LOC·GP 안정 접근 미확보');return}
-   phase='rollout';rollT=0;speed=160;joy.loc=joy.gp=0;brake=brakeLatch=0;brakeEverUsed=false;revPos=0;spoilerT=0;pedalWas=false;touch.clear();sync();touchdownFX=1.35;
+   joy.lastLoc=joy.loc;phase='rollout';rollT=0;speed=160;joy.loc=joy.gp=0;brake=brakeLatch=0;brakeEverUsed=false;revPos=0;spoilerT=0;pedalWas=false;touch.clear();sync();touchdownFX=1.35;
    landingScore=clamp(1-(Math.abs(loc)+Math.abs(gp))*.8-(Math.abs(locVel)+Math.abs(gpVel))*.25,0,1);
-   landingBonus=Math.round(170*landingScore);note('✦ 착륙! 스포일러 펼침 · 역추진 ↓ 당기고 페달 꾹!');chime('land');emit('touchdown');
+   if(XW){const ok=Math.abs(joy.lastLoc!=null?joy.lastLoc:0)<.22;xwRes=ok?1:-1;if(!ok)landingScore*=.7}
+   landingBonus=Math.round(170*landingScore);note(XW?(xwRes>0?'✦ 디크랩 착륙 성공 +40! 역추진 ↓ · 페달 꾹!':'↘ 옆으로 미끄러지며 접지했어요 · 역추진 ↓ · 페달 꾹!'):'✦ 착륙! 스포일러 펼침 · 역추진 ↓ 당기고 페달 꾹!');chime('land');emit('touchdown');
   }
  }else if(phase==='rollout'){
   const before=rollT;rollT=Math.min(ROLLOUT_TIME,rollT+dt);elapsed=APPROACH_TIME+rollT;
@@ -789,7 +794,7 @@ function drawOverlay(){
   ctx.save();ctx.globalAlpha=.25+.1*Math.sin(fxClock*8);round(box.x+5,box.y+5,box.w-10,box.h-10,17,null,'#ffcb83',9);ctx.restore();
  }
 }
-function renderAll(){drawFrame();ctx.save();ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,18);ctx.clip();drawEnv(render.p);drawRunway(render.p);drawEffects();if(window.MG&&MG.st&&MG.st.storm){const q=(fxClock%6.3);if(q<.09||(q>.18&&q<.24)){ctx.save();ctx.globalAlpha=.42;ctx.fillStyle='#f4f6ff';ctx.fillRect(box.x,box.y,box.w,box.h);ctx.restore()}}if(round2||(window.MG&&MG.st&&MG.st.rain)){const tt=performance.now()/1000;ctx.save();ctx.globalAlpha=.32;for(let i=0;i<70;i++){const sx=box.x+((i*197.3+tt*260)%box.w),sy=box.y+((i*83.7+tt*900)%box.h);line(sx,sy,sx-7,sy+24,'#e8f4ff',2)}ctx.restore()}const p=drawPlane();drawHUD(p);if(phase!=='ready'&&!phase.startsWith('paused')){drawAvionics();drawStablePanel()}ctx.restore();drawTop();drawSide('loc');drawSide('gp');drawTopRightInfo();drawOverlay();drawButtons()}
+function renderAll(){drawFrame();ctx.save();ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,18);ctx.clip();drawEnv(render.p);drawRunway(render.p);drawEffects();if(window.MG&&MG.st&&MG.st.storm){const q=(fxClock%6.3);if(q<.09||(q>.18&&q<.24)){ctx.save();ctx.globalAlpha=.42;ctx.fillStyle='#f4f6ff';ctx.fillRect(box.x,box.y,box.w,box.h);ctx.restore()}}if(round2||(window.MG&&MG.st&&MG.st.rain)){const tt=performance.now()/1000;ctx.save();ctx.globalAlpha=.32;for(let i=0;i<70;i++){const sx=box.x+((i*197.3+tt*260)%box.w),sy=box.y+((i*83.7+tt*900)%box.h);line(sx,sy,sx-7,sy+24,'#e8f4ff',2)}ctx.restore()}const p=drawPlane();drawHUD(p);if(XW&&phase==='approach'){const late=elapsed>=APPROACH_TIME-2.5,bx=box.x+box.w/2,by=box.y+box.h*.86;ctx.save();ctx.fillStyle=late?'rgba(255,214,120,.94)':'rgba(40,60,110,.66)';ctx.beginPath();ctx.roundRect(bx-170,by-20,340,38,16);ctx.fill();text(late?'🦶 디크랩! 조종간 가운데로':`🌬 옆바람 ${XWS>0?'→':'←'} · 크랩 ${Math.round(Math.abs(joy.loc)*14)}° 버티기`,bx,by+7,20,late?'#6a3d00':'#fff');ctx.restore()}if(phase!=='ready'&&!phase.startsWith('paused')){drawAvionics();drawStablePanel()}ctx.restore();drawTop();drawSide('loc');drawSide('gp');drawTopRightInfo();drawOverlay();drawButtons()}
 function tick(now){const dt=lastFrame?Math.min((now-lastFrame)/1000,.08):0;lastFrame=now;if(phase==='approach'||phase==='rollout'||phase==='goaround'||phase==='assisted'){advance(dt);if(noticeT>0)noticeT-=dt}
  const k=1-Math.exp(-dt*7),kj=1-Math.exp(-dt*18),kp=1-Math.exp(-dt*1.5);
  render.loc+=(loc-render.loc)*k;render.gp+=(gp-render.gp)*k;render.jloc+=(joy.loc-render.jloc)*kj;render.jgp+=(joy.gp-render.jgp)*kj;

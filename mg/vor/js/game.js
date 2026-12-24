@@ -17,6 +17,11 @@ const signedRadialDeviation=()=>{let d=((radial()-SELECTED_RADIAL+540)%360)-180;
 const SECTOR_MIN_W=.95*(window.MG&&MG.target||1);const sectorHalf=()=>Math.max(SECTOR_HALF_DEG,Math.atan2(SECTOR_MIN_W,Math.max(s.z,.05))/R);
 const withinSector=()=>s.z>0&&Math.abs(signedRadialDeviation())<=sectorHalf();
 const desiredAlt=()=>Math.max(105,160+s.z*96);
+/* 12/25 단계 장치 · 📡 DME 체크포인트 (MG.mx==='dme'): 관제가 'DME ○○에서 고도 ○○ 이하/이상'을 지시. 그 거리를 지날 때 고도를 맞췄으면 ✓, 아니면 −40점. 지도에 다음 지점 고리가 그려짐 */
+const DMEC=[{d:40,op:'<',a:4600},{d:24,op:'>',a:2000},{d:12,op:'<',a:1500},{d:6,op:'>',a:550}];
+const dmeOn=()=>!!(window.MG&&MG.mx==='dme');
+const dmeNext=()=>{if(!dmeOn())return null;if(!s.dc)s.dc=DMEC.map(o=>({...o}));return s.dc.find(o=>!o.done)||null};
+const dmeTxt=o=>`DME ${o.d}에서 ${o.a.toLocaleString()}ft ${o.op==='<'?'이하':'이상'}`;
 function resize(){const b=canvas.getBoundingClientRect();W=Math.max(10,b.width);H=Math.max(10,b.height);ratio=Math.min(1.6,window.devicePixelRatio||1);const w=Math.round(W*ratio),h=Math.round(H*ratio);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}c.setTransform(ratio,0,0,ratio,0,0)}
 function music(freq=640,dur=.26,vol=.015){if(!sound)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(freq,ac.currentTime);g.gain.setValueAtTime(0.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(vol,ac.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur+.02)}catch(e){}}
 
@@ -286,7 +291,8 @@ function windEffects(){
  if(controlFx>0){const a=clamp(controlFx/.23,0,1);c.beginPath();c.arc(p.x,p.y,32+(1-a)*19,0,TAU);c.lineWidth=2.5*a;c.strokeStyle=`rgba(255,247,202,${a*.75})`;c.stroke()}
  c.restore();
 }
-function draw(){const b=center();landscape();airport();radioWaves();radioBase();windEffects();aircraft();if(markTime>0){const alpha=clamp(markTime/2,0,1);c.fillStyle=`rgba(41,70,85,${.77*alpha})`;c.beginPath();c.roundRect(W*.35,H*.17,W*.30,34,10);c.fill();c.fillStyle='#fffbe7';c.font='900 15px Jua, Jua, sans-serif';c.textAlign='center';c.fillText(markText,W*.5,H*.17+22)}
+function dmeRing(){const cp=dmeNext();if(!cp)return;const a=center(),D=pos(DME_STATION.x,DME_STATION.z),r=cp.d*a.sc;if(r>Math.max(W,H)*3)return;c.save();c.setLineDash([10,8]);c.lineWidth=3;c.strokeStyle='rgba(191,100,121,.75)';c.beginPath();c.arc(D.x,D.y,r,0,TAU);c.stroke();c.setLineDash([]);const p=pos(DME_STATION.x,DME_STATION.z+cp.d);c.font='900 13px Jua, sans-serif';c.textAlign='center';const t=`DME ${cp.d} · ${cp.op==='<'?'≤':'≥'}${cp.a.toLocaleString()}ft`;const w=c.measureText(t).width+14;c.fillStyle='rgba(255,245,234,.92)';c.beginPath();c.roundRect(p.x-w/2,p.y-12,w,22,9);c.fill();c.fillStyle='#a54a63';c.fillText(t,p.x,p.y+4);c.restore()}
+function draw(){const b=center();landscape();airport();radioWaves();radioBase();dmeRing();windEffects();aircraft();if(markTime>0){const alpha=clamp(markTime/2,0,1);c.fillStyle=`rgba(41,70,85,${.77*alpha})`;c.beginPath();c.roundRect(W*.35,H*.17,W*.30,34,10);c.fill();c.fillStyle='#fffbe7';c.font='900 15px Jua, Jua, sans-serif';c.textAlign='center';c.fillText(markText,W*.5,H*.17+22)}
  const vignette=c.createLinearGradient(0,0,0,H);vignette.addColorStop(0,'#2b597020');vignette.addColorStop(1,'#2b5c7008');c.fillStyle=vignette;c.fillRect(0,0,W,H);
 }
 function evaluate(){
@@ -297,14 +303,14 @@ function evaluate(){
  const gates=Math.round(clamp(s.gatePoints,0,200));
  const landing=s.landing?Math.round(120*clamp(1-s.touchdownError/.43,0,1)*clamp(1-s.touchdownAltError/550,0,1)):0;
  const stability=Math.round(clamp(80-s.jerks*4.8-s.turnWear*1.15,0,80));
- const penalty=Math.min(420,s.failedAttempts*70+Math.round(s.offSectorTotal*10));let total=Math.max(0,track+altitude+gates+landing+stability-penalty);
+ const penalty=Math.min(420,s.failedAttempts*70+Math.round(s.offSectorTotal*10)+(s.dmeMiss||0)*40);let total=Math.max(0,track+altitude+gates+landing+stability-penalty);
  if(!s.landing)total=Math.min(total,720);
  let stars=window.MG&&MG.half?MG.half(total,[450,540,620,700,775,840,900,940,975]):(total>=975?5:total>=900?4:total>=775?3:total>=620?2:1);if(stars>=5&&s.failedAttempts>0)stars=4.5;
  return{track,altitude,gates,landing,stability,penalty,total,stars};
 }
 function score(){const r=evaluate();const titles=['새싹 조종사','성장하는 조종사','안정적인 조종사','능숙한 조종사','하늘길 마스터'];
  $('title').textContent=s.landing?'🛬 안전하게 도착했습니다!':'✈ 항법 비행 종료';
- $('description').innerHTML=`<div class="result-points">${r.total}<small> / 1,000점</small></div><div class="result-stars">${window.MG&&MG.starHTML?MG.starHTML(r.stars):'★'.repeat(r.stars)}</div><b>${titles[Math.max(0,Math.ceil(r.stars)-1)]}</b><div class="score-grid"><span>🧭 항로 정확도</span><strong>${r.track} / 400</strong><span>📏 고도 유지</span><strong>${r.altitude} / 200</strong><span>📡 VOR/DME 지점</span><strong>${r.gates} / 200</strong><span>🛬 착륙 정밀도</span><strong>${r.landing} / 120</strong><span>🍃 조종 안정성</span><strong>${r.stability} / 80</strong><span>⚠ 항로 이탈 ${s.offSectorTotal.toFixed(1)}초 · 복행 ${s.failedAttempts}회</span><strong>−${r.penalty}점</strong></div><div class="grade-tip">별 5개: 975점 이상·복행 0회 / 별 4개: 900점 이상<br>최대 VOR 편차 ${s.maxSectorDeviation.toFixed(1)}° · 횡풍과 고도 이탈 점수 반영</div><div class="finish-note">${s.landing?'활주로에서 완전히 정지했습니다.':'활주로 중앙에 맞춰 다시 도전해 보세요.'}</div>`;
+ $('description').innerHTML=`<div class="result-points">${r.total}<small> / 1,000점</small></div><div class="result-stars">${window.MG&&MG.starHTML?MG.starHTML(r.stars):'★'.repeat(r.stars)}</div><b>${titles[Math.max(0,Math.ceil(r.stars)-1)]}</b><div class="score-grid"><span>🧭 항로 정확도</span><strong>${r.track} / 400</strong><span>📏 고도 유지</span><strong>${r.altitude} / 200</strong><span>📡 VOR/DME 지점</span><strong>${r.gates} / 200</strong><span>🛬 착륙 정밀도</span><strong>${r.landing} / 120</strong><span>🍃 조종 안정성</span><strong>${r.stability} / 80</strong>${dmeOn()?`<span>📡 DME 체크포인트</span><strong>${(s.dc||[]).filter(o=>o.ok).length} / ${DMEC.length}</strong>`:''}<span>⚠ 항로 이탈 ${s.offSectorTotal.toFixed(1)}초 · 복행 ${s.failedAttempts}회${s.dmeMiss?` · DME 놓침 ${s.dmeMiss}`:''}</span><strong>−${r.penalty}점</strong></div><div class="grade-tip">별 5개: 975점 이상·복행 0회 / 별 4개: 900점 이상<br>최대 VOR 편차 ${s.maxSectorDeviation.toFixed(1)}° · 횡풍과 고도 이탈 점수 반영</div><div class="finish-note">${s.landing?'활주로에서 완전히 정지했습니다.':'활주로 중앙에 맞춰 다시 도전해 보세요.'}</div>`;
  if(window.MG){if(s.landing&&r.stars>=2)MG.pass(r.total,'VOR/DME 비행 '+r.total+'점 · 별 '+r.stars.toFixed(1));else if(s.landing&&r.stars>=1)MG.hard('착륙은 했지만 기준(별 2개)보다 거칠었어요. 하드랜딩이에요.','vor');else MG.goaround(s.landing?'이 정도로 흔들리면 내리지 말고 고어라운드가 정답이었어요.':'공항까지 안정적으로 오지 못했어요.')}$('go').textContent='↻ 다시 비행하기';$('popup').hidden=false;active=false;done=true;engineSound();music(720,.55,.025)
 }
 
@@ -414,6 +420,7 @@ function update(dt){if(!active||paused||done)return;
  }
  if(s.z<25&&s.z>-1.85){s.history.push([Math.abs(signedRadialDeviation())*SECTOR_HALF_DEG/sectorHalf(),Math.abs(s.alt-target)]);if(s.history.length>2400)s.history.shift();}
  for(const gate of [20,12,6,3]){if(dme()<=gate&&!s.passing[gate]){s.passing[gate]=true;const ok=withinSector()&&Math.abs(s.alt-target)<550;if(ok)s.passed++;const precise=Math.abs(signedRadialDeviation())<1.2&&Math.abs(s.alt-target)<160;const good=Math.abs(signedRadialDeviation())<3.2&&Math.abs(s.alt-target)<350;const add=!ok?0:precise?50:good?38:24;s.gatePoints+=add;flash(add?`✧ ${gate} NM 게이트 +${add}점!`:`${gate} NM 통과 · 정확도 미달`)}}
+ {const cp=dmeNext();if(cp&&s.clock<.6&&!s.dmeHi){s.dmeHi=1;flash('📡 관제: '+dmeTxt(cp))}if(cp&&dme()<=cp.d){cp.done=1;const ok=cp.op==='<'?s.alt<=cp.a+60:s.alt>=cp.a-60;cp.ok=ok;if(!ok)s.dmeMiss=(s.dmeMiss||0)+1;flash(ok?`✓ DME ${cp.d} 체크포인트 통과!`:`✗ DME ${cp.d} 고도 미달 −40`);ok?music(880,.25,.02):toneFx(300,.25,.02,'triangle');const nx=dmeNext();if(nx)setTimeout(()=>flash('📡 다음: '+dmeTxt(nx)),2400)}}
  heightCallouts(prevAlt);updateThreatSounds();if(treeContact()){goAround("나무 위로 너무 낮게 접근했어요");setHUD();return;}
  if(s.z<=-1.85){s.touchdownError=Math.abs(s.x);s.touchdownAltError=Math.abs(s.alt-target);s.landing=s.touchdownError<.31&&s.touchdownAltError<105&&s.alt<185&&Math.abs(s.heading-180)<14&&s.offSectorSec<1.5;if(s.landing){s.roll=true;s.rollClock=0;s.stopHold=0;s.rollStartZ=-1.85;s.groundSpeed=.42;s.z=-1.85;s.heading=180;s.alt=0;touchdownSound();speak('Touchdown',false);flash('🛬 활주로 접지! 점점 느려집니다')}else{goAround('활주로를 벗어나 나무 위로 접근했어요');setHUD();return}}
  setHUD()}
@@ -435,6 +442,7 @@ function setHUD(){
  $('navHint').classList.toggle('danger',off);
  $('navHint').textContent=s.goAround?'✈ 복행 · 새로운 접근을 준비합니다':s.roll?'✅ 활주로 감속 중':off?`⚠ 부채꼴 밖! ${s.x>0?'왼쪽':'오른쪽'}으로 수정 (${s.offSectorSec.toFixed(1)}/7.5초)`:
     ad>450?'▼ 목표 강하선보다 높아요':ad< -350?'▲ 너무 낮아요 · 상승하세요':deg>2.5?`↶↷ VOR 중심선으로 조정 (${deg.toFixed(1)}°)`:'✓ 고정 VOR 방위 안에 있습니다';
+ {const cp=dmeNext();if(cp&&!s.goAround&&!s.roll&&!off){const ok=cp.op==='<'?s.alt<=cp.a:s.alt>=cp.a;$('navHint').textContent=`📡 ${dmeTxt(cp)} · 지금 ${d.toFixed(1)} NM ${ok?'✓':cp.op==='<'?'▼ 내려요':'▲ 올려요'}`}}
  $('msg').textContent=s.goAround?`↗ 복행 중 · ${Math.ceil(Math.max(0,4.4-s.goClock))}초 후 재접근`:s.roll?(s.groundSpeed>0?`🛬 감속 중 · 속도 ${Math.round(100*s.groundSpeed/.42)}% → 0%`:'✅ 활주로 완전 정지'):
    off?`⚠ VOR 항로 이탈! ${s.x>0?'◀ 왼쪽으로 선회':'오른쪽으로 선회 ▶'}`:ad>450?'▼ 하강 조작으로 목표 고도 따라가기':ad< -350?'▲ 상승 조작으로 고도 회복':'✦ 항로 유지 중 · 횡풍 주의';
  updateAltimeter();const wkt=Math.round(Math.abs(s.wind)*270);
