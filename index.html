@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v274';
+var BUILD='newmap-v275';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -2598,6 +2598,8 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     }},
    anvil(v){if(!init())return;/* 모루: 쇠가 '깡-' 울리는 여러 배음(정수배가 아니라 진짜 쇠 같음) */const t=C.currentTime;[[1,1],[2.76,.5],[5.4,.25],[8.9,.12]].forEach(([r,a])=>tone(t,1180*r,1180*r*.995,.9/r+.15,.11*a*v));noise(t,.04,'highpass',3000,4000,1,.001,.12*v)},
    ding(v){if(!init())return;/* 다 됐어요: 작은 오븐 종 */const t=C.currentTime;tone(t,1568,1568,.9,.09*v);tone(t,3136,3136,.4,.02*v);tone(t+.16,2093,2093,1.1,.08*v)},
+   det(v,f){if(!init())return;/* 12/24 FOD 탐지기 '삐' (가까울수록 높고 잦음) */const t=C.currentTime;tone(t,f,f,.07,.045*v,'triangle');tone(t,f*2,f*2,.04,.012*v)},
+   fanfare(v){if(!init())return;/* 점검 끝: 짧은 3음 */const t=C.currentTime;[[784,0],[988,.12],[1319,.24]].forEach(([f,d])=>{tone(t+d,f,f,.45,.07*v,'triangle');tone(t+d,f*2,f*2,.2,.015*v)})},
    done(){if(!init())return;const t=C.currentTime;tone(t,880,880,.25,.16);tone(t+.13,1320,1320,.4,.14)},
    no(){if(!init())return;const t=C.currentTime;tone(t,240,180,.22,.15,'triangle')},
    burn(){if(!init())return;const t=C.currentTime;tone(t,400,200,.5,.12,'square')}}})();
@@ -3167,11 +3169,18 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   while(made<cnt&&tries++<300){const R=Math.random()<.6?R2[0]:R2[1+Math.floor(Math.random()*(R2.length-1))];const x=R.x0+6+Math.random()*(R.x1-R.x0-12),z=R.z+(Math.random()-.5)*(R.w-3);
    if(FODS.some(f=>!f.got&&Math.hypot(f.x-x,f.z-z)<12))continue;let r=Math.random(),k=0;for(;k<2;k++){r-=FK[k][1];if(r<0)break}
    const o=mk[k]();o.scale.setScalar(2.3);const y=groundLv(x,z)*TS+.06;o.position.set(x,y,z);o.rotation.y=Math.random()*6.28;o.traverse(q=>{if(q.isMesh)q.castShadow=true});S.add(o);
-   FODS.push({x,z,y,k,o,got:0,urg:urg?Date.now()+3*60e3:0,silver:FSTAGE>=2&&Math.random()<.05});made++}return made};
+   FODS.push({x,z,y,k,o,got:0,urg:urg?Date.now()+3*60e3:0,silver:FSTAGE>=2&&Math.random()<.05});made++}if(!urg&&made){FDX.n0=made;FDX.t=0;FDX.on=0;FDX.done=0}return made};
+ /* 12/24 FOD 고도화 ①: 밤엔 손전등 거리(16m)에서만 반짝 → '탐지기' 삐 소리(가까울수록 높고 잦음)로 찾기 · 위쪽 점검 표(남은 개수·걸린 시간·신호 막대) · 다 주우면 결과 카드(시간 별점·최고 기록·별 보상) */
+ const FDX={n0:0,t:0,on:0,bp:0,done:0};let FDH=null,FDR=null;
+ const fodHud=()=>{if(FDH)return FDH;FDH=document.createElement('div');FDH.id='fodhud';document.body.appendChild(FDH);const st=document.createElement('style');st.textContent='#fodhud{position:fixed;z-index:8;left:50%;top:calc(46px + env(safe-area-inset-top));transform:translateX(-50%);display:none;padding:4px 14px;border-radius:999px;background:rgba(36,28,78,.62);border:2px solid rgba(255,255,255,.75);font:600 12px Jua,system-ui,sans-serif;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.35)}#fodhud .sg{display:inline-block;margin-left:8px;letter-spacing:1px}#fodhud .sg i{display:inline-block;width:5px;margin-right:2px;border-radius:2px;background:rgba(255,255,255,.28);vertical-align:-1px}#fodhud .sg i.on{background:#ffd36b;box-shadow:0 0 6px #ffd36b}#fodres{position:fixed;z-index:32;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s;min-width:240px;padding:14px 22px;border-radius:24px;background:linear-gradient(160deg,#f6f0ff,#e2f6ff);border:3px solid #fff;box-shadow:0 8px 24px rgba(70,50,160,.3);text-align:center;font:13px Jua,system-ui,sans-serif;color:#4a3b80}#fodres.on{opacity:1;transform:translate(-50%,-50%) scale(1)}#fodres b{display:block;font-size:17px;margin-bottom:4px}#fodres .st{font-size:26px;color:#f0b43a;letter-spacing:4px;margin:4px 0}#fodres small{display:block;color:#7a6fb0;margin-top:4px}';document.head.appendChild(st);return FDH};
+ const fodFmt=t=>{const m=Math.floor(t/60),s2=Math.floor(t%60);return (m<10?'0':'')+m+':'+(s2<10?'0':'')+s2};
+ const fodResult=()=>{FDX.done=1;const t=FDX.t,n=FDX.n0||0,star=t<=150?3:t<=300?2:1;let best=0;try{best=+localStorage.getItem('fodBest')||0}catch(e){}const nb=!best||t<best;if(nb)try{localStorage.setItem('fodBest',String(Math.round(t)))}catch(e){}
+  const rw=star===3?2:star===2?1:0;if(rw){BAG['구리 스크랩']=(BAG['구리 스크랩']||0)+rw;touch('구리 스크랩')}XP(star*2,'FOD');SND.fanfare(1);try{window.__face&&window.__face(star===3?'surprise':'blink',1300,{force:1})}catch(e){}
+  if(!FDR){FDR=document.createElement('div');FDR.id='fodres';document.body.appendChild(FDR)}fodHud();FDR.innerHTML=`<b>✈️ 오늘 밤 FOD 점검 끝!</b>${n}개 모두 주웠어요 · ${fodFmt(t)}<div class="st">${'★'.repeat(star)}${'☆'.repeat(3-star)}</div>${rw?`보너스 구리 스크랩 +${rw}`:'2분 30초 안에 끝내면 ★★★'}<small>${nb?'🎉 최고 기록!':'최고 기록 '+fodFmt(best)}</small>`;FDR.classList.add('on');setTimeout(()=>FDR.classList.remove('on'),4200)};
  const fodNear=()=>{let b=null,bd=3;for(const f of FODS){if(f.got)continue;const d=Math.hypot(P.x-f.x,P.z-f.z);if(d<bd){bd=d;b=f}}return b};
  const fodPick=f=>{if(f.got)return;f.got=1;XP(3,'FOD');bdAdd('fod');if(f.urg)bdAdd('fodU');f.anim=1e-4;const it=f.silver?'은 스크랩':FK[f.k][0];const n=1+(Math.random()<.15?1:0)+(f.urg?1:0);BAG[it]=(BAG[it]||0)+n;touch(it);SND.play('get',.55)||SND.done();popItem(new THREE.Vector3(f.x,f.y+1.4,f.z),it,n);
   for(let i=0;i<10;i++)NRM.emit({x:f.x,y:f.y+.2,z:f.z,vx:(Math.random()-.5)*2,vy:1+Math.random(),vz:(Math.random()-.5)*2,dr:.4,by:-6,gr:f.y,t:0,L:.5,s0:.12,s1:.05,r:.78,g:.78,b:.84,a:.8});
-  const left=FODS.filter(q=>!q.got).length;toast(f.urg?`⚠️ 긴급 FOD 수거! ${it} +${n} (보너스 포함)`:left?`🧹 FOD 수거! ${it} +${n} · 남은 FOD ${left}개`:`✈️ 오늘 밤 FOD 점검 완료! ${it} +${n} · 내일도 안전한 이착륙 👍`)};
+  const left=FODS.filter(q=>!q.got).length;if(!left&&!f.urg&&FDX.n0&&!FDX.done){fodResult();return}toast(f.urg?`⚠️ 긴급 FOD 수거! ${it} +${n} (보너스 포함)`:left?`🧹 FOD 수거! ${it} +${n} · 남은 FOD ${left}개`:`✈️ 오늘 밤 FOD 점검 완료! ${it} +${n} · 내일도 안전한 이착륙 👍`)};
  const fodStep=(t,dt)=>{if(!M.AIR)return;const night=fodNightNow()||/fod=night/.test(FH);
   const fodOn=evToday()==='fod'||/fod=/.test(FH);if(fodPrevN===null){fodPrevN=night;if(night&&fodOn)fodSpawn(FODN,0)}
   else if(night&&!fodPrevN){fodClear();const n=fodOn?fodSpawn(FODN,0):0;if(n)toast(`🌙 마지막 비행이 끝났어요. 활주로 FOD 점검 시간! (${n}개)`);fodPrevN=1}
@@ -3181,9 +3190,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    if(fodUrgDay!==fodDayN&&(force||(fodOn&&(rain>.35||wind>.7)&&Math.random()<dt/90))){/* 긴급 FOD도 FOD 날에만 */fodUrgDay=fodDayN;const n=fodSpawn(1+(Math.random()<.4?1:0),1);if(n){toast(`⚠️ 긴급 FOD ${n}개! ${rain>.35?'비바람':'바람'}에 활주로로 뭔가 날아왔어요. 비행기가 오기 전에!`);SND.play('ready',.5)}}
    for(const f of FODS)if(f.urg&&!f.got&&Date.now()>f.urg){S.remove(f.o);f.got=1;toast('🚒 선우진이 긴급 FOD를 대신 치웠어요')}}
   for(const f of FODS){if(f.anim){f.anim+=dt;const u=f.anim/.45;f.o.position.y=f.y+Math.sin(Math.min(1,u)*Math.PI)*1.1;f.o.rotation.y+=dt*10;f.o.scale.setScalar(2.3*Math.max(0,1-u*u));if(u>=1){S.remove(f.o);f.anim=0}continue}
-   if(f.got)continue;const d=Math.hypot(P.x-f.x,P.z-f.z);/* 반짝: 밤엔 더 자주 (활주로등·손전등에 비친 느낌) */if(d<70&&Math.random()<dt*(night?1.6:.6))ADD.emit({x:f.x+(Math.random()-.5)*.6,y:f.y+.35,z:f.z+(Math.random()-.5)*.6,vx:0,vy:.25,vz:0,dr:1,by:0,t:0,L:.45,s0:.05,s1:.32,r:1,g:.95,b:.75,a:1});
+   if(f.got)continue;const d=Math.hypot(P.x-f.x,P.z-f.z);/* 반짝: 밤엔 더 자주 (활주로등·손전등에 비친 느낌) */if(d<(night?16:70)&&Math.random()<dt*(night?(d<6?4:1.6):.6))ADD.emit({x:f.x+(Math.random()-.5)*.6,y:f.y+.35,z:f.z+(Math.random()-.5)*.6,vx:0,vy:.25,vz:0,dr:1,by:0,t:0,L:.45,s0:.05,s1:.32,r:1,g:.95,b:.75,a:1});
    if(f.urg){f.o.position.y=f.y+.08*Math.abs(Math.sin(t*5))}}
-  FODS.forEach((f,i)=>{if(f.got&&!f.anim&&f.o.parent===null)FODS[i]=null});for(let i=FODS.length-1;i>=0;i--)if(!FODS[i])FODS.splice(i,1)};
+  FODS.forEach((f,i)=>{if(f.got&&!f.anim&&f.o.parent===null)FODS[i]=null});for(let i=FODS.length-1;i>=0;i--)if(!FODS[i])FODS.splice(i,1);
+  {const L=FODS.filter(q=>!q.got&&!q.urg),A=M.AIR,RW=A&&A.RW;const onAir=RW&&P.x>RW.x0-30&&P.x<RW.x1+30&&Math.abs(P.z-RW.z)<RW.w/2+70;const act=night&&FDX.n0&&!FDX.done&&L.length&&onAir;const H=fodHud();
+   if(!act){if(H.style.display!=='none')H.style.display='none'}else{FDX.t+=dt;let nd=1e9;for(const q of L)nd=Math.min(nd,Math.hypot(P.x-q.x,P.z-q.z));const sig=nd<30?Math.max(1,Math.ceil(5*(1-nd/30))):0;
+    FDX.bp-=dt;if(sig&&FDX.bp<=0){FDX.bp=.14+nd/30*1.1;SND.det(.6+.4*(1-nd/30),620+(1-nd/30)*720)}
+    const h=`🔦 FOD 점검 <b>${FDX.n0-L.length}/${FDX.n0}</b> · ${fodFmt(FDX.t)}<span class="sg">${[1,2,3,4,5].map(i=>`<i class="${i<=sig?'on':''}" style="height:${4+i*2}px"></i>`).join('')}</span>`;if(H._h!==h){H._h=h;H.innerHTML=h}if(H.style.display!=='block')H.style.display='block'}}};
 
  /* ==== 새 쫓기 (아침 6~9시, 첫 비행 전) ====
     · 활주로에 새 떼 2~3무리. 종종거리며 쪼아 먹음
