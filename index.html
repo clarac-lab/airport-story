@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v296';
+var BUILD='newmap-v297';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -4458,12 +4458,13 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   if(say&&names.length)toast(`🎒 ${[...new Set(names)].join('·')} 앞에 누가 물건을 두고 갔대요`);return names.length};
  window.__lfPut=(k,x,z)=>{const o=XO.lost(k);o.position.set(x,nGy(x,z),z);S.add(o);LF.ground.push({k,x,z,o,at:'test'});return !!o.userData.m3};/* 확인용 */
  const lfNear=()=>{let b=null,bd=2.6;for(const q of LF.ground){const d=Math.hypot(P.x-q.x,P.z-q.z);if(d<bd){bd=d;b=q}}return b};
- const lfPick=q=>{S.remove(q.o);LF.ground.splice(LF.ground.indexOf(q),1);const d=LOSTD.find(x=>x[0]===q.k);const ow=NPC.find(n=>d&&n.k===d[3])||NPC[Math.floor(Math.random()*NPC.length)];LF.held.push({k:q.k,o:ow?ow.k:null});SND.play('get',.5)||SND.done();popItem(new THREE.Vector3(q.x,nGy(q.x,q.z)+1.6,q.z),q.k,1);
+ const lfPick=q=>{S.remove(q.o);LF.ground.splice(LF.ground.indexOf(q),1);const d=LOSTD.find(x=>x[0]===q.k);const ow=NPC.find(n=>d&&n.k===d[3])||NPC[Math.floor(Math.random()*NPC.length)];LF.held.push({k:q.k,o:ow?ow.k:null,d:npcDay});SND.play('get',.5)||SND.done();popItem(new THREE.Vector3(q.x,nGy(q.x,q.z)+1.6,q.z),q.k,1);
   toast(`🎒 ${q.k}을(를) 주웠어요! ${ow?ow.nm:'누군가'} 것 같아요 (머리 위 ❗)`)};
  const lfFor=n=>LF.held.find(h=>h.o===n.k);
  const lfLabel=n=>{const h=lfFor(n);return h?`💝 ${n.nm}에게 ${h.k} 돌려주기`:null};
- const lfGive=n=>{const h=lfFor(n);if(!h)return false;XP(15,'분실물 찾아 줌');bdAdd('lost');BD.lk[h.k]=1;LF.held.splice(LF.held.indexOf(h),1);const h0=n.hp;hSet(n,n.hp+HP.lost);const g=n.hp-h0;n.mode='talk';n.wait=6;SND.play('get',.6)||SND.done();
-  nbN=n;nbT=6;NBd.innerHTML=`<b>${n.nm}</b> ${g?'<span class="hh">♡ +'+g+'</span>':''}<br><img src="${lfImg(h.k)}" style="width:34px;vertical-align:middle"> ${h.k}! 찾고 있었어요. 고마워요!<div class="hh">${hearts(n)}</div>`;NBd.style.display='block';return true};
+ const lfGive=n=>{const h=lfFor(n);if(!h)return false;XP(15,'분실물 찾아 줌');bdAdd('lost');BD.lk[h.k]=1;LF.held.splice(LF.held.indexOf(h),1);const fast=h.d===npcDay;const h0=n.hp;hSet(n,n.hp+HP.lost+(fast?Math.round(HP.lost*.5):0));const g=n.hp-h0;n.mode='talk';n.wait=6;SND.play('get',.6)||SND.done();
+  /* 12/25 ✱ 고마움 답례: 코인 20 + 연구 노트 1(레시피 힌트 쪽지 재료). 주운 날 바로 돌려주면 호감 1.5배 */let thx='';try{const C=window.CAREER&&window.CAREER.get();if(C){C.coins=(C.coins||0)+20;window.CAREER.carHud&&window.CAREER.carHud()}BAG['연구 노트']=(BAG['연구 노트']||0)+1;touch('연구 노트');thx='<div class="hh">답례: 🪙 20 · 📓 연구 노트 1'+(fast?' · 금방 찾아 줘서 ♡ 더!':'')+'</div>'}catch(e){}
+  nbN=n;nbT=6;NBd.innerHTML=`<b>${n.nm}</b> ${g?'<span class="hh">♡ +'+g+'</span>':''}<br><img src="${lfImg(h.k)}" style="width:34px;vertical-align:middle"> ${h.k}! ${fast?'벌써 찾아 줬어요? ':''}찾고 있었어요. 고마워요!${thx}<div class="hh">${hearts(n)}</div>`;NBd.style.display='block';return true};
  /* 주인 머리 위 ❗ */
  const LFM=[];const lfMk=()=>{const g=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(.28,.8,.28),new THREE.MeshBasicMaterial({color:'#ffcf3f'}));m.position.y=.55;const d=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),m.material);g.add(m,d);return g};
  const lfStep=(t,dt)=>{if(!NPC.length)return;LF.t0+=dt;
