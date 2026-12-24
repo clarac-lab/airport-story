@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v288';
+var BUILD='newmap-v289';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1663,18 +1663,20 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    for(let z=z0;z<z1;z+=9)for(let x=x0;x<x1;x+=9){const jx=x+(Math.sin(x*12.9+z*7.1)*3),jz=z+(Math.cos(x*3.3-z*5.7)*3);if(siteOK(jx,jz))cand.push([jx,jz,Math.abs(Math.sin(jx*.37+jz*.71))])}
    cand.sort((a,b)=>a[2]-b[2]);const sites=[];for(const c of cand){if(sites.every(s=>Math.hypot(s[0]-c[0],s[1]-c[1])>42))sites.push(c);if(sites.length>=14)break}
    window.__aniSites=sites.length;const keys=Object.keys(SP).filter(k=>D[k]);const parts={};for(const k of keys)parts[k]=mkSpecies(k,D[k]);
-   /* 12/24 🐄 축사 옆 울타리(목장)에 6종을 다 모음: 축사 동쪽 24×20. 울타리는 나무 기둥+가로대 2줄, 남쪽 가운데 4m는 문(열려 있음). 동물은 울타리 안에서만 돌아다님 */
+   /* 12/24 🐄 동물마다 따로 울타리: 축사 동쪽에 작은 우리 3칸(닭·오리·돼지), 축사 뒤 양옆에 소·양, 서쪽 밭 옆에 염소. 우리마다 남쪽 가운데 3m 문. 동물은 자기 우리 안에서만 돌아다님 */
    const BN=(window.__MAP&&window.__MAP.BLD||[]).find(b=>b[0]==='축사');
-   if(BN){const PW=24,PH=20,pcx=BN[1]+BN[3]/2+3+PW/2,pcz=BN[2]-3,x0=pcx-PW/2,x1=pcx+PW/2,z0=pcz-PH/2,z1=pcz+PH/2,y=groundLv(pcx,pcz)*TS;window.__PEN={x0,x1,z0,z1};
-    const mt=new THREE.MeshLambertMaterial({color:new THREE.Color('#c97a3e').convertSRGBToLinear()}),mt2=new THREE.MeshLambertMaterial({color:new THREE.Color('#e9a25e').convertSRGBToLinear()});
-    const post=new THREE.BoxGeometry(.32,1.5,.32),SO=(window.SOLID=window.SOLID||[]);const gate=[pcx-2,pcx+2];
-    const side=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/2.4));for(let i=0;i<=n;i++){const px=ax+(bx-ax)*i/n,pz=az+(bz-az)*i/n;const m=new THREE.Mesh(post,mt);m.position.set(px,y+.75,pz);m.castShadow=true;S.add(m)}
-     for(const h of [.55,1.1]){const r=new THREE.Mesh(new THREE.BoxGeometry(az===bz?L:.14,.16,az===bz?.14:L),mt2);r.position.set((ax+bx)/2,y+h,(az+bz)/2);r.castShadow=true;S.add(r)}
-     SO.push({nm:'prop',x0:Math.min(ax,bx)-.25,x1:Math.max(ax,bx)+.25,z0:Math.min(az,bz)-.25,z1:Math.max(az,bz)+.25,door:[1e9,1e9]})};
-    side(x0,z1,x1,z1);side(x0,z0,x0,z1);side(x1,z0,x1,z1);side(x0,z0,gate[0],z0);side(gate[1],z0,x1,z0);
-    /* 자리: 3×2 칸에 한 종씩 */const cells=[];for(let j=0;j<2;j++)for(let i=0;i<3;i++)cells.push([x0+PW*(i+.5)/3,z0+PH*(j+.5)/2]);
-    keys.forEach((sp,si)=>{const c=cells[si%cells.length];for(let i=0;i<SP[sp].n;i++){const a=build(sp,parts[sp]);const x=c[0]+(i-1)*2.2,z=c[1]+((i*7)%3-1)*1.6;a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
-     AN.list.push(Object.assign(a,{sp,hx:c[0],hz:c[1],lv:groundLv(x,z),x,z,h:a.root.rotation.y,tx:x,tz:z,st:'idle',w:1+Math.random()*3,ph:Math.random()*6,gz:0,look:0,pen:1}))}});
+   if(BN){const mt=new THREE.MeshLambertMaterial({color:new THREE.Color('#c97a3e').convertSRGBToLinear()}),mt2=new THREE.MeshLambertMaterial({color:new THREE.Color('#e9a25e').convertSRGBToLinear()});
+    const post=new THREE.BoxGeometry(.3,1.4,.3),SO=(window.SOLID=window.SOLID||[]);window.__PEN=[];
+    const pen=(x0,z0,W,H)=>{const x1=x0+W,z1=z0+H,cx=x0+W/2,y=groundLv(cx,z0+H/2)*TS;
+     const side=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az);if(L<.2)return;const n=Math.max(1,Math.round(L/2.4));for(let i=0;i<=n;i++){const px=ax+(bx-ax)*i/n,pz=az+(bz-az)*i/n;const m=new THREE.Mesh(post,mt);m.position.set(px,y+.7,pz);m.castShadow=true;S.add(m)}
+      for(const h of [.5,1.05]){const r=new THREE.Mesh(new THREE.BoxGeometry(az===bz?L:.13,.15,az===bz?.13:L),mt2);r.position.set((ax+bx)/2,y+h,(az+bz)/2);r.castShadow=true;S.add(r)}
+      SO.push({nm:'prop',x0:Math.min(ax,bx)-.22,x1:Math.max(ax,bx)+.22,z0:Math.min(az,bz)-.22,z1:Math.max(az,bz)+.22,door:[1e9,1e9]})};
+     side(x0,z1,x1,z1);side(x0,z0,x0,z1);side(x1,z0,x1,z1);side(x0,z0,cx-1.5,z0);side(cx+1.5,z0,x1,z0);const R={x0,x1,z0,z1};window.__PEN.push(R);return R};
+    const bx=+BN[1],bz=+BN[2],bw=+BN[3],bd=+BN[4],ex=bx+bw/2+5,nz=bz+bd/2+9;
+    const PENS={sun_chicken:pen(ex,bz-14,10,18),waterdrop_duck:pen(ex+12,bz-14,10,18),moss_pig:pen(ex+24,bz-14,10,18),
+     star_cow:pen(bx-25,nz,12,14),cloud_sheep:pen(bx+12,nz,12,14),rainbow_goat:pen(bx-38,bz-33,12,16)};/* 축사 바로 뒤는 앞 시점에서 건물에 가려서 비움 */
+    let spare=0;keys.forEach(sp=>{let R=PENS[sp];if(!R){R=pen(ex+36+spare*12,bz-14,10,18);spare++}const cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2;for(let i=0;i<SP[sp].n;i++){const a=build(sp,parts[sp]);const x=cx+(i-1)*2.4,z=cz+((i*7)%3-1)*2.5;a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
+     AN.list.push(Object.assign(a,{sp,hx:cx,hz:cz,lv:groundLv(x,z),x,z,h:a.root.rotation.y,tx:x,tz:z,st:'idle',w:1+Math.random()*3,ph:Math.random()*6,gz:0,look:0,pen:R}))}});
     window.__aniSites=1;AN.ready=1;return}
    sites.forEach((st,si)=>{if(si>=keys.length*2)return;const sp=keys[si%keys.length],n=SP[sp].n-(si>=keys.length?1:0);
     for(let i=0;i<n;i++){const a=build(sp,parts[sp]);const x=st[0]+(i-1)*3.6,z=st[1]+((i*7)%3-1)*3;a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
@@ -1685,7 +1687,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    for(const a of AN.list){const dP=Math.hypot(P.x-a.x,P.z-a.z);a.root.visible=dP<140;if(dP>90)continue;const S2=SP[a.sp];a.ph+=dt;
     const near=dP<3.2;let mv=0;
     if(near){a.st='idle';a.w=Math.max(a.w,1.5)}
-    if(a.st==='idle'){a.w-=dt;if(a.w<=0&&!near){for(let k=0;k<6;k++){const r=2+Math.random()*5,t2=Math.random()*6.28,PN=a.pen&&window.__PEN;const x=PN?PN.x0+1.6+Math.random()*(PN.x1-PN.x0-3.2):a.hx+Math.cos(t2)*r,z=PN?PN.z0+1.6+Math.random()*(PN.z1-PN.z0-3.2):a.hz+Math.sin(t2)*r;if(PN||okAt(x,z,a.lv)){a.tx=x;a.tz=z;a.st='walk';break}}if(a.st!=='walk')a.w=1+Math.random()*2}
+    if(a.st==='idle'){a.w-=dt;if(a.w<=0&&!near){for(let k=0;k<6;k++){const r=2+Math.random()*5,t2=Math.random()*6.28,PN=a.pen;const x=PN?PN.x0+1.6+Math.random()*(PN.x1-PN.x0-3.2):a.hx+Math.cos(t2)*r,z=PN?PN.z0+1.6+Math.random()*(PN.z1-PN.z0-3.2):a.hz+Math.sin(t2)*r;if(PN||okAt(x,z,a.lv)){a.tx=x;a.tz=z;a.st='walk';break}}if(a.st!=='walk')a.w=1+Math.random()*2}
      a.gz+=(((a.ph%7)<3.5&&!near?1:0)-a.gz)*Math.min(1,dt*2)}
     else{const dx=a.tx-a.x,dz=a.tz-a.z,d=Math.hypot(dx,dz);if(d<.3){a.st='idle';a.w=2+Math.random()*4}else{const th=Math.atan2(dx,dz);let dh=Math.atan2(Math.sin(th-a.h),Math.cos(th-a.h));a.h+=dh*Math.min(1,dt*3);
       if(Math.abs(dh)<.6){const v=S2.spd*a.sc*.9*dt;const nx=a.x+Math.sin(a.h)*v,nz=a.z+Math.cos(a.h)*v;if(okAt(nx,nz,a.lv)&&Math.hypot(P.x-nx,P.z-nz)>1.6){a.x=nx;a.z=nz;mv=1}else{a.st='idle';a.w=1}}}a.gz*=1-Math.min(1,dt*4)}
