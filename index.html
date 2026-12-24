@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v294';
+var BUILD='newmap-v295';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -4166,7 +4166,15 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   for(const k of ['rod','bob','line'])if(FS[k]){fsS().remove(FS[k]);FS[k]=null}if(NF.ring)NF.ring.visible=false;if(NF.gl0){NF.gl0.visible=false;for(const m of NF.glp){m.userData.a=-1;m.visible=false}}if(NF.ar){NF.ar.visible=false;NF.glow.visible=false}if(NF.wa)NF.wa.visible=false;if(NF.bang)NF.bang.visible=false;if(FS.fishM)FS.fishM.visible=false;NFC.classList.remove('on');
   if(window.__fsFocus){window.__fsFocus.on=0;window.__fsFocus.off=0;window.__fsFocus.top=0}window.__fishLock=0;FCX.style.display='none';FS.st='idle';FS.e=null;FS.fishM=null;if(msg)toast(msg)};
  const fsClear=()=>{if(FS.cave)return fsClear0();fsCancel()};
- const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 누른 채 물 위로 끌어요',aim:'🎯 원하는 곳에서 손을 떼요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 당기는 중…',reveal:'✨ (누르면 넘기기)'}[FS.st]||'🎣 낚시하기');
+ /* ==== 🎣 낚시 기록 · 오늘의 대물 (12/25 ✱) ====
+    · 물고기마다 가장 큰 cm를 기록(localStorage 'fishBest') → 새 기록이면 🏆 알림
+    · 게임 하루마다 '오늘의 대물' 한 종(희귀도 🔵 이하)을 정함 → 그 물고기를 낚으면 코인 +60 (하루 한 번). 낚시 버튼에 표시 */
+ const fsTgt=()=>{const d=window.__GDAY?window.__GDAY():1,L=FISH.filter(f=>(f[4]|0)<=2);return L[(d*7+3)%L.length][0]};
+ const fsRecord=(f,cm)=>{let B={};try{B=JSON.parse(localStorage.getItem('fishBest')||'{}')}catch(e){}const old=B[f]||0;if(cm>old){B[f]=cm;try{localStorage.setItem('fishBest',JSON.stringify(B))}catch(e){}if(old)setTimeout(()=>toast(`🏆 ${f} 최고 기록! ${old}cm → ${cm}cm`),1400)}
+  const d=window.__GDAY?window.__GDAY():1;if(f===fsTgt()&&+(localStorage.getItem('fishTgtD')||-1)!==d){try{localStorage.setItem('fishTgtD',d)}catch(e){}try{const C=window.CAREER&&window.CAREER.get();if(C){C.coins=(C.coins||0)+60;window.CAREER.carHud&&window.CAREER.carHud()}}catch(e){}setTimeout(()=>{window.__mgCard?window.__mgCard('🎣 오늘의 대물!',`${f} ${cm}cm · 코인 +60`,0,'내일은 다른 물고기가 대물이에요'):toast(`🎣 오늘의 대물 ${f}! 코인 +60`)},2600)}};
+ window.__fishBest=()=>{try{return JSON.parse(localStorage.getItem('fishBest')||'{}')}catch(e){return {}}};
+ const fsTgtTxt=()=>{const d=window.__GDAY?window.__GDAY():1;return +(localStorage.getItem('fishTgtD')||-1)===d?'':` · 오늘의 대물: ${fsTgt()}`};
+ const fsLabel=()=>FS.cave?fsLabel0():({ready:'🎣 누른 채 물 위로 끌어요',aim:'🎯 원하는 곳에서 손을 떼요',fly:'🎣 …',wait:'🎣 기다리는 중…',bite:'❗ 낚아채기!',fight:'🎣 당기는 중…',reveal:'✨ (누르면 넘기기)'}[FS.st]||('🎣 낚시하기'+fsTgtTxt()));
  const fsCast=bi=>{FS.cave=0;/* 12/3: 동굴도 새 낚시 */const w=FS.pend&&FS.pend.w;if(!w)return;nfLoad();Object.assign(FS,{st:'ready',bi,px:P.x,pz:P.z,a:w.a,aimD:6,aimT:0});window.__fishLock=1;FCX.style.display='block';
   FS.rod=XO.rod();fsS().add(FS.rod);FS.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({length:24},()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:'#f6f3ff'}));FS.line.frustumCulled=false;FS.line.visible=false;fsS().add(FS.line);SND.play('open',.4);toast(bi>=0?`🪱 ${BAIT[bi][0]}를 달았어요. 🎣 버튼을 엄지로 누른 채 물 위 원하는 곳까지 끌어다 놓고 떼요`:'🎣 버튼을 엄지로 누른 채 물 위 원하는 곳까지 끌어다 놓고 떼요 (미끼 없이)')};
  const fsAct=()=>{if(FS.cave)return fsAct0();if(performance.now()-(FS.stkT||0)<400)return;/* 버튼을 끌어서 쓴 뒤 떼는 클릭은 무시 */if(FS.st==='idle'){fsOpen();return}if(FS.st==='wait'){toast('🎣 아직이에요. 찌가 쑥 잠기면 눌러요');return}if(FS.st==='bite'){nfFightStart();return}if(FS.st==='reveal'&&FS.rv&&FS.rv.ph==='show'){FS.rv.skip=1}};
@@ -4306,7 +4314,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const f=window.__fsFocus;f.on=1;f.top=0;f.x=(P.x+m.position.x)/2;f.z=(P.z+m.position.z)/2+.5;f.zt=.3+rv.disp*.018;
    if(u>=1){rv.ph='show';rv.t=0;NFC.classList.add('on');/* 이름·크기·희귀도·NEW·반짝이 한꺼번에 */const C2={0:[1,1,1],1:[.6,.85,1],2:[.78,.6,1],3:[1,.84,.35]}[rv.rar];const n=rv.rar>=3||rv.f==='황금잉어'||rv.f==='철갑상어'?40:20;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=1+Math.random()*rv.disp*.6;ADD.emit({x:D.x+Math.cos(a)*r,y:D.y+(Math.random()-.5)*rv.disp*.6,z:D.z+Math.sin(a)*r*.5,vx:Math.cos(a)*.6,vy:.6+Math.random(),vz:0,dr:.5,t:0,L:1.2+Math.random()*.8,s0:.32,s1:.04,r:C2[0],g:C2[1],b:C2[2],a:1})}nfSnd.chime(rv.rar>=3||rv.f==='황금잉어'||rv.f==='철갑상어')}return [m.position.x-.3,m.position.y,m.position.z]}
   if(rv.ph==='show'){m.position.copy(D);m.position.y+=Math.sin(rv.t*2.4)*.12;m.rotation.set(Math.sin(rv.t*1.8)*.06,-2.5+Math.sin(rv.t*1.3)*.12,0);m.userData.U.uA.value=.55+.3*Math.sin(rv.t*3);if(Math.random()<.25)ADD.emit({x:D.x+(Math.random()-.5)*rv.disp,y:D.y+(Math.random()-.3)*rv.disp*.5,z:D.z,vx:0,vy:.5,vz:0,dr:.2,t:0,L:.8,s0:.22,s1:.03,r:1,g:.95,b:.75,a:1});
-   if(rv.t>=rv.dur||rv.skip){/* 가방으로 (한 번만) */if(!rv.given){rv.given=1;const f=rv.f;BAG[f]=(BAG[f]||0)+1;touch(f);popItem(m.position.clone(),f,1);try{XP(5,'낚시');bdAdd('fish');BD.fk[f]=1}catch(e){}toast(`🐟 ${f} · 약 ${rv.cm}cm`)}m.visible=false;NFC.classList.remove('on');FS.e=null;fsCancel()}return [m.position.x-.3,m.position.y,m.position.z]}
+   if(rv.t>=rv.dur||rv.skip){/* 가방으로 (한 번만) */if(!rv.given){rv.given=1;const f=rv.f;BAG[f]=(BAG[f]||0)+1;touch(f);popItem(m.position.clone(),f,1);try{XP(5,'낚시');bdAdd('fish');BD.fk[f]=1}catch(e){}toast(`🐟 ${f} · 약 ${rv.cm}cm`);try{fsRecord(f,rv.cm)}catch(e){}}m.visible=false;NFC.classList.remove('on');FS.e=null;fsCancel()}return [m.position.x-.3,m.position.y,m.position.z]}
   return null};
  window.__nfDbg={start:(bi)=>{FS.pend={w:fsScan(P.x,P.z)};if(!FS.pend.w)return 'no water';fsCast(bi);return 'ready'},aim:(t)=>{nfDown();FS.aimT=t||.6},release:()=>nfUp(),bite:()=>{if(FS.e){FS.e.ph='bite';FS.st='bite';FS.e.t=0;nfBang().visible=true}},fight:()=>fsAct(),win:()=>{if(FS.e)FS.e.acc=99},st:()=>({st:FS.st,ph:FS.e&&FS.e.ph,f:FS.e&&FS.e.o.f,acc:FS.e&&FS.e.acc,need:FS.e&&FS.e.need,wrong:FS.e&&FS.e.wrong,used:FS.used,sh:NF.sh.length,T:FS.e&&FS.e.T})};/* 확인용 */
 
