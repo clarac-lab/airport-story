@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v276';
+var BUILD='newmap-v277';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -3747,6 +3747,9 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   off:{btn:['🔍 꺼진 등 살펴보기','💡 램프 갈기'],tip:['램프가 나갔어요. 새 램프로 갈아요.','새 램프로 갈았어요. 활주로 가장자리등은 흰색, 유도로등은 파란색이에요.'],fx:(s,i)=>{if(i===1&&s.o){S.remove(s.o);s.o=null;for(let k=0;k<10;k++)ADD.emit({x:s.x,y:.5,z:s.z,vx:(Math.random()-.5)*1.5,vy:.8+Math.random(),vz:(Math.random()-.5)*1.5,dr:1,by:0,t:0,L:.6,s0:.1,s1:.4,r:1,g:.97,b:.85,a:1})}}},
   dim:{btn:['🧽 렌즈 닦기'],tip:['먼지 낀 렌즈를 닦았어요. 밝기가 돌아왔어요.'],fx:s=>{if(s.o){S.remove(s.o);s.o=null}}}
  };
+ /* 12/24 활주로 이벤트 고도화③: 버튼 한 번에 끝나던 일을 '여러 번 톡톡' 하는 작은 손일로 (단계마다 횟수·소리·먼지가 다름) + 끝나면 걸린 시간으로 별·최고 기록 카드 */
+ const KTAP={crack:[[2,'chisel'],[4,'chisel']],debris:[[3,'rattle']],lampq:[[3,'tap']],nav:[[2,'beep']],snow:[[3,'rustle']],mu:[[1,'beep'],[3,'rattle']],off:[[1,'tap'],[3,'tap']],dim:[[4,'rustle']]};
+ const EVSTAR={quake:[120,240],snow:[240,420],lights:[90,180]};
  const EVN={quake:'🌏 지진 후 활주로 점검',snow:'❄ 활주로 제설 · 마찰 측정',lights:'💡 야간 활주로등 점검'};
  let EV=null,evBusy=0,evShake=0,evAC=null;const evGy=(x,z)=>groundLv(x,z)*TS;
  const evRW=()=>M.AIR&&M.AIR.RW;
@@ -3781,14 +3784,15 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const evQuakeSpots=()=>{const used=[];for(let i=0;i<2;i++){const [x,z]=evRnd(used);evSpot('crack',x,z,XO.crack())}for(let i=0;i<2;i++){const [x,z]=evRnd(used);evSpot('debris',x,z,XO.debris())}
   for(let i=0;i<2;i++){const [x,z]=evLamp(used);evSpot('lampq',x,z,XO.lampBroke())}const R=evRW();evSpot('nav',R.x1+9,R.z,null);
   EV.tip='흔들림이 멈췄어요. 비행기는 잠시 멈추고, 노란 표시가 있는 곳을 하나씩 점검해요.';toast('🚨 활주로 긴급 점검! 표시된 곳으로 가요');SND.play('ready',.5);EV.t=0};
- const evEnd=(ok,msg)=>{if(!EV)return;for(const s of EV.spots){if(s.o)S.remove(s.o);if(s.mk)S.remove(s.mk)}const id=EV.id,codes=EV.spots.filter(s=>s.k==='mu').map(s=>s.code||5);EV=null;EVH.style.display='none';evShake=0;R.domElement.style.transform='';
-  if(ok){bdAdd(id);XP(40,{quake:'지진 점검',snow:'제설',lights:'활주로등 점검'}[id]);const rw='항공 화물 할인권';BAG[rw]=(BAG[rw]||0)+1;touch(rw);SND.play('get',.6)||SND.done();
+ const evEnd=(ok,msg)=>{if(!EV)return;for(const s of EV.spots){if(s.o)S.remove(s.o);if(s.mk)S.remove(s.mk)}const id=EV.id,t0=EV.t||0,codes=EV.spots.filter(s=>s.k==='mu').map(s=>s.code||5);EV=null;EVH.style.display='none';evShake=0;R.domElement.style.transform='';
+  if(ok){try{const T=Math.round(t0),th=EVSTAR[id]||[120,240],star=T<=th[0]?3:T<=th[1]?2:1;let best=0;try{best=+localStorage.getItem('evBest_'+id)||0}catch(e){}const nb=!best||T<best;if(nb)try{localStorage.setItem('evBest_'+id,String(T))}catch(e){}const fm=x=>`${Math.floor(x/60)}분 ${x%60}초`;setTimeout(()=>{try{SND.fanfare(1)}catch(e){}window.__mgCard&&window.__mgCard({quake:'🌏 지진 점검 끝!',snow:'❄ 제설·마찰 측정 끝!',lights:'💡 활주로등 점검 끝!'}[id],`걸린 시간 ${fm(T)}`,star,nb?'🎉 최고 기록!':'최고 기록 '+fm(best))},900)}catch(e){}
+   bdAdd(id);XP(40,{quake:'지진 점검',snow:'제설',lights:'활주로등 점검'}[id]);const rw='항공 화물 할인권';BAG[rw]=(BAG[rw]||0)+1;touch(rw);SND.play('get',.6)||SND.done();
    const m={quake:'✅ 활주로 점검 끝! 이상 없음 → 운항 다시 시작 ✈️',snow:`📋 활주로 상태 보고: ${codes.join(' / ')} (3구간) → 이착륙 가능 ✈️`,lights:'✨ 활주로등 점검 끝! 오늘 밤 착륙도 안전해요'}[id];toast(m+' · 🎟 할인권 +1');EVH.style.display='block';EVH.innerHTML=`<b>${m}</b>`;setTimeout(()=>{if(!EV)EVH.style.display='none'},5000)}
   else if(msg)toast(msg)};
  const evActive=s=>!s.done&&s.lock==null;
  const evNear=()=>{if(!EV||EV.delay>0)return null;let b=null,bd=4;for(const s of EV.spots){if(!evActive(s))continue;const d=Math.hypot(P.x-s.x,P.z-s.z)-(s.k==='snow'?1.5:0);if(d<bd){bd=d;b=s}}return b};
- const evLabel=s=>evBusy>0?'⏳ 하는 중…':KD[s.k].btn[Math.min(s.step,KD[s.k].btn.length-1)];
- const evAct=s=>{if(evBusy>0||!EV)return;evBusy=.75;SND.play('tap',.5);for(let i=0;i<8;i++)NRM.emit({x:s.x+(Math.random()-.5),y:s.y+.3,z:s.z+(Math.random()-.5),vx:(Math.random()-.5)*1.5,vy:.6+Math.random(),vz:(Math.random()-.5)*1.5,dr:.6,by:-4,gr:s.y,t:0,L:.6,s0:.15,s1:.3,r:.85,g:.83,b:.8,a:.6});
+ const evLabel=s=>{const b=KD[s.k].btn[Math.min(s.step,KD[s.k].btn.length-1)],kt=(KTAP[s.k]||[])[s.step],n=kt?kt[0]:1;return n>1?`${b} ${'●'.repeat(s.tp||0)}${'○'.repeat(n-(s.tp||0))}`:b};
+ const evAct=s=>{if(evBusy>0||!EV)return;const kt=(KTAP[s.k]||[])[s.step]||[1,'tap'];s.tp=(s.tp||0)+1;try{SND.kind(kt[1],1)}catch(e){}if(s.tp<kt[0]){evBusy=.14;for(let i=0;i<5;i++)NRM.emit({x:s.x+(Math.random()-.5),y:s.y+.3,z:s.z+(Math.random()-.5),vx:(Math.random()-.5)*1.2,vy:.5+Math.random(),vz:(Math.random()-.5)*1.2,dr:.6,by:-4,gr:s.y,t:0,L:.5,s0:.12,s1:.25,r:.85,g:.83,b:.8,a:.6});return}s.tp=0;evBusy=.75;SND.play('tap',.5);for(let i=0;i<8;i++)NRM.emit({x:s.x+(Math.random()-.5),y:s.y+.3,z:s.z+(Math.random()-.5),vx:(Math.random()-.5)*1.5,vy:.6+Math.random(),vz:(Math.random()-.5)*1.5,dr:.6,by:-4,gr:s.y,t:0,L:.6,s0:.15,s1:.3,r:.85,g:.83,b:.8,a:.6});
   setTimeout(()=>{if(!EV||!EV.spots.includes(s))return;const K=KD[s.k],i=s.step;s.tipNow=null;if(K.fx)K.fx(s,i);evTip(s.tipNow||K.tip[i]);s.step++;if(s.step>=s.need){s.done=1;if(s.mk){S.remove(s.mk);s.mk=null}SND.play('start',.45)||SND.pop(1)}evDraw();
    if(EV.spots.every(q=>q.done))evEnd(1)},700)};
  const evCount=()=>{const S2=EV.spots;if(EV.id==='snow'){const b=S2.filter(s=>s.k==='mu');return `제설 ${(EV.frac||[0,0,0]).map(f=>Math.min(100,Math.round(f*100))+'%').join(' · ')} · 마찰 측정 ${b.filter(s=>s.done).length}/${b.length}`}return `점검 ${S2.filter(s=>s.done).length}/${S2.length}`};
