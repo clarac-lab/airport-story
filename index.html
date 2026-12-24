@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v292';
+var BUILD='newmap-v293';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -3598,7 +3598,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   /* 12/4 하루 첫 대화: 조건 맞는 선택형 대화 주제가 있으면 대화창으로 → 끝나면 하트·선물 말풍선 */
   const q=gain&&tkPick(n);if(q){tkRun(n,q).then(()=>npcBubble(n,gain,'또 이야기해요!'));return}npcBubble(n,gain,npcLine(n))};
  const npcBubble=(n,gain,line)=>{nbN=n;nbT=7;const gs=gWeek(),gc=(n.gw&&n.gw[0]===gs)?n.gw[1]:0,gTxt=n.gd===npcDay?' (오늘 줬어요)':gc>=HP.giftWeek?' (이번 주 2번 줬어요)':'';
-  NBd.innerHTML=`<b>${n.nm}</b>${gain?` <span class="hh">♡ +${gain}</span>`:''}<br>${line}<div class="hh">${hearts(n)}</div><button id="nbG">🎁 선물하기${gTxt}</button><button id="nbF">${n.fol?'👋 이제 가도 돼요':'🚶 같이 다니자'}</button>`;NBd.style.display='block';SND.play('tap',.4);{const fb=document.getElementById('nbF');if(fb)fb.onclick=()=>folToggle(n)}
+  NBd.innerHTML=`<b>${n.nm}</b>${gain?` <span class="hh">♡ +${gain}</span>`:''}<br>${line}<div class="hh">${hearts(n)}</div><button id="nbG">🎁 선물하기${gTxt}</button><button id="nbF">${n.fol?'👋 이제 가도 돼요':'🚶 같이 다니자'}</button>${rqBtn(n)}`;NBd.style.display='block';SND.play('tap',.4);{const fb=document.getElementById('nbF');if(fb)fb.onclick=()=>folToggle(n)}{const rb=document.getElementById('nbR');if(rb)rb.onclick=()=>rqDo(n)}
   const gb=document.getElementById('nbG');gb.onclick=()=>{if(n.gd===npcDay){toast('오늘은 이미 선물했어요');return}const g2=(n.gw&&n.gw[0]===gWeek())?n.gw[1]:0;if(g2>=HP.giftWeek){toast(`${n.nm}에겐 이번 주에 선물을 두 번 했어요 (게임 7일마다 2번)`);return}
    const it=Object.keys(BAG).filter(k=>BAG[k]>0).sort((a,b)=>BAG[b]-BAG[a]).slice(0,8);
    if(!it.length){toast('줄 물건이 없어요');return}nbT=12;NBd.innerHTML=`<b>${n.nm}</b>에게 뭘 줄까요?<div class="gl">${it.map(k=>`<button data-k="${k}">${ICON[k]||''} ${k}${window.__COOKED&&window.__COOKED.has(k)?' '+'★'.repeat(window.qStarOf(k)):''} ×${BAG[k]}</button>`).join('')}</div>`;
@@ -3676,6 +3676,34 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   woojin:{love:['치킨라이스','스테이크'],like:['오렌지주스','생선구이','달걀']},haru:{love:['딸기라떼','꿀 팬케이크'],like:['당근 케이크','딸기 케이크','딸기','꿀우유']},
   astro2:{love:['별빛 꿀쿠키','건조 딸기'],like:['건조 사과','건조 블루베리','별빛버섯 주먹밥']},ham:{love:['생선구이','훈제 생선'],like:['구리선','오렌지 마멀레이드','지렁이 미끼']},
   sty:{love:['디저트 박스','딸기 케이크'],like:['라벤더버섯','라즈베리 타르트','크림라떼']},sky:{love:['허니라떼','별빛버섯 주먹밥'],like:['아메리카노','건조 오렌지','꿀']}};
+ /* ==== 📦 주민 부탁 (12/25 ✱ 새 설정) ====
+    · 게임 하루마다 주민 3명이 부탁을 하나씩 해요 (그 사람이 좋아하는 것 + 새 요리·작물 중에서). 아침에 알림
+    · 말을 걸면 말풍선에 '📦 부탁 들어주기' → 가방에 있으면 바로 건네줌
+    · 보상: 코인(물건값 ×1.6 + 20) + 호감(좋아함만큼). 작물 부탁엔 '풍성한 작물'이 2개로 쳐지고, 풍성으로 채우면 호감 2배
+    · 저장: localStorage 'npcReq' = {d:날, r:{주민:[물건,개수,끝남]}} */
+ const RQ_DISH=['쿠키','주먹밥','팝콘','감자튀김','핫초코','녹차라떼','떡','허니 토스트','콘수프','호박죽','샌드위치','딸기 쿠키','커스터드 푸딩','된장국'];
+ const RQ_CROP=['감자','당근','옥수수','토마토','딸기','호박','양배추','고추','포도','마늘','양파','밀'];
+ const rqKnown=k=>{const S2=window.__sell;return RQ_CROP.includes(k)||(S2&&(S2.air.includes(k)||S2.gen.includes(k)))};
+ const rqLoad=()=>{let o=null;try{o=JSON.parse(localStorage.getItem('npcReq')||'null')}catch(e){}if(o&&o.d===npcDay)return o;
+  const ks=Object.keys(GPREF).filter(k=>NPCDEF.some(d=>d[0]===k)),pick=[],r={};/* 주민 목록(취향 표)에서 고름 */let sd=npcDay*977+13;const rnd=()=>{sd=(sd*1103515245+12345)&0x7fffffff;return sd/0x7fffffff};
+  while(pick.length<Math.min(3,ks.length)){const k=ks[Math.floor(rnd()*ks.length)];if(!pick.includes(k))pick.push(k)}
+  for(const k of pick){const p=GPREF[k]||{},pool=[...(p.love||[]),...(p.like||[])].filter(rqKnown).concat(RQ_DISH,RQ_CROP);const it=pool[Math.floor(rnd()*pool.length)];r[k]=[it,RQ_CROP.includes(it)?3+Math.floor(rnd()*3):1+Math.floor(rnd()*2),0]}
+  o={d:npcDay,r};try{localStorage.setItem('npcReq',JSON.stringify(o))}catch(e){}return o};
+ const rqSave=o=>{try{localStorage.setItem('npcReq',JSON.stringify(o))}catch(e){}};
+ const rqHave=it=>{const B=window.BAG||{};return (B[it]||0)+(RQ_CROP.includes(it)?2*(B['풍성한 '+it]||0):0)};
+ const rqBtn=n=>{const o=rqLoad(),q=o.r[n.k];if(!q)return '';if(q[2])return `<div class="hh">📦 오늘 부탁 들어줬어요 ✓</div>`;const h=Math.min(rqHave(q[0]),q[1]);
+  return `<div class="hh">📦 부탁: ${q[0]} ×${q[1]}${RQ_CROP.includes(q[0])?' (풍성하면 2개로 쳐요)':''}</div><button id="nbR">📦 부탁 들어주기 (${h}/${q[1]})</button>`};
+ const rqDo=n=>{const o=rqLoad(),q=o.r[n.k];if(!q||q[2])return;const B=window.BAG||{};if(rqHave(q[0])<q[1]){toast(`${q[0]}이(가) ${q[1]-rqHave(q[0])}개 더 필요해요`);return}
+  let left=q[1],big=0;const use=k=>{if((B[k]||0)<=0)return 0;B[k]--;if(B[k]<=0)delete B[k];return 1};
+  if(RQ_CROP.includes(q[0]))while(left>=2&&(B['풍성한 '+q[0]]||0)>0){use('풍성한 '+q[0]);left-=2;big++}
+  while(left>0&&use(q[0]))left--;if(left>0&&RQ_CROP.includes(q[0])&&use('풍성한 '+q[0])){left=0;big++}
+  q[2]=1;rqSave(o);const val=(window.__sell?window.__sell.val(q[0]):8),coin=Math.round(val*q[1]*1.6)+20;
+  try{const C=window.CAREER&&window.CAREER.get();if(C){C.coins=(C.coins||0)+coin;window.CAREER.carHud&&window.CAREER.carHud()}}catch(e){}
+  const tr=gTier(n,q[0]),add=Math.max(HP.like,HP[tr]||0)*(big?2:1);hSet(n,n.hp+add);try{XP(4,'부탁')}catch(e){}try{SND.play('tap',.5)}catch(e){}
+  toast(`📦 ${n.nm}: 고마워요! 코인 +${coin} · 호감 ♡${big?' ×2 (풍성!)':''}`);try{npcBubble(n,0,big?'우와, 이렇게 큰 걸! 정말 고마워요!':'부탁 들어줘서 고마워요!')}catch(e){}};
+ window.__rqTest=k=>{const n=actNPC(k);npcBubble(n,0,'테스트');const h=document.getElementById('npcB')||null;const b=document.getElementById('nbR');const t=b?b.textContent:'NOBTN';b&&b.click();return t};/* 확인용 */
+ window.__npcReq=()=>{const o=rqLoad();return Object.entries(o.r).map(([k,q])=>({k,nm:(actNPC(k)?actName(k):((NPCDEF.find(d=>d[0]===k)||[])[1]||k)),it:q[0],n:q[1],done:q[2]}))};
+ {let lastD=-1;setInterval(()=>{try{if(typeof npcDay!=='number'||npcDay===lastD)return;const first=lastD<0;lastD=npcDay;const L=window.__npcReq().filter(q=>!q.done);if(!L.length)return;setTimeout(()=>toast(`📦 오늘의 부탁 · ${L.map(q=>`${q.nm}: ${q.it} ×${q.n}`).join(' · ')}`),first?20000:3000)}catch(e){}},5000)}
  const JUNK=/광석|주괴|스크랩|^돌|미끼|지렁이|쇠못|통나무|판자|씨앗|새우|구리선/;
  const gTier=(n,k)=>{const p=GPREF[n.k]||{};if((p.love||[]).includes(k))return 'love';if((p.like||[]).includes(k))return 'like';return JUNK.test(k)?'dislike':'neutral'};
  const GSAY={love:['와! 이거 정말 좋아해요!','어떻게 알았어요? 최고예요!'],like:['고마워요! 잘 쓸게요.','좋네요, 고마워요!'],neutral:['고마워요.','마음 써 줘서 고마워요.'],dislike:['아… 고마워요.','이건… 마음만 받을게요.']};
