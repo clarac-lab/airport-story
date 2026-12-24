@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v289';
+var BUILD='newmap-v290';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1663,7 +1663,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    for(let z=z0;z<z1;z+=9)for(let x=x0;x<x1;x+=9){const jx=x+(Math.sin(x*12.9+z*7.1)*3),jz=z+(Math.cos(x*3.3-z*5.7)*3);if(siteOK(jx,jz))cand.push([jx,jz,Math.abs(Math.sin(jx*.37+jz*.71))])}
    cand.sort((a,b)=>a[2]-b[2]);const sites=[];for(const c of cand){if(sites.every(s=>Math.hypot(s[0]-c[0],s[1]-c[1])>42))sites.push(c);if(sites.length>=14)break}
    window.__aniSites=sites.length;const keys=Object.keys(SP).filter(k=>D[k]);const parts={};for(const k of keys)parts[k]=mkSpecies(k,D[k]);
-   /* 12/24 🐄 동물마다 따로 울타리: 축사 동쪽에 작은 우리 3칸(닭·오리·돼지), 축사 뒤 양옆에 소·양, 서쪽 밭 옆에 염소. 우리마다 남쪽 가운데 3m 문. 동물은 자기 우리 안에서만 돌아다님 */
+   /* 12/24 🐄 동물마다 따로 울타리: 축사 동쪽에 우리(닭·오리), 축사 뒤 양옆에 소·양, 서쪽에 돼지·염소. 우리마다 3마리. 우리마다 남쪽 가운데 3m 문. 동물은 자기 우리 안에서만 돌아다님 */
    const BN=(window.__MAP&&window.__MAP.BLD||[]).find(b=>b[0]==='축사');
    if(BN){const mt=new THREE.MeshLambertMaterial({color:new THREE.Color('#c97a3e').convertSRGBToLinear()}),mt2=new THREE.MeshLambertMaterial({color:new THREE.Color('#e9a25e').convertSRGBToLinear()});
     const post=new THREE.BoxGeometry(.3,1.4,.3),SO=(window.SOLID=window.SOLID||[]);window.__PEN=[];
@@ -1673,9 +1673,9 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
       SO.push({nm:'prop',x0:Math.min(ax,bx)-.22,x1:Math.max(ax,bx)+.22,z0:Math.min(az,bz)-.22,z1:Math.max(az,bz)+.22,door:[1e9,1e9]})};
      side(x0,z1,x1,z1);side(x0,z0,x0,z1);side(x1,z0,x1,z1);side(x0,z0,cx-1.5,z0);side(cx+1.5,z0,x1,z0);const R={x0,x1,z0,z1};window.__PEN.push(R);return R};
     const bx=+BN[1],bz=+BN[2],bw=+BN[3],bd=+BN[4],ex=bx+bw/2+5,nz=bz+bd/2+9;
-    const PENS={sun_chicken:pen(ex,bz-14,10,18),waterdrop_duck:pen(ex+12,bz-14,10,18),moss_pig:pen(ex+24,bz-14,10,18),
-     star_cow:pen(bx-25,nz,12,14),cloud_sheep:pen(bx+12,nz,12,14),rainbow_goat:pen(bx-38,bz-33,12,16)};/* 축사 바로 뒤는 앞 시점에서 건물에 가려서 비움 */
-    let spare=0;keys.forEach(sp=>{let R=PENS[sp];if(!R){R=pen(ex+36+spare*12,bz-14,10,18);spare++}const cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2;for(let i=0;i<SP[sp].n;i++){const a=build(sp,parts[sp]);const x=cx+(i-1)*2.4,z=cz+((i*7)%3-1)*2.5;a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
+    const PENS={sun_chicken:pen(ex,bz-14,14,18),waterdrop_duck:pen(ex+17,bz-14,13,18),moss_pig:pen(bx-36,bz-17,12,14),
+     star_cow:pen(bx-25,nz-1,14,16),cloud_sheep:pen(bx+11,nz-1,14,16),rainbow_goat:pen(bx-50,bz-37,14,15)}/* 우물(-126,66 근처) 피해서 서쪽 */;/* 축사 바로 뒤는 앞 시점에서 건물에 가려서 비움 */
+    let spare=0;keys.forEach(sp=>{let R=PENS[sp];if(!R){R=pen(ex+36+spare*12,bz-14,10,18);spare++}const cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2;for(let i=0;i<3;i++){/* 우리마다 3마리 */const a=build(sp,parts[sp]);const x=cx+(i-1)*3,z=cz+((i*7)%3-1)*2.5;a.root.position.set(x,groundLv(x,z)*TS,z);a.root.rotation.y=Math.random()*6.28;S.add(a.root);
      AN.list.push(Object.assign(a,{sp,hx:cx,hz:cz,lv:groundLv(x,z),x,z,h:a.root.rotation.y,tx:x,tz:z,st:'idle',w:1+Math.random()*3,ph:Math.random()*6,gz:0,look:0,pen:R}))}});
     window.__aniSites=1;AN.ready=1;return}
    sites.forEach((st,si)=>{if(si>=keys.length*2)return;const sp=keys[si%keys.length],n=SP[sp].n-(si>=keys.length?1:0);
