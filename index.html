@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v299';
+var BUILD='newmap-v300';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1700,7 +1700,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
      const PRD={star_cow:['우유','진한 우유','착유기','🥛 우유 짜기'],rainbow_goat:['우유','진한 우유','착유기','🥛 우유 짜기'],cloud_sheep:['양털','구름 양털','털깎이','✂ 털 깎기',3],
       sun_chicken:['달걀','황금 달걀',null,'🥚 달걀 줍기'],waterdrop_duck:['달걀','반짝 오리알',null,'🥚 오리알 줍기'],moss_pig:['@버섯','황금 송로',null,'🍄 찾은 버섯 받기']};
      const day=()=>window.__GDAY?window.__GDAY():0,wet=()=>window.__wetNow?window.__wetNow():false,dT=()=>window.__dayT?window.__dayT():.5,isDay=()=>{const t=dT();return t>.24&&t<.8};
-     let RS=null;try{RS=JSON.parse(localStorage.getItem('ranch')||'null')}catch(e){}if(!RS||!RS.a)RS={day:day(),out:0,a:{},tr:{}};
+     let RS=null;try{RS=JSON.parse(localStorage.getItem('ranch')||'null')}catch(e){}if(!RS||!RS.a)RS={day:day(),loc:'pen',a:{},tr:{}};if(!RS.loc)RS.loc=RS.out?'field':'pen';delete RS.out;/* 12/26 위치: pen 우리 · field 방목 들판 · barn 축사 안(밤) */
      const LV={bell:null,rt:0,ws:0,es:-1};let svT=0;const save=()=>{svT=1};setInterval(()=>{if(svT){svT=0;try{localStorage.setItem('ranch',JSON.stringify(RS))}catch(e){}}},1500);
      const B=()=>window.BAG||{},give=(k,n)=>{const b=B();b[k]=(b[k]||0)+n},use=k=>{const b=B();if((b[k]||0)<=0)return false;b[k]--;if(b[k]<=0)delete b[k];return true};
      const tst=m=>{try{toast(m)}catch(e){}},snd=(k,v)=>{try{window.CRAFT&&window.CRAFT.snd&&window.CRAFT.snd(k,v||.5)}catch(e){}};
@@ -1720,7 +1720,8 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
      /* 동물 정보 붙이기 */
      const cnt={};for(const a of AN.list){if(!a.pen)continue;cnt[a.sp]=(cnt[a.sp]||0);const i=cnt[a.sp]++;a.id=a.sp+'_'+i;a.home=a.pen;
       if(!RS.a[a.id])RS.a[a.id]={nm:(NMS[a.sp]||['동물'])[i%3],f:150,j:30,h:80,rd:day(),wl:day()-3};const st=RS.a[a.id];a.rs=st;
-      if(RS.out){a.pen=PA;const x=PA.x0+3+Math.random()*(PA.x1-PA.x0-6),z=PA.z0+3+Math.random()*(PA.z1-PA.z0-6);a.x=x;a.z=z;a.tx=x;a.tz=z}}
+      if(RS.loc==='barn'){a.root.visible=false;a.inB=1}
+      if(RS.loc==='field'){a.pen=PA;const x=PA.x0+3+Math.random()*(PA.x1-PA.x0-6),z=PA.z0+3+Math.random()*(PA.z1-PA.z0-6);a.x=x;a.z=z;a.tx=x;a.tz=z}}
      for(const sp in PENS){if(!RS.tr[sp])RS.tr[sp]={p:0,n:0}}
      const inPen=sp=>AN.list.filter(a=>a.sp===sp).length||3;
      /* 여물통 위 남은 날 표시 */
@@ -1728,22 +1729,28 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
       const t=RS.tr[sp],n=inPen(sp),g=o.cv.getContext('2d');g.clearRect(0,0,256,72);g.fillStyle='rgba(255,248,232,.92)';g.beginPath();g.roundRect(2,2,252,68,20);g.fill();g.fillStyle='#7a4a22';g.font='bold 34px Jua, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(`🌟${Math.floor(t.p/n)}일 · 🌾${Math.floor(t.n/n)}일`,128,38);o.tx.needsUpdate=true};
      for(const sp in PENS)tlDraw(sp);
      /* 하루 넘어가기 (전날 기준으로 계산) */
-     const roll=()=>{const today=day(),prev=RS.day;if(today===prev)return;const wasOut=RS.out;let hungry=0;
+     const roll=()=>{const today=day(),prev=RS.day;if(today===prev)return;const wasOut=RS.loc!=='barn',wasField=RS.loc==='field';let hungry=0;
       for(const a of AN.list){const st=a.rs;if(!st)continue;let fed=st.df===prev||(st.gz||0)>=60;if((st.gz||0)>=60&&!wasOut)st.j+=10;
        if(!fed){const t=RS.tr[a.sp];if(t&&t.p>0){t.p--;st.j+=6;st.h+=3;fed=true}else if(t&&t.n>0){t.n--;fed=true}}
        /* 12/26 cozy: 깎이는 건 없음. 못 먹으면 산물만 쉬고, 밤새 밖이면 그날 오르는 것만 없음 */if(fed){if(!wasOut)st.h+=5;st.rd=today}else{st.rd=-1;hungry++}st.gz=0;st.wt=0;clamp(st);
-       if(wasOut){a.pen=a.home;const R=a.home,x=(R.x0+R.x1)/2+(Math.random()-.5)*4,z=(R.z0+R.z1)/2+(Math.random()-.5)*4;a.x=x;a.z=z;a.tx=x;a.tz=z;a.route=null;a.st='idle'}}
-      RS.out=0;RS.day=today;save();for(const sp in PENS)tlDraw(sp);
+       if(wasField){a.pen=a.home;const R=a.home,x=(R.x0+R.x1)/2+(Math.random()-.5)*4,z=(R.z0+R.z1)/2+(Math.random()-.5)*4;a.x=x;a.z=z;a.tx=x;a.tz=z;a.route=null;a.st='idle'}}
+      if(wasField)RS.loc='pen';RS.day=today;save();for(const sp in PENS)tlDraw(sp);
       const low=Object.keys(PENS).filter(sp=>{const t=RS.tr[sp],n=inPen(sp);return (t.p+t.n)/n<2});
-      setTimeout(()=>{if(wasOut)tst('🌙 동물들이 들판에서 별을 보다 잠들었대요 · 오늘 아침 우리로 데려다 놨어요 (저녁에 🔔 종을 치면 더 푹 쉬어요)');else if(hungry)tst(`🌾 ${hungry}마리가 배가 고파서 오늘은 산물을 쉬어요 · 여물통을 채우거나 방목해 주세요`);
+      setTimeout(()=>{if(wasOut)tst(wasField?'🌙 동물들이 들판에서 별을 보다 잠들었대요 · 아침에 우리로 데려다 놨어요 (저녁에 🔔 종을 치면 축사에서 푹 쉬어요)':'🌙 동물들이 우리에서 잤어요 · 저녁에 🔔 종을 치면 축사에서 더 푹 쉬어요');else if(hungry)tst(`🌾 ${hungry}마리가 배가 고파서 오늘은 산물을 쉬어요 · 여물통을 채우거나 방목해 주세요`);
        if(low.length)setTimeout(()=>tst(`🌾 여물통이 거의 비었어요: ${low.map(sp=>PLB[sp]||sp).join(' · ')}`),3500)},6000)};
      /* 내보내기 / 들여보내기 */
-     const goOut=()=>{if(!isDay()){tst('🌙 밤에는 내보낼 수 없어요');return}if(wet()){tst('🌧 비·눈이 와서 오늘은 우리에 있어요');return}RS.out=1;save();ring();
-      for(const a of AN.list){if(!a.home)continue;const R=a.home,cx=(R.x0+R.x1)/2;a.route=[[cx,R.z0+1.2],[cx,R.z0-2.4],'TP'];a.w=Math.random()*1.5;a.st='idle'}tst('🔔 땡땡! 동물들이 방목 들판으로 나가요 (축사 북쪽)')};
-     const goIn=()=>{RS.out=0;save();ring();for(const a of AN.list){if(!a.home||a.pen!==PA)continue;a.route=[[PAcx+(Math.random()-.5)*4,PA.z0+1.2],'TPH'];a.w=Math.random()*1.5;a.st='idle'}tst('🔔 땡땡! 동물들이 각자 우리로 돌아가요')};
-     const ring=()=>{snd('ding',.7);LV.rt=1.2};
+     const goOut=()=>{if(!isDay()){tst('🌙 밤에는 내보낼 수 없어요');return}if(wet()){tst('🌧 비·눈이 와서 오늘은 우리에 있어요');return}RS.loc='field';save();ring();
+      for(const a of AN.list){if(!a.home||a.inB)continue;const R=a.home,cx=(R.x0+R.x1)/2;a.route=[[cx,R.z0+1.2],[cx,R.z0-2.4],'TP'];a.w=Math.random()*1.5;a.st='idle'}tst('🔔 땡땡! 동물들이 방목 들판으로 나가요 (축사 북쪽)')};
+     const eve=()=>{const t=dT();return t>.72||t<.24};
+     const goIn=()=>{RS.loc='pen';save();ring();for(const a of AN.list){if(!a.home||a.pen!==PA)continue;a.route=[[PAcx+(Math.random()-.5)*4,PA.z0+1.2],'TPH'];a.w=Math.random()*1.5;a.st='idle'}tst('🔔 땡땡! 동물들이 각자 우리로 돌아가요')};
+     /* 저녁·밤: 🔔 → 모두 축사 안으로 (안 보임). 아침이 되면 저절로 각자 우리로 나옴 */
+     const goBarn=()=>{const from=RS.loc;RS.loc='barn';save();ring();for(const a of AN.list){if(!a.home||a.inB)continue;const R=a.home,cx=(R.x0+R.x1)/2;a.route=from==='field'&&a.pen===PA?[[PAcx+(Math.random()-.5)*4,PA.z0+1.2],'TPDOOR',[doorP.x+(Math.random()-.5)*2,doorP.z+2.6],'HIDE']:[[cx,R.z0+1.2],[cx,R.z0-2.4],'TPDOOR',[doorP.x+(Math.random()-.5)*2,doorP.z+2.6],'HIDE'];a.w=Math.random()*1.5;a.st='idle'}tst('🔔 땡땡! 동물들이 축사로 들어가 쉬어요 · 아침에 우리로 나와요')};
+     const comeOut=()=>{RS.loc='pen';save();for(const a of AN.list){if(!a.home)continue;a.inB=0;a.root.visible=true;a.pen=a.home;a.x=doorP.x+(Math.random()-.5)*2;a.z=doorP.z;a.route=['TPH'];a.w=Math.random()*2;a.st='idle'}tst('🌅 아침이에요 · 동물들이 축사에서 나와 우리로 가요')};
+     const doorP={x:bx,z:bz-bd/2-1.2};const ring=()=>{snd('ding',.7);LV.rt=1.2};
      const step=(a)=>{const nx=a.route.shift();if(nx==='TP'){a.pen=PA;const x=PAcx+(Math.random()-.5)*5,z=PA.z0+2;a.x=x;a.z=z;a.hop=.35;const tx=PA.x0+3+Math.random()*(PA.x1-PA.x0-6),tz=PA.z0+4+Math.random()*(PA.z1-PA.z0-8);a.tx=tx;a.tz=tz;a.st='walk';return true}
       if(nx==='TPH'){const R=a.home,cx=(R.x0+R.x1)/2;a.pen=R;a.x=cx;a.z=R.z0-2.4;a.hop=.35;a.tx=cx+(Math.random()-.5)*3;a.tz=R.z0+2+Math.random()*(R.z1-R.z0-4);a.st='walk';return true}
+      if(nx==='TPDOOR'){a.pen=null;a.x=doorP.x+(Math.random()-.5)*3;a.z=doorP.z-1.5;a.hop=.35;return step(a)}
+      if(nx==='HIDE'){a.root.visible=false;a.inB=1;a.pen=a.home;const R=a.home;a.x=(R.x0+R.x1)/2;a.z=(R.z0+R.z1)/2;a.tx=a.x;a.tz=a.z;a.st='idle';a.w=5;return true}
       if(nx){a.tx=nx[0];a.tz=nx[1];a.st='walk';return true}return false};
      /* 산물 */
      const collect=(a)=>{const st=a.rs,pr=PRD[a.sp],today=day();if(pr[2]&&!B()[pr[2]]){tst(`${pr[3]} · ${pr[2]}이(가) 필요해요 (공방에서 만들어요)`);return}
@@ -1768,21 +1775,23 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
       if(!a1&&!a2){tst(t.p>=cap&&t.n>=cap?'🌾 여물통이 꽉 찼어요 (고급 10일 · 일반 10일)':'🌾 넣을 사료가 없어요 · 사료통에서 동물 사료·고급 사료를 만들어요');return}snd('get',.4);tst(`🌾 ${PLB[sp]||sp} 여물통: ${a1?'🌟 고급 '+a1+'개 ':''}${a2?'🌾 일반 '+a2+'개 ':''}넣었어요 → 🌟${Math.floor(t.p/n)}일 · 🌾${Math.floor(t.n/n)}일`)};
      /* 📋 칠판 */
      const board=()=>{let el=document.getElementById('ranchB');if(!el){el=document.createElement('div');el.id='ranchB';document.body.appendChild(el);const css=document.createElement('style');css.textContent=`#ranchB{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;background:rgba(40,30,20,.35);font-family:Jua,sans-serif}#ranchB.on{display:flex}#ranchB .bd{background:#3d5a45;border:10px solid #c97a3e;border-radius:22px;color:#f6f1e1;width:min(560px,94vw);max-height:86vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}#ranchB h3{margin:0 0 8px;font-size:20px}#ranchB .pn{border-top:2px dashed rgba(246,241,225,.35);padding:6px 0}#ranchB .pn b{color:#ffe39a}#ranchB .r{display:flex;gap:8px;align-items:center;font-size:14px;margin:3px 0}#ranchB .r .n{width:70px}#ranchB .r .hh{color:#ff9db0;letter-spacing:-1px}#ranchB .r .ok{opacity:.35}#ranchB .x{float:right;background:#f6f1e1;color:#3d5a45;border:0;border-radius:12px;padding:4px 10px;font:15px Jua,sans-serif}`;document.head.appendChild(css);el.addEventListener('click',e=>{if(e.target===el||e.target.classList.contains('x'))el.classList.remove('on')})}
-      const today=day();let h=`<div class="bd"><button class="x">닫기</button><h3>📋 축사 칠판 · ${RS.out?'🌿 방목 중':'🏠 우리 안'}${wet()?' · 🌧':''}</h3>`;
+      const today=day();let h=`<div class="bd"><button class="x">닫기</button><h3>📋 축사 칠판 · ${({field:'🌿 방목 중',pen:'🏠 우리 안',barn:'🌙 축사에서 쉬는 중'})[RS.loc]}${wet()?' · 🌧':''}</h3>`;
       for(const sp in PENS){const t=RS.tr[sp],n=inPen(sp);h+=`<div class="pn"><b>${PLB[sp]||sp}</b> <small>여물통 🌟${Math.floor(t.p/n)}일 · 🌾${Math.floor(t.n/n)}일</small>`;
        for(const a of AN.list.filter(q=>q.sp===sp)){const st=a.rs;if(!st)continue;const ic=(k,on)=>`<span class="${on?'':'ok'}">${k}</span>`;const pr=PRD[sp];
         h+=`<div class="r"><span class="n">${(PLB[sp]||'').split(' ')[0]} ${AN.list.filter(q=>q.sp===sp).indexOf(a)+1}</span><span class="hh">${'♥'.repeat(hearts(st))}${'♡'.repeat(10-hearts(st))}</span><span>☆${stars(st)}</span><span>건강 ${Math.round(st.h)}%</span>${ic('🤲',st.dp!==today)}${BIG.has(sp)?ic('🪮',st.db!==today):ic('🫶',st.dh!==today)}${ic('🌾',st.df!==today)}${ready(a)?'<span>'+pr[3].split(' ')[0]+'!</span>':''}</div>`}h+='</div>'}
       h+=`<div class="pn"><small>흐린 칸 = 오늘 한 것 · ♥ 높을수록 산물 ★ · ☆ 높을수록 특별한 산물 · 맑은 날 🔔 종으로 내보내기</small></div></div>`;el.innerHTML=h;el.classList.add('on')};
      window.__RANCH={RS,PA,
-      near:()=>{if(Math.hypot(P.x-bellP.x,P.z-bellP.z)<2.8)return RS.out?{cvL:'🔔 종 치기 · 우리로 들여보내기',act:goIn}:{cvL:isDay()&&!wet()?'🔔 종 치기 · 방목 들판으로 내보내기':(wet()?'🔔 (비·눈 오는 날은 우리에)':'🔔 (밤엔 우리에서 쉬어요)'),act:goOut};
+      near:()=>{if(Math.hypot(P.x-bellP.x,P.z-bellP.z)<2.8){if(RS.loc==='barn')return {cvL:'🔔 (동물들이 축사에서 쉬는 중 · 아침에 나와요)',act:()=>tst('🌙 쉿, 동물들이 자고 있어요')};if(eve())return {cvL:'🔔 종 치기 · 축사로 들여보내기',act:goBarn};if(RS.loc==='field')return {cvL:'🔔 종 치기 · 우리로 들여보내기',act:goIn};return {cvL:wet()?'🔔 (비·눈 오는 날은 우리에서 쉬어요)':'🔔 종 치기 · 방목 들판으로 내보내기',act:goOut}}
        if(Math.hypot(P.x-boardP.x,P.z-boardP.z)<2.8)return {cvL:'📋 축사 칠판 보기',act:board};
        for(const sp in PENS){const R=PENS[sp],cx=(R.x0+R.x1)/2,cz=R.z1-1.3;if(Math.hypot(P.x-cx,P.z-cz)<2.4){const t=RS.tr[sp],n=inPen(sp);return {cvL:`🌾 여물통 채우기 · 🌟${Math.floor(t.p/n)}일 🌾${Math.floor(t.n/n)}일`,act:()=>fill(sp)}}}
-       let c=null,cd=3.4;for(const a of AN.list){if(!a.rs)continue;const d=Math.hypot(P.x-a.x,P.z-a.z);if(d<cd){cd=d;c=a}}return c?label(c):null},
+       let c=null,cd=3.4;for(const a of AN.list){if(!a.rs||a.inB||a.root.visible===false)continue;const d=Math.hypot(P.x-a.x,P.z-a.z);if(d<cd){cd=d;c=a}}return c?label(c):null},
       tick:(dt)=>{roll();if(LV.rt>0){LV.rt-=dt;if(LV.bell)LV.bell.rotation.z=Math.sin(LV.rt*22)*.5*LV.rt}
-       if(RS.out){const w=wet(),dy=isDay();for(const a of AN.list){const st=a.rs;if(!st||a.pen!==PA)continue;if(dy&&!w)st.gz=(st.gz||0)+dt;/* 12/26 비·눈엔 깎이지 않고 풀만 못 뜯음 */}
+       if(RS.loc!=='barn'&&dT()>.76&&LV.es!==day()){LV.es=day();tst('🌇 해가 져요 · 축사 앞 🔔 종을 치면 동물들이 축사에서 푹 쉬어요')}
+       if(RS.loc==='barn'&&isDay()&&dT()<.6)comeOut();
+       if(RS.loc==='field'){const w=wet(),dy=isDay();for(const a of AN.list){const st=a.rs;if(!st||a.pen!==PA)continue;if(dy&&!w)st.gz=(st.gz||0)+dt;/* 12/26 비·눈엔 깎이지 않고 풀만 못 뜯음 */}
         if(w&&!LV.ws){LV.ws=1;tst('🌧 비가 와서 동물들이 풀을 못 뜯어요 · 🔔 종을 치면 우리에서 쉬어요')}if(!w)LV.ws=0;
-        if(dT()>.76&&LV.es!==day()){LV.es=day();tst('🌇 해가 져요 · 🔔 종을 치면 동물들이 우리로 돌아가 쉬어요')}if(Math.random()<dt*.2)save()}},
-      route:step,board,goOut,goIn,fill};
+        if(Math.random()<dt*.2)save()}},
+      route:step,board,goOut,goIn,goBarn,comeOut,fill};
      roll()}
 
     AN.ready=1;return}
@@ -1792,7 +1801,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
    AN.ready=1};
   const sc=document.createElement('script');sc.src='b/animals.js';sc.onload=()=>setTimeout(start,500);document.head.appendChild(sc);
   let lastT=0;window.__aniStep=t=>{if(!AN.ready)return;const dt=Math.min(.1,Math.max(0,t-(lastT||t)));lastT=t;try{window.__RANCH&&window.__RANCH.tick(dt)}catch(e){window.__ranchErr=''+e}
-   for(const a of AN.list){const dP=Math.hypot(P.x-a.x,P.z-a.z);a.root.visible=dP<140;if(dP>90)continue;const S2=SP[a.sp];a.ph+=dt;
+   for(const a of AN.list){const dP=Math.hypot(P.x-a.x,P.z-a.z);a.root.visible=dP<140&&!a.inB;if(dP>90)continue;const S2=SP[a.sp];a.ph+=dt;
     const near=dP<3.2;let mv=0;
     if(near){a.st='idle';a.w=Math.max(a.w,1.5)}
     if(a.st==='idle'){a.w-=dt;if(a.w<=0&&!near&&a.route&&a.route.length&&window.__RANCH&&window.__RANCH.route(a)){}else if(a.w<=0&&!near){for(let k=0;k<6;k++){const r=2+Math.random()*5,t2=Math.random()*6.28,PN=a.pen;const x=PN?PN.x0+1.6+Math.random()*(PN.x1-PN.x0-3.2):a.hx+Math.cos(t2)*r,z=PN?PN.z0+1.6+Math.random()*(PN.z1-PN.z0-3.2):a.hz+Math.sin(t2)*r;if(PN||okAt(x,z,a.lv)){a.tx=x;a.tz=z;a.st='walk';break}}if(a.st!=='walk')a.w=1+Math.random()*2}
