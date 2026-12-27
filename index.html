@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v300';
+var BUILD='newmap-v301';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -3886,7 +3886,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const thoughtTex={};const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
  /* 생각 말풍선 + 소품: b/ep/<이름>.webp → 없으면 가방 아이콘 → 없으면 이모지 */
  const ITM={star_cushion:'⭐',cat_doll:'🧸',wrench:'ic:tools',toolbox:'ic:toolbox',strawberry_latte:'ic:strawlatte',americano:'ic:americano',camera_icon:'📷',old_radio:'📻',fishing_rod:'🎣',old_boot:'👢',fish_common:'ic:fish',omelette:'ic:omelette',
-  pet_treat:'🍖',bento:'ic:mealbox',tea:'🍵',checklist:'ic:notebook',umbrella:'☂️',star_charm:'🌟',popcorn:'🍿',berry:'ic:raspberry',ribbon:'🎀',mini_hat:'👒',coffee_cup:'ic:latte',giant_pumpkin:'🎃',headset:'🎧',hair_clip:'🌸',paper_plane:'✈️'};
+  pet_treat:'🍖',bento:'ic:mealbox',tea:'🍵',checklist:'ic:notebook',umbrella:'☂️',star_charm:'🌟',popcorn:'🍿',berry:'ic:raspberry',ribbon:'🎀',mini_hat:'👒',coffee_cup:'ic:latte',giant_pumpkin:'🎃',headset:'🎧',hair_clip:'🌸',paper_plane:'✈️',bell:'🔔',sunflower:'🌻',telescope:'🔭'};
  const itemTex=async a=>{if(thoughtTex[a])return thoughtTex[a];const cv=document.createElement('canvas');cv.width=256;cv.height=208;const g=cv.getContext('2d');const bg=await loadImg('b/ui/emo_thought.webp');if(bg)g.drawImage(bg,0,0,256,208);
   const m=ITM[a]||'❔';if(m.startsWith('ui:')){const im2=await loadImg('b/ui/'+m.slice(3)+'.webp');if(im2){cv.width=im2.width;cv.height=im2.height;g.drawImage(im2,0,0)}const t2=new THREE.CanvasTexture(cv);t2.encoding=THREE.sRGBEncoding;return thoughtTex[a]=t2}let im=await loadImg('b/ep/'+a+'.webp');if(!im&&m.startsWith('ic:'))im=await loadImg('b/ic/'+m.slice(3)+'.webp');
   if(im){const s=Math.min(118/im.width,104/im.height);g.drawImage(im,128+14-im.width*s/2,92-im.height*s/2,im.width*s,im.height*s)}else{g.font='84px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(m.startsWith('ic:')?'❔':m,142,96)}

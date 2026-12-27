@@ -1,5 +1,5 @@
 import json
-d=json.load(open('/tmp/dlgsrc/src.json',encoding='utf-8'))
+d=json.load(open('/home/claude/airport-story/13_보관/대화데이터_원본/airport_npc_dialogue_trees_v2.json',encoding='utf-8'))
 IDM={'noa':'noah','ijun':'ij','doctor_choi':'doc','mir':'miru','byeol':'astro2','radio':'ham','stylist':'sty','haneul':'sky','beagle':'@beagle','cat_orange':'@tabby','fox_cub':'@foxcub','pippo':'@pippo'}
 mp=lambda k:IDM.get(k,k)
 EMO={'neutral':0,'smile':1,'surprise':2,'sad':3,'angry':4}
@@ -22,7 +22,6 @@ for e in d['episodes']:
     if w in th:wd=v;th=th.replace(w,'').strip()
   a,b=th.split('~');h0=int(a[:2])+int(a[3:5])/60;h1=int(b[:2])+int(b[3:5])/60
   title=e['title']
-  if e['id']=='ep_08':title='간식 대결'  # ria_02 '볼트냐 너트냐'와 겹침
   st=[]
   for s in e['steps']:
     cm=[]
@@ -35,6 +34,6 @@ for e in d['episodes']:
     elif s['type']=='end':st.append({'end':1})
     else:st.append({'c':cm})
   EP.append({'id':e['id'],'ti':title,'a':[mp(x) for x in e['actors']],'loc':e['location_hint'],'h0':h0,'h1':h1,'wd':wd,'d':e['conditions']['min_day'],'x':e['conditions']['extra'],'ph':e.get('photo_id'),'st':st})
-out='/* 주민 선택형 대화 32개 + 구경하는 사건 20개 (airport_npc_dialogue_trees_v2.json에서 변환, 12/4) — ID는 게임 주민 ID로 바꿈, ep_08 제목은 ria_02와 겹쳐 "간식 대결"로 */\nwindow.DLG='+json.dumps({'talk':T,'ep':EP},ensure_ascii=False,separators=(',',':'))+';'
+out='/* 주민 선택형 대화 %d개 + 구경하는 사건 %d개 (airport_npc_dialogue_trees_v2.json에서 변환, 12/27 보완) — ID는 게임 주민 ID로 바꿈 */\nwindow.DLG='%(sum(len(v) for v in T.values()),len(EP))+json.dumps({'talk':T,'ep':EP},ensure_ascii=False,separators=(',',':'))+';'
 open('/home/claude/airport-story/b/dlg.js','w',encoding='utf-8').write(out)
 print(len(out.encode()),len(T),len(EP))
