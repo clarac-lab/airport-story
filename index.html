@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v308';
+var BUILD='newmap-v310';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1476,7 +1476,13 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
  /* 12/21 3D 나무 모델 불러오기: 높이 6.5로 맞춘 HBQ → 배율 S3 곱한 지오메트리 + 무광 Phong(바람·눈). 같은 이름은 한 번만 받음 */
  {const C3={};window.__T3=C3;window.t3Load=(n,S3,pri)=>{const key=n+'@'+S3;if(!C3[key])C3[key]=(window.hbQ?window.hbQ('tree3d/'+n,pri==null?40:pri)/* 가까운 건물(거리=순서) 다음쯤 */:window.hbLoad('tree3d/'+n)).then(buf=>{const q3=window.HBQ(buf),g=new THREE.BufferGeometry();
    g.setAttribute('position',new THREE.BufferAttribute(q3.P,3));g.setAttribute('normal',new THREE.BufferAttribute(q3.N,3));g.setAttribute('uv',new THREE.BufferAttribute(q3.U,2));g.setIndex(new THREE.BufferAttribute(q3.I,1));g.scale(S3,S3,S3);g.computeBoundingSphere();g.computeBoundingBox();
-   const m=snowify(windMat(new THREE.MeshPhongMaterial({map:(t=>{t.flipY=false;return t})(tx('b/tree3d/'+n+'.jpg')),/* GLB 텍스처는 뒤집지 않음 */specular:0x000000,shininess:0}),0),.8);const o={g,m,n,S3};C3[key].v=o;return o});return C3[key]};
+   const m=snowify(windMat(new THREE.MeshPhongMaterial({map:(t=>{t.flipY=false;return t})(tx('b/tree3d/'+n+'.jpg')),/* GLB 텍스처는 뒤집지 않음 */specular:0x000000,shininess:0}),0),.8);
+   {/* 12/30 잎 그라데이션: 초록(잎) 부분만 — 나무 위쪽·잎 덩어리 윗면은 밝고 노르스름하게, 아래·안쪽은 짙고 푸르게. 줄기는 그대로 */const pb=m.onBeforeCompile,pk=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):()=>'';const LH=g.boundingBox.max.y;
+    m.onBeforeCompile=(sh,r)=>{if(pb)pb(sh,r);sh.uniforms.uLgH={value:LH};
+     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uLgH;varying float vLgY;varying float vLgN;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLgY=position.y/uLgH;vLgN=normal.y;');
+     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vLgY;varying float vLgN;').replace('#include <map_fragment>','#include <map_fragment>\n{float gr=smoothstep(1.0,1.15,diffuseColor.g/max(diffuseColor.r,0.001));float k=clamp(.6*smoothstep(.3,1.,vLgY)+.4*(vLgN*.5+.5),0.,1.);vec3 lo=diffuseColor.rgb*vec3(.68,.78,.86);vec3 hi=diffuseColor.rgb*vec3(1.2,1.16,.86)+vec3(.035,.04,0.);diffuseColor.rgb=mix(diffuseColor.rgb,mix(lo,hi,k),gr);}')};
+    m.customProgramCacheKey=()=>pk()+'|leafgrad'}
+   const o={g,m,n,S3};C3[key].v=o;return o});return C3[key]};
   /* 열매 자리: 모델 겉면 중 카메라(-z)를 보는 잎 부분에서 서로 멀리 떨어진 점 n개 (모델 좌표) */
   window.t3Pts=(g,n,y0)=>{const P=g.attributes.position,N=g.attributes.normal,H=g.boundingBox.max.y,c=[];for(let i=0;i<P.count;i++){const y=P.getY(i),nz=N.getZ(i);if(y<H*(y0||.45)||nz>-.35||N.getY(i)<-.6)continue;c.push(new THREE.Vector3(P.getX(i)+N.getX(i)*.06*H/6.5,y+N.getY(i)*.06*H/6.5,P.getZ(i)+nz*.06*H/6.5))}
    if(!c.length)return [];c.sort((a,b)=>Math.abs(a.x)-Math.abs(b.x)+(b.y-a.y)*.2);const pk=[c[0]];while(pk.length<n&&pk.length<c.length){let best=null,bd=-1;for(const p of c){let md=1e9;for(const q of pk)md=Math.min(md,Math.hypot(p.x-q.x,(p.y-q.y)*1.2));if(md>bd){bd=md;best=p}}pk.push(best)}return pk}}/* 커피나무도 같은 잎 카드 방식으로 만들게 꺼내 둠 */
@@ -3317,11 +3323,11 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   /* 커피나무 2그루: 카페 옆 빈 땅 (건물·길·가로등·덤불·시설 자리 피함). 열매 메시만 따로 숨김 */
   /* 12/28 카페 건물이 아주 늦게 와도 커피나무를 꼭 심음: 올 때까지 3초마다 다시 봄(최대 10분). 버섯은 __berry가 생긴 뒤에 붙으니 저장 순서는 그대로 */
   const coffeeGo=(tn)=>{const CF=window.COFFEE,cafe=(window.SOLID||[]).find(q=>q.nm==='카페');if(!(CF&&cafe)&&tn<200){setTimeout(()=>coffeeGo(tn+1),3000);return}if(CF&&cafe){const PCx=window.__PC,LP=window.__lampPts||[],SH=window.__shrubPts||[];
-   const free=(x,z)=>{if((window.SOLID||[]).some(b=>x>b.x0-2.2&&x<b.x1+2.2&&z>b.z0-2.2&&z<b.z1+2.2))return false;if(window.koHit&&window.koHit(x,z,1.5))return false;
+   const free=(x,z)=>{/* 12/30 건물과 4.5m 띄움 (전엔 2.2m라 카페 벽에 붙었음) */if((window.SOLID||[]).some(b=>x>b.x0-4.5&&x<b.x1+4.5&&z>b.z0-4.5&&z<b.z1+4.5))return false;if(window.koHit&&window.koHit(x,z,1.5))return false;
     for(const [a,b] of[[0,0],[2,0],[-2,0],[0,2],[0,-2]]){const k=cellAt(x+a,z+b);if(k<0||(PCx&&PCx[k])||(M.WM&&M.WM[k]))return false}if(LP.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.5)||SH.some(p=>Math.hypot(p[0]-x,p[1]-z)<3))return false;
     const lv=groundLv(x,z);for(const [a,b] of[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]])if(groundLv(x+a,z+b)!==lv)return false;return true};
-   const cx=(cafe.x0+cafe.x1)/2,cz=(cafe.z0+cafe.z1)/2,spots=[];for(let r=2.5;r<14&&spots.length<2;r+=.8)for(let a=0;a<24&&spots.length<2;a++){const t=a/24*6.283,x=(t<3.14?cafe.x1:cafe.x0)+Math.cos(t)*r*.6+(Math.cos(t)>0?r:-r)*.4,z=cz+Math.sin(t)*((cafe.z1-cafe.z0)/2+r);
-    if(free(x,z)&&!spots.some(p=>Math.hypot(p[0]-x,p[1]-z)<5.5))spots.push([x,z])}
+   const cx=(cafe.x0+cafe.x1)/2,cz=(cafe.z0+cafe.z1)/2,spots=[];for(let r=4.5;r<20&&spots.length<2;r+=.8)for(let a=0;a<24&&spots.length<2;a++){const t=a/24*6.283,x=(t<3.14?cafe.x1:cafe.x0)+Math.cos(t)*r*.6+(Math.cos(t)>0?r:-r)*.4,z=cz+Math.sin(t)*((cafe.z1-cafe.z0)/2+r);
+    if(free(x,z)&&!spots.some(p=>Math.abs(p[0]-x)<8))spots.push([x,z])}/* 앞 카메라에서 겹쳐 보이지 않게 좌우(x)로 8m 이상 */
    /* 커피나무 (12월 1일, 다른 나무와 같은 방식): 굽은 줄기(나무와 같은 관) + 둥근 잎 덩어리 겉에 커피잎 카드(챗GPT 커피잎 8종)를 비늘처럼.
       모양만 커피답게: 다른 나무보다 가늘고 키가 큰 원뿔꼴(아래 넓은 층 → 위로 갈수록 좁게), 줄기는 짙은 갈색으로 가늘게. 빨간 체리는 잎 덩어리 겉에 송이로, 3개씩 따짐 */
    const TK=window.__treeKit;const CBL=[[0,2.55,0,1.18,.8],[-.78,2.85,.25,.72,.85],[.74,2.95,-.3,.72,.85],[0,3.55,0,1.0,.85],[.35,4.3,.1,.74,.9],[0,4.95,0,.56,.95]];
