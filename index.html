@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v306';
+var BUILD='newmap-v307';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -3270,7 +3270,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  /* ==== 열매 덤불 (블루베리·라즈베리): 기존 덤불 일부에 열매 송이를 얹음. 가까이 가서 따면 열매만 사라지고 게임 2일(실제 48분) 뒤 다시 열림 ==== */
  const GATH=[];window.__GATH=GATH;/* 확인용 */let gnear=null;
  const GREGROW=/berry=fast/.test(location.hash)?20e3:48*75e3;
- fetch('b/fruit6.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;if(!(window.SOLID||[]).some(q=>q.nm==='카페')&&performance.now()-BRY_T0<120000)return false;/* 12/21 카페 건물이 늦게 오면 커피나무 자리를 못 찾았음 → 카페 올 때까지 기다림 */if(window.T3D_ON&&window.__T3){const C3=window.__T3;if(!C3['T3Coffee@'+(8/6.5)])window.t3Load('T3Coffee',8/6.5,70);if(!['T3Fruit','T3Cherry','T3Coffee'].every(n=>Object.keys(C3).some(k=>k.startsWith(n+'@')&&C3[k].v))&&performance.now()-BRY_T0<120000)return false}/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
+ fetch('b/fruit7.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;if(!(window.SOLID||[]).some(q=>q.nm==='카페')&&performance.now()-BRY_T0<120000)return false;/* 12/21 카페 건물이 늦게 오면 커피나무 자리를 못 찾았음 → 카페 올 때까지 기다림 */if(window.T3D_ON&&window.__T3){const C3=window.__T3;if(!C3['T3Coffee@'+(8/6.5)])window.t3Load('T3Coffee',8/6.5,70);if(!['T3Fruit','T3Cherry','T3Coffee'].every(n=>Object.keys(C3).some(k=>k.startsWith(n+'@')&&C3[k].v))&&performance.now()-BRY_T0<120000)return false}/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
   const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
   const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(o.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(o.n,Float32Array),3));const c=dec(o.c,Float32Array);for(let i=0;i<c.length;i++)c[i]=Math.pow(c[i],2.2)*1.35;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(dec(o.i,o.i32?Uint32Array:Uint16Array),1));return g};
   /* 고르기: 건물에서 떨어진 덤불, 서로 22m 이상 떨어지게, 최대 14곳 (블루베리·라즈베리 번갈아) */

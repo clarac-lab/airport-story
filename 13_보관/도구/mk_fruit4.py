@@ -1,5 +1,5 @@
 import json,struct,numpy as np,sys,os
-OUT='/home/claude/airport-story/b/fruit6.bin'
+OUT='/home/claude/airport-story/b/fruit7.bin'
 os.chdir(os.path.dirname(os.path.abspath(__file__)) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cozy_apple.glb')) else '/home/claude/airport-story/13_보관/과일_GLB')
 old=open('/home/claude/airport-story/b/fruit3.bin','rb').read();hl=struct.unpack('<I',old[:4])[0];H=json.loads(old[4:4+hl]);B0=4+hl
 def oldgeo(k):
@@ -48,6 +48,10 @@ def big(name,p,n):
         p[:,0]*=2.6;p[:,2]*=2.6;p[:,1]*=1.9;n[:,1]/=1.9;n[:,0]/=2.6;n[:,2]/=2.6
         # 12/29 꼭지 끝을 나무 쪽(+z)으로 휘어 올려 잎 속에 닿게
         yb,yt=p[:,1].min(),p[:,1].max();t=(p[:,1]-yb)/(yt-yb);p[:,2]+=BEND*t**2;p[:,1]+=0.035*t
+    elif 'Leaf' in name:
+        # 12/29 오렌지 잎: 열매와 같이 내려가 몸통 속에 묻혀 안 보였음 → 꼭지에 붙은 채 1.9배로 키우고, 앞(카메라 -z)으로 35도 기울여 보이게
+        p*=1.9;a=np.radians(35);c,s_=np.cos(a),np.sin(a);y,z=p[:,1].copy(),p[:,2].copy();p[:,1]=y*c-z*s_;p[:,2]=y*s_+z*c
+        y,z=n[:,1].copy(),n[:,2].copy();n[:,1]=y*c-z*s_;n[:,2]=y*s_+z*c;p[:,1]-=DROP*.4
     elif 'Calyx' in name:
         p*=1.6;p[:,1]-=DROP*.6
     else:
