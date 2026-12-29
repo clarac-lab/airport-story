@@ -1,5 +1,5 @@
 import json,struct,numpy as np,sys,os
-OUT='/home/claude/airport-story/b/fruit5.bin'
+OUT='/home/claude/airport-story/b/fruit6.bin'
 os.chdir(os.path.dirname(os.path.abspath(__file__)) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cozy_apple.glb')) else '/home/claude/airport-story/13_보관/과일_GLB')
 old=open('/home/claude/airport-story/b/fruit3.bin','rb').read();hl=struct.unpack('<I',old[:4])[0];H=json.loads(old[4:4+hl]);B0=4+hl
 def oldgeo(k):
@@ -24,7 +24,9 @@ def load(f,skip=(),tf=None):
             if tf: p,n=tf(nd['name'],p.copy(),n.copy())
             m=J['materials'][pr['material']];bf=np.array(m.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[:3])
             c=acc(J,B,pr['attributes']['COLOR_0'])[:,:3] if 'COLOR_0' in pr['attributes'] else np.ones((len(p),3))
-            c=c*bf;idx=acc(J,B,pr['indices']).ravel().astype(int)
+            c=c*bf
+            if 'Stem' in nd['name']: c[:]=STEMCOL
+            idx=acc(J,B,pr['indices']).ravel().astype(int)
             P.append(p);N.append(n);C.append(c);I.append(idx+base);base+=len(p)
     return np.vstack(P),np.vstack(N),np.vstack(C),np.concatenate(I)
 out={};blobs=[];off=0
@@ -40,9 +42,12 @@ def add(k,P,N,C,I):
 # target: old apple diameter
 oa=oldgeo('apple');od=(oa.max(0)-oa.min(0))[[0,2]].mean()
 # 12/29 꼭지 크게(cozy): 꼭지는 굵게 2.6배·길게 1.9배, 열매 몸통은 그만큼 아래로 내려 꼭지가 더 보이게
+STEMCOL=np.array([0.03,0.11,0.025]);BEND=0.075
 def big(name,p,n):
     if 'Stem' in name:
         p[:,0]*=2.6;p[:,2]*=2.6;p[:,1]*=1.9;n[:,1]/=1.9;n[:,0]/=2.6;n[:,2]/=2.6
+        # 12/29 꼭지 끝을 나무 쪽(+z)으로 휘어 올려 잎 속에 닿게
+        yb,yt=p[:,1].min(),p[:,1].max();t=(p[:,1]-yb)/(yt-yb);p[:,2]+=BEND*t**2;p[:,1]+=0.035*t
     elif 'Calyx' in name:
         p*=1.6;p[:,1]-=DROP*.6
     else:

@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v305';
+var BUILD='newmap-v306';
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
  const MF=window.MF,MI=window.MI,mfP=C=>C.map(p=>MF(p[0],p[1]));
@@ -1493,7 +1493,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
   /* 그림 → 모델: 3D 나무는 바로 이 정면 그림으로 만들었으니, 그림 속 꼭지 자리(x,y px)를 모델 x·y로 옮기고, 그 둘레(열매 몸통까지)에서 가장 앞(z 작은) 잎 겉면 바로 앞에 매닮. 그림 나무 범위 x 55~1195, y 115~1168 */
   window.t3Ref=(g,pts,o)=>{o=o||{};const P=g.attributes.position,bb=g.boundingBox,H=bb.max.y,xa=bb.min.x,xb=bb.max.x,r=(xb-xa)*.05,fl=o.flip?-1:1,cx=(xa+xb)/2,out=[];
    for(const [px,py] of pts){const X=cx+fl*((xa+(px-55)/1140*(xb-xa))-cx),Y=H*(1168-py)/1053;let zm=1e9;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);if(Math.abs(x-X)<r&&y<Y+r*.5&&y>Y-H*(o.fh||.09)){const z=P.getZ(i);if(z<zm)zm=z}}
-    if(zm>1e8)zm=bb.min.z*.5;out.push(Object.assign(new THREE.Vector3(X,Y,zm-(o.fz||H*.025)),{hg:true}))}return out};
+    if(zm>1e8)zm=bb.min.z*.5;out.push(Object.assign(new THREE.Vector3(X,Y,zm-(o.fz||H*.016)),{hg:true}))}return out};
   window.__fruitPts=(G,n,ti,gk)=>{const j=ti+1+(gk==='orange'?50:gk==='cherry'?90:0),fl=ti%2;
    if(gk==='cherry')return window.t3Hang(G,n,{flip:fl,jit:j,tuck:-.05});
    return window.t3Ref(G,[[360,295],[880,358],[110,578],[430,540],[765,645],[232,812],[990,812]].slice(0,n),{flip:fl})};
@@ -3270,7 +3270,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  /* ==== 열매 덤불 (블루베리·라즈베리): 기존 덤불 일부에 열매 송이를 얹음. 가까이 가서 따면 열매만 사라지고 게임 2일(실제 48분) 뒤 다시 열림 ==== */
  const GATH=[];window.__GATH=GATH;/* 확인용 */let gnear=null;
  const GREGROW=/berry=fast/.test(location.hash)?20e3:48*75e3;
- fetch('b/fruit5.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;if(!(window.SOLID||[]).some(q=>q.nm==='카페')&&performance.now()-BRY_T0<120000)return false;/* 12/21 카페 건물이 늦게 오면 커피나무 자리를 못 찾았음 → 카페 올 때까지 기다림 */if(window.T3D_ON&&window.__T3){const C3=window.__T3;if(!C3['T3Coffee@'+(8/6.5)])window.t3Load('T3Coffee',8/6.5,70);if(!['T3Fruit','T3Cherry','T3Coffee'].every(n=>Object.keys(C3).some(k=>k.startsWith(n+'@')&&C3[k].v))&&performance.now()-BRY_T0<120000)return false}/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
+ fetch('b/fruit6.bin').then(r=>r.arrayBuffer()).then(b=>{window.__F3buf=b}).catch(e=>{});let BRY_M=null;const BRY_RC=new THREE.Raycaster();const BRY_T0=performance.now();const berrySetup=()=>{const B0=window.BERRY,SP=window.__shrubPts;if(!B0||!SP||!SP.length||!window.COFFEE||!window.__treeKit)return false;if(!window.FRUIT2&&performance.now()-BRY_T0<20000)return false;if(!window.__F3buf&&performance.now()-BRY_T0<20000)return false;if(!(window.SOLID||[]).some(q=>q.nm==='카페')&&performance.now()-BRY_T0<120000)return false;/* 12/21 카페 건물이 늦게 오면 커피나무 자리를 못 찾았음 → 카페 올 때까지 기다림 */if(window.T3D_ON&&window.__T3){const C3=window.__T3;if(!C3['T3Coffee@'+(8/6.5)])window.t3Load('T3Coffee',8/6.5,70);if(!['T3Fruit','T3Cherry','T3Coffee'].every(n=>Object.keys(C3).some(k=>k.startsWith(n+'@')&&C3[k].v))&&performance.now()-BRY_T0<120000)return false}/* 상자 열매 모양을 기다림(20초 넘으면 예전 모양) */
   const dec=(b,T)=>{const r=atob(b),u=new Uint8Array(r.length);for(let i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return new T(u.buffer)};
   const geo=o=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(dec(o.p,Float32Array),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(o.n,Float32Array),3));const c=dec(o.c,Float32Array);for(let i=0;i<c.length;i++)c[i]=Math.pow(c[i],2.2)*1.35;g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setIndex(new THREE.BufferAttribute(dec(o.i,o.i32?Uint32Array:Uint16Array),1));return g};
   /* 고르기: 건물에서 떨어진 덤불, 서로 22m 이상 떨어지게, 최대 14곳 (블루베리·라즈베리 번갈아) */
@@ -3300,7 +3300,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const FP=gk==='cherry'?5:7,HL=0;/* 12/29 사과·오렌지 7알(그림대로) = 따면 받는 개수 */const im=new THREE.InstancedMesh(g,mt,list.length*FP);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;SCN.add(im);const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
    const BLF=[[0,3.0,0,1.6,.9],[-1.15,2.75,0,1.05,.9],[1.15,2.75,0,1.05,.9],[0,2.75,-1.15,1.05,.9],[0,2.75,1.15,1.05,.9],[0,4.05,0,1.2,.88]];const FR=new THREE.Vector3(0,.25,-1).normalize();
    const T3o=window.T3D_ON&&window.__T3&&(()=>{const nm=gk==='cherry'?'T3Cherry':'T3Fruit';const k=Object.keys(window.__T3).find(k=>k.startsWith(nm+'@')&&window.__T3[k].v);return k&&window.__T3[k].v})();const T3P=T3o?1:null;const HOP=ti=>({flip:ti%2,jit:ti+1+(gk==='orange'?50:gk==='cherry'?90:0),tuck:-.05});/* 12/28 v303: 나무마다 배치 살짝 다르게(같은 무늬 도장 X), 잎 밖으로 꺼내 동그란 모양이 다 보이게 *//* 12/21 3D 나무면 모델 겉면(카메라 쪽)에 열매 */
-   list.forEach(([x,z,sc,,gy,tq],ti)=>{const PP=T3P&&window.__fruitPts(T3o.g,FP,ti,gk);if(PP&&PP.length){const mats=[];for(let k=0;k<FP;k++){const p=PP[k%PP.length];const s=(F3?(gk==='cherry'?2.1:2.1):8.5)*(.85+rnd()*.3)*(FP>5?.75:1);q4.setFromAxisAngle(up,rnd()*6.283);m4.compose(new THREE.Vector3(x+p.x*sc,gy+p.y*sc+(F3?(p.hg?HL:.25):.06*s),z+p.z*sc),q4,new THREE.Vector3(s,s,s));mats.push(m4.clone());im.setMatrixAt(ti*FP+k,m4)}
+   list.forEach(([x,z,sc,,gy,tq],ti)=>{const PP=T3P&&window.__fruitPts(T3o.g,FP,ti,gk);if(PP&&PP.length){const mats=[];for(let k=0;k<FP;k++){const p=PP[k%PP.length];const s=(F3?(gk==='cherry'?2.1:2.1):8.5)*(.85+rnd()*.3)*(FP>5?.75:1);q4.setFromAxisAngle(up,p.hg?(rnd()-.5)*.5:rnd()*6.283);/* 매단 열매는 휜 꼭지가 나무 쪽을 보게 */m4.compose(new THREE.Vector3(x+p.x*sc,gy+p.y*sc+(F3?(p.hg?HL:.25):.06*s),z+p.z*sc),q4,new THREE.Vector3(s,s,s));mats.push(m4.clone());im.setMatrixAt(ti*FP+k,m4)}
      GATH.push({x,z,y:gy+2.2*sc,item,gk,im,i0:ti*FP,mats,ready:1,until:0,n:FP,rad:3.2,regrow:/berry=fast/.test(location.hash)?20e3:72*75e3,tree:1,gy});return}
     const C=BLF.map(b=>{const v=new THREE.Vector3(b[0],b[1],b[2]);if(tq)v.applyQuaternion(tq);return [v,b[3],b[4]]});const cand=[];
      for(const [c,r,sy] of C)for(let k=0;k<60;k++){const yy=1-2*(k+.5)/60,rr=Math.sqrt(1-yy*yy),a=k*2.399963;const d=new THREE.Vector3(rr*Math.cos(a),yy,rr*Math.sin(a));if(d.dot(FR)<.25||d.y<-.35||d.y>.75)continue;
@@ -3312,7 +3312,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    im.instanceMatrix.needsUpdate=true});
   /* 12/28 3D 나무 모델이 늦게 오면(기다림 시간 초과) 예전 자리에 달렸던 열매를 모델이 온 뒤 다시 매닮 */
   {let tries=0;const refit=()=>{let left=0;const C3=window.__T3||{};for(const g of GATH){const RF=g.refit;if(!RF)continue;const k=Object.keys(C3).find(k=>k.startsWith(RF.nm+'@')&&C3[k].v);if(!k){left++;continue}
-    const PP=window.__fruitPts(C3[k].v.g,g.mats.length,RF.ti,g.gk);if(PP&&PP.length){const pv=new THREE.Vector3(),qv=new THREE.Quaternion(),sv=new THREE.Vector3();g.mats.forEach((m,j)=>{const p=PP[j%PP.length];m.decompose(pv,qv,sv);pv.set(g.x+p.x*RF.sc,g.gy+p.y*RF.sc+(RF.lift?(p.hg?0:.25):0),g.z+p.z*RF.sc);m.compose(pv,qv,sv);if(g.ready&&!(g.gone||[]).includes(j))g.im.setMatrixAt(g.i0+j,m)});g.im.instanceMatrix.needsUpdate=true}g.refit=null}
+    const PP=window.__fruitPts(C3[k].v.g,g.mats.length,RF.ti,g.gk);if(PP&&PP.length){const pv=new THREE.Vector3(),qv=new THREE.Quaternion(),sv=new THREE.Vector3();g.mats.forEach((m,j)=>{const p=PP[j%PP.length];m.decompose(pv,qv,sv);if(p.hg)qv.setFromAxisAngle(new THREE.Vector3(0,1,0),(j*.37%1-.5)*.5);pv.set(g.x+p.x*RF.sc,g.gy+p.y*RF.sc+(RF.lift?(p.hg?0:.25):0),g.z+p.z*RF.sc);m.compose(pv,qv,sv);if(g.ready&&!(g.gone||[]).includes(j))g.im.setMatrixAt(g.i0+j,m)});g.im.instanceMatrix.needsUpdate=true}g.refit=null}
    if(left&&++tries<300)setTimeout(refit,2000)};setTimeout(refit,500)}
   /* 커피나무 2그루: 카페 옆 빈 땅 (건물·길·가로등·덤불·시설 자리 피함). 열매 메시만 따로 숨김 */
   /* 12/28 카페 건물이 아주 늦게 와도 커피나무를 꼭 심음: 올 때까지 3초마다 다시 봄(최대 10분). 버섯은 __berry가 생긴 뒤에 붙으니 저장 순서는 그대로 */
