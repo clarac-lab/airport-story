@@ -1,5 +1,5 @@
 import json,struct,numpy as np,sys,os
-OUT='/home/claude/airport-story/b/fruit7.bin'
+OUT='/home/claude/airport-story/b/fruit8.bin'
 os.chdir(os.path.dirname(os.path.abspath(__file__)) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cozy_apple.glb')) else '/home/claude/airport-story/13_보관/과일_GLB')
 old=open('/home/claude/airport-story/b/fruit3.bin','rb').read();hl=struct.unpack('<I',old[:4])[0];H=json.loads(old[4:4+hl]);B0=4+hl
 def oldgeo(k):
@@ -15,17 +15,26 @@ def acc(J,B,i):
     x=np.frombuffer(B,CT[a['componentType']],a['count']*n,off).reshape(-1,n).astype(np.float64)
     if a.get('normalized'):x=x/{5121:255,5123:65535}[a['componentType']]
     return x
+GRAD=None
 def load(f,skip=(),tf=None):
     J,B=glb(f);P=[];N=[];C=[];I=[];base=0
     for ni,nd in enumerate(J['nodes']):
         if 'mesh' not in nd or any(s in nd['name'] for s in skip):continue
         for pr in J['meshes'][nd['mesh']]['primitives']:
             p=acc(J,B,pr['attributes']['POSITION']);n=acc(J,B,pr['attributes']['NORMAL'])
+            if any(k in nd for k in ('translation','rotation','scale')):
+                p=p.copy();n=n.copy();S=np.array(nd.get('scale',[1,1,1]));x,y,z,w=nd.get('rotation',[0,0,0,1])
+                Rm=np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+                p=(p*S)@Rm.T+np.array(nd.get('translation',[0,0,0]));n=(n/S)@Rm.T
             if tf: p,n=tf(nd['name'],p.copy(),n.copy())
             m=J['materials'][pr['material']];bf=np.array(m.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[:3])
             c=acc(J,B,pr['attributes']['COLOR_0'])[:,:3] if 'COLOR_0' in pr['attributes'] else np.ones((len(p),3))
             c=c*bf
             if 'Stem' in nd['name']: c[:]=STEMCOL
+            elif GRAD and not any(k in nd['name'] for k in ('Calyx','Leaf','pedicel')):
+                # 12/30 단색 → 위는 밝고 따뜻하게, 아래는 짙게 (부드러운 세로 그라데이션 + 꼭지 둘레 살짝 노릇)
+                t=(p[:,1]-p[:,1].min())/(np.ptp(p[:,1])+1e-9);t=t*t*(3-2*t);lo,hi,rim=GRAD
+                c=np.array(lo)[None]*(1-t)[:,None]+np.array(hi)[None]*t[:,None];w=np.clip((t-.82)/.18,0,1)[:,None]*.55;c=c*(1-w)+np.array(rim)[None]*w
             idx=acc(J,B,pr['indices']).ravel().astype(int)
             P.append(p);N.append(n);C.append(c);I.append(idx+base);base+=len(p)
     return np.vstack(P),np.vstack(N),np.vstack(C),np.concatenate(I)
@@ -59,9 +68,19 @@ def big(name,p,n):
     return p,n
 for k,f,sk in [('apple','cozy_apple.glb',()),('mandarin','cozy_orange.glb',())]:
     DROP=0.045 if k=='apple' else 0.03
+    GRAD=([0.22,0.006,0.006],[0.72,0.05,0.02],[0.70,0.17,0.03]) if k=='apple' else ([0.40,0.09,0.006],[0.80,0.36,0.03],[0.85,0.52,0.06])
     P,N,C,I=load(f,sk,big);fr=load(f,('Stem','Calyx','Leaf'))[0];d=(fr.max(0)-fr.min(0))[[0,2]].mean();s=od/d*(0.95 if k=='mandarin' else 1)
     print(k,'verts',len(P),'scale',round(s,3),'new ext',(P*s).min(0).round(3),(P*s).max(0).round(3),'col',C.mean(0).round(2))
     add(k,P*s,N,C,I)
+# 12/30 커피 체리 한 알(+꼭지 길게): 송이는 게임에서 알마다 기울여 모음
+def cof(name,p,n):
+    if 'pedicel' in name:
+        p[:,1]*=2.8;p[:,0]*=1.6;p[:,2]*=1.6
+    else:
+        p[:,1]-=0.042
+    return p,n
+GRAD=None;P,N,C,I=load('soft_coffee_cherry.glb',(),cof);print('coffee',len(P),P.min(0).round(3),P.max(0).round(3))
+add('coffee',P,N,C,I)
 o=H['cherry'];q=oldgeo('cherry');nn=np.frombuffer(old,np.int8,o['nv']*3,B0+o['n']).reshape(-1,3)/127;cc=(np.frombuffer(old,np.uint8,o['nv']*3,B0+o['c']).reshape(-1,3)/255)**2.2;ii=np.frombuffer(old,np.uint16,o['ni'],B0+o['i'])
 add('cherry',q,nn,cc,ii)
 hj=json.dumps(out).encode()
