@@ -1,4 +1,6 @@
-import json,struct,numpy as np,sys
+import json,struct,numpy as np,sys,os
+OUT='/home/claude/airport-story/b/fruit5.bin'
+os.chdir(os.path.dirname(os.path.abspath(__file__)) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cozy_apple.glb')) else '/home/claude/airport-story/13_보관/과일_GLB')
 old=open('/home/claude/airport-story/b/fruit3.bin','rb').read();hl=struct.unpack('<I',old[:4])[0];H=json.loads(old[4:4+hl]);B0=4+hl
 def oldgeo(k):
     o=H[k];q=np.frombuffer(old,np.int16,o['nv']*3,B0+o['p']).reshape(-1,3)/32767*o['qs'];return q
@@ -13,12 +15,13 @@ def acc(J,B,i):
     x=np.frombuffer(B,CT[a['componentType']],a['count']*n,off).reshape(-1,n).astype(np.float64)
     if a.get('normalized'):x=x/{5121:255,5123:65535}[a['componentType']]
     return x
-def load(f,skip=()):
+def load(f,skip=(),tf=None):
     J,B=glb(f);P=[];N=[];C=[];I=[];base=0
     for ni,nd in enumerate(J['nodes']):
         if 'mesh' not in nd or any(s in nd['name'] for s in skip):continue
         for pr in J['meshes'][nd['mesh']]['primitives']:
             p=acc(J,B,pr['attributes']['POSITION']);n=acc(J,B,pr['attributes']['NORMAL'])
+            if tf: p,n=tf(nd['name'],p.copy(),n.copy())
             m=J['materials'][pr['material']];bf=np.array(m.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[:3])
             c=acc(J,B,pr['attributes']['COLOR_0'])[:,:3] if 'COLOR_0' in pr['attributes'] else np.ones((len(p),3))
             c=c*bf;idx=acc(J,B,pr['indices']).ravel().astype(int)
@@ -36,12 +39,22 @@ def add(k,P,N,C,I):
     parts.update(nv=len(P),ni=len(I),qs=qs);out[k]=parts
 # target: old apple diameter
 oa=oldgeo('apple');od=(oa.max(0)-oa.min(0))[[0,2]].mean()
+# 12/29 꼭지 크게(cozy): 꼭지는 굵게 2.6배·길게 1.9배, 열매 몸통은 그만큼 아래로 내려 꼭지가 더 보이게
+def big(name,p,n):
+    if 'Stem' in name:
+        p[:,0]*=2.6;p[:,2]*=2.6;p[:,1]*=1.9;n[:,1]/=1.9;n[:,0]/=2.6;n[:,2]/=2.6
+    elif 'Calyx' in name:
+        p*=1.6;p[:,1]-=DROP*.6
+    else:
+        p[:,1]-=DROP
+    return p,n
 for k,f,sk in [('apple','cozy_apple.glb',()),('mandarin','cozy_orange.glb',())]:
-    P,N,C,I=load(f,sk);fr=load(f,('Stem','Calyx','Leaf'))[0];d=(fr.max(0)-fr.min(0))[[0,2]].mean();s=od/d*(0.95 if k=='mandarin' else 1)
+    DROP=0.045 if k=='apple' else 0.03
+    P,N,C,I=load(f,sk,big);fr=load(f,('Stem','Calyx','Leaf'))[0];d=(fr.max(0)-fr.min(0))[[0,2]].mean();s=od/d*(0.95 if k=='mandarin' else 1)
     print(k,'verts',len(P),'scale',round(s,3),'new ext',(P*s).min(0).round(3),(P*s).max(0).round(3),'col',C.mean(0).round(2))
     add(k,P*s,N,C,I)
 o=H['cherry'];q=oldgeo('cherry');nn=np.frombuffer(old,np.int8,o['nv']*3,B0+o['n']).reshape(-1,3)/127;cc=(np.frombuffer(old,np.uint8,o['nv']*3,B0+o['c']).reshape(-1,3)/255)**2.2;ii=np.frombuffer(old,np.uint16,o['ni'],B0+o['i'])
 add('cherry',q,nn,cc,ii)
 hj=json.dumps(out).encode()
 while (4+len(hj))%4: hj+=b' '
-open('/home/claude/airport-story/b/fruit4.bin','wb').write(struct.pack('<I',len(hj))+hj+b''.join(blobs));print(out)
+open(OUT,'wb').write(struct.pack('<I',len(hj))+hj+b''.join(blobs));print(out)
