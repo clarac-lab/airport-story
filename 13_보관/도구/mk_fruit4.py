@@ -1,5 +1,5 @@
 import json,struct,numpy as np,sys,os
-OUT='/home/claude/airport-story/b/fruit8.bin'
+OUT='/home/claude/airport-story/b/fruit9.bin'
 os.chdir(os.path.dirname(os.path.abspath(__file__)) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cozy_apple.glb')) else '/home/claude/airport-story/13_보관/과일_GLB')
 old=open('/home/claude/airport-story/b/fruit3.bin','rb').read();hl=struct.unpack('<I',old[:4])[0];H=json.loads(old[4:4+hl]);B0=4+hl
 def oldgeo(k):
@@ -54,7 +54,7 @@ oa=oldgeo('apple');od=(oa.max(0)-oa.min(0))[[0,2]].mean()
 STEMCOL=np.array([0.03,0.11,0.025]);BEND=0.075
 def big(name,p,n):
     if 'Stem' in name:
-        p[:,0]*=2.6;p[:,2]*=2.6;p[:,1]*=1.9;n[:,1]/=1.9;n[:,0]/=2.6;n[:,2]/=2.6
+        SY=1.25 if KK=='apple' else 1.9;p[:,0]*=2.6;p[:,2]*=2.6;p[:,1]*=SY;n[:,1]/=SY;n[:,0]/=2.6;n[:,2]/=2.6
         # 12/29 꼭지 끝을 나무 쪽(+z)으로 휘어 올려 잎 속에 닿게
         yb,yt=p[:,1].min(),p[:,1].max();t=(p[:,1]-yb)/(yt-yb);p[:,2]+=BEND*t**2;p[:,1]+=0.035*t
     elif 'Leaf' in name:
@@ -67,7 +67,7 @@ def big(name,p,n):
         p[:,1]-=DROP
     return p,n
 for k,f,sk in [('apple','cozy_apple.glb',()),('mandarin','cozy_orange.glb',())]:
-    DROP=0.045 if k=='apple' else 0.03
+    KK=k;DROP=0.018 if k=='apple' else 0.03  # 12/30 사과 꼭지 짧게
     GRAD=([0.22,0.006,0.006],[0.72,0.05,0.02],[0.70,0.17,0.03]) if k=='apple' else ([0.40,0.09,0.006],[0.80,0.36,0.03],[0.85,0.52,0.06])
     P,N,C,I=load(f,sk,big);fr=load(f,('Stem','Calyx','Leaf'))[0];d=(fr.max(0)-fr.min(0))[[0,2]].mean();s=od/d*(0.95 if k=='mandarin' else 1)
     print(k,'verts',len(P),'scale',round(s,3),'new ext',(P*s).min(0).round(3),(P*s).max(0).round(3),'col',C.mean(0).round(2))
