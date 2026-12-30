@@ -151,9 +151,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v312';
+var BUILD='newmap-v313';
 /* 12/30 활주로 남쪽 바닷가 (새 좌표): 풀 끝 g(x) → 금빛 모래 → 젖은 모래·갯벌 f(x) → 바다 물가 w(x). 화면 아래(남쪽, -z)가 바다 */
- window.SEA={g:x=>-353+3*Math.sin(x*.05)+2*Math.sin(x*.13+1),f:x=>-375+2.5*Math.sin(x*.04+2)+1.5*Math.sin(x*.17),w:x=>-397+4*Math.sin(x*.03+.5)+1.5*Math.sin(x*.11+3),y:.14};/* 맨 앞 예비 활주로(z -334, 폭 15) 남쪽부터 */
+ window.SEA={g:x=>-382+3*Math.sin(x*.05)+2*Math.sin(x*.13+1),f:x=>-402+2.5*Math.sin(x*.04+2)+1.5*Math.sin(x*.17),w:x=>-419+3*Math.sin(x*.03+.5)+1.2*Math.sin(x*.11+3),y:.14};/* 12/30 v313: 활주로 근처는 풀밭, 예비 활주로에서 40m쯤 지나 모래 시작 */
+ /* 풀↔모래 경계 (셰이더와 같은 식): t = 풀 끝에서 모래 쪽으로 몇 m + 들쭉날쭉. 경계 근처엔 모래 위 풀 덤불·풀밭 속 모래 얼룩 */
+ window.SEA.t=(x,z)=>window.SEA.g(x)-z+3.5*Math.sin(x*.07+z*.05)+2*Math.sin(x*.19-z*.11)+1.2*Math.sin(x*.43+z*.31);
+ window.SEA.pt=(x,z)=>Math.sin(x*.31+z*.17)*Math.sin(x*.13-z*.29)+.5*Math.sin(x*.71+z*.53);
+ window.SEA.sand=(x,z)=>{const t=window.SEA.t(x,z),q=window.SEA.pt(x,z);return t>0?!(q>.55+t*.12):(t>-6&&q<-.95+t*.12)};
  window.__seaBlock=(x,z)=>z<window.SEA.w(x)-5;/* 물에 5m까지만 걸어 들어감 */
 function genMap(){
  const D=2,X0=-348,Z0=-438,NX=350,NZ=459,N=NX*NZ,/* 12/6 땅 1.5배: 464×610 → 700×918 */TS=2.6,STEP=8;/* 12/3 맵 벌리기: 400×530 → 464×610 (옛 X0=-200,Z0=-260,NX=201,NZ=266) */
@@ -1417,7 +1421,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
   window.__navMerged=[nIn,byM.size]}
  const t0=performance.now();(function wind(){const t=(performance.now()-t0)/1000;for(const k of socks){k.p.rotation.y=.9+.25*Math.sin(t*.35+k.s)+.08*Math.sin(t*1.7+k.s);k.p.rotation.z=-.12-.1*Math.sin(t*.6+k.s*2)}requestAnimationFrame(wind)})()}
 /* ---- 나무 (동숲식 잎 카드 나무 4종). 잎·꽃 그림은 b/tree 아틀라스. 위 잎이 아래 잎을 덮게 줄줄이 매달고 바람에 살랑 ---- */
-{const TREES=window.__TREES=ZT([[-193.7,-256.9,5],[-145.8,-256.6,9],[-61.8,-256.3,5],[1.5,-256.3,10],[41.7,-256.1,5],[143.4,-256.1,5],[-113.9,-255.6,10],[-175.2,-254.5,9],[121.8,-254.5,5],[82.9,-254.1,10],[62.7,-253.8,5],[-90.6,-253.1,10],[-29.1,-252.7,5],[-46.1,-249.8,11],[102.3,-249.1,5],[21.4,-249.0,10],[162.0,-248.6,10],[193.5,-248.1,10],[-163.8,-241.9,10],[-125.5,-241.0,9],[133.9,-240.8,11],[-67.7,-240.2,5],[177.8,-239.9,9],[-14.2,-239.7,11],[-179.7,-233.5,5],[-139.9,-233.1,5],[-110.3,-233.1,5],[113.7,-232.7,11],[153.2,-232.4,5],[-40.0,-232.3,10],[67.6,-232.1,5],[0.1,-231.8,11],[48.5,-231.7,10],[92.4,-231.6,11],[-196.2,-225.5,11],[-92.5,-225.2,10],[-60.7,-224.6,10],[26.5,-224.0,1],[192.4,-218.5,9],[-190.2,-203.4,5],[-180.9,-190.1,5],[-196.4,-181.2,9],[-189.3,-166.8,10],[-196.2,-151.9,10],[-182.1,-140.5,5],[-182.3,-121.5,5],[-188.4,-102.7,5],[-188.9,-81.5,9],[-196.9,-63.4,5],[-179.8,-62.1,5],[-188.5,-48.3,10],[-188.0,-28.0,5],[-196.0,-12.8,5],[-181.0,-4.1,5],[196.0,8.8,5],[178.8,10.6,9],[-188.3,11.8,5],[-124.1,23.1,1],[187.6,34.7,5],[-196.4,38.0,5],[-179.5,52.4,11],[-138.6,56.3,2],[179.3,57.4,10],[194.7,62.3,9],[-87.9,94.5,5],[-189.3,71.5,9],[-102.0,94.5,9],[-137.3,75.5,1],[-121.7,80.1,1],[108.5,83.5,2],[-182.3,87.2,5],[185.7,91.1,5],[164.2,93.9,5],[-85.4,99.9,9],[148.3,102.9,5],[180.3,106.2,5],[-196.4,110.4,5],[-180.5,113.5,9],[-136.1,116.5,2],[196.4,119.3,5],[-118.9,120.5,1],[-190.5,127.8,5],[-177.5,135.8,5],[194.8,137.9,5],[52.3,138.3,1],[178.7,138.8,9],[-67.7,139.2,10],[5.5,139.3,10],[-83.7,141.2,2],[-0.2,148.2,9],[-45.1,149.1,10],[-155.9,151.9,11],[-174.5,152.0,10],[122.1,153.3,10],[77.0,153.8,10],[188.3,156.3,11],[-196.5,157.5,5],[-66.5,160.3,2],[47.4,162.9,10],[106.0,167.0,5],[-29.1,168.2,2],[-54.1,171.7,2],[93.8,173.0,13],[196.2,173.6,5],[106.0,174.7,5],[-181.2,175.4,9],[178.2,180.2,10],[106.0,184.8,5],[193.9,190.4,10],[85.6,191.8,2],[135.6,193.3,11],[-196.2,196.6,5],[174.0,198.6,1],[-180.5,201.6,5],[116.9,201.7,5],[-112.0,204.0,10],[-146.5,205.4,9],[165.5,207.1,9],[-72.2,207.3,5],[92.3,207.5,5],[132.0,209.5,11],[-163.2,209.7,9],[-123.2,211.6,5],[194.5,214.1,5],[108.0,215.6,5],[-24.3,217.4,10],[170.3,217.5,11],[19.5,217.7,5],[-46.1,217.9,5],[-0.3,218.3,5],[38.8,219.4,11],[-195.6,219.6,11],[75.4,220.0,11],[-177.8,221.3,5],[56.6,223.2,10],[-141.8,226.2,11],[-64.9,226.6,5],[185.2,229.7,5],[-117.5,229.8,11],[-88.4,230.3,5],[128.6,231.9,10],[158.7,232.3,9],[-161.8,232.7,10],[112.4,232.9,5],[24.4,233.3,5],[84.4,233.7,11],[-6.8,234.7,9],[44.6,235.1,5],[-132.0,239.5,5],[-31.7,240.7,5],[-176.0,241.3,10],[-74.8,241.9,9],[-52.4,242.0,11],[-196.9,244.9,10],[172.6,245.0,5],[-104.7,246.2,11],[-16.5,248.7,5],[117.2,248.7,10],[51.2,250.1,11],[85.3,250.3,5],[149.3,250.9,5],[4.4,251.9,9],[-163.8,253.1,11],[68.9,254.8,11],[-142.8,255.6,9],[36.0,258.9,11],[195.5,259.5,5],[103.0,261.6,10],[-75.3,262.0,5],[168.0,262.0,5],[-50.0,262.1,10],[-98.6,262.5,11],[-121.5,262.6,10],[-195.0,265.0,5],[130.6,265.2,10],[16.4,265.9,5],[-23.5,266.1,10],[-173.6,266.9,5],[152.3,267.0,5]]).filter(t=>!(window.SEA&&t[1]<window.SEA.g(t[0])+4))/* 12/30 바닷가(모래·갯벌) 위 나무 뺌 */.filter(t=>{const M=window.__MAP;if(!M)return true;for(const [a,b] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]){const i=Math.round((t[0]+a-M.X0)/M.D),j=Math.round((t[1]+b-M.Z0)/M.D);if(i>=0&&j>=0&&i<M.NX&&j<M.NZ&&M.WM[j*M.NX+i])return false}return true}).map(t=>[G1(t[0]),G1(t[1]),...t.slice(2)]).filter((t,i,a)=>a.findIndex(u=>u[0]===t[0]&&u[1]===t[1])===i);/* 12/6 강이 넓어져 물에 잠긴 나무는 뺌. 12/21 1×1 칸 한가운데로 */
+{const TREES=window.__TREES=ZT([[-193.7,-256.9,5],[-145.8,-256.6,9],[-61.8,-256.3,5],[1.5,-256.3,10],[41.7,-256.1,5],[143.4,-256.1,5],[-113.9,-255.6,10],[-175.2,-254.5,9],[121.8,-254.5,5],[82.9,-254.1,10],[62.7,-253.8,5],[-90.6,-253.1,10],[-29.1,-252.7,5],[-46.1,-249.8,11],[102.3,-249.1,5],[21.4,-249.0,10],[162.0,-248.6,10],[193.5,-248.1,10],[-163.8,-241.9,10],[-125.5,-241.0,9],[133.9,-240.8,11],[-67.7,-240.2,5],[177.8,-239.9,9],[-14.2,-239.7,11],[-179.7,-233.5,5],[-139.9,-233.1,5],[-110.3,-233.1,5],[113.7,-232.7,11],[153.2,-232.4,5],[-40.0,-232.3,10],[67.6,-232.1,5],[0.1,-231.8,11],[48.5,-231.7,10],[92.4,-231.6,11],[-196.2,-225.5,11],[-92.5,-225.2,10],[-60.7,-224.6,10],[26.5,-224.0,1],[192.4,-218.5,9],[-190.2,-203.4,5],[-180.9,-190.1,5],[-196.4,-181.2,9],[-189.3,-166.8,10],[-196.2,-151.9,10],[-182.1,-140.5,5],[-182.3,-121.5,5],[-188.4,-102.7,5],[-188.9,-81.5,9],[-196.9,-63.4,5],[-179.8,-62.1,5],[-188.5,-48.3,10],[-188.0,-28.0,5],[-196.0,-12.8,5],[-181.0,-4.1,5],[196.0,8.8,5],[178.8,10.6,9],[-188.3,11.8,5],[-124.1,23.1,1],[187.6,34.7,5],[-196.4,38.0,5],[-179.5,52.4,11],[-138.6,56.3,2],[179.3,57.4,10],[194.7,62.3,9],[-87.9,94.5,5],[-189.3,71.5,9],[-102.0,94.5,9],[-137.3,75.5,1],[-121.7,80.1,1],[108.5,83.5,2],[-182.3,87.2,5],[185.7,91.1,5],[164.2,93.9,5],[-85.4,99.9,9],[148.3,102.9,5],[180.3,106.2,5],[-196.4,110.4,5],[-180.5,113.5,9],[-136.1,116.5,2],[196.4,119.3,5],[-118.9,120.5,1],[-190.5,127.8,5],[-177.5,135.8,5],[194.8,137.9,5],[52.3,138.3,1],[178.7,138.8,9],[-67.7,139.2,10],[5.5,139.3,10],[-83.7,141.2,2],[-0.2,148.2,9],[-45.1,149.1,10],[-155.9,151.9,11],[-174.5,152.0,10],[122.1,153.3,10],[77.0,153.8,10],[188.3,156.3,11],[-196.5,157.5,5],[-66.5,160.3,2],[47.4,162.9,10],[106.0,167.0,5],[-29.1,168.2,2],[-54.1,171.7,2],[93.8,173.0,13],[196.2,173.6,5],[106.0,174.7,5],[-181.2,175.4,9],[178.2,180.2,10],[106.0,184.8,5],[193.9,190.4,10],[85.6,191.8,2],[135.6,193.3,11],[-196.2,196.6,5],[174.0,198.6,1],[-180.5,201.6,5],[116.9,201.7,5],[-112.0,204.0,10],[-146.5,205.4,9],[165.5,207.1,9],[-72.2,207.3,5],[92.3,207.5,5],[132.0,209.5,11],[-163.2,209.7,9],[-123.2,211.6,5],[194.5,214.1,5],[108.0,215.6,5],[-24.3,217.4,10],[170.3,217.5,11],[19.5,217.7,5],[-46.1,217.9,5],[-0.3,218.3,5],[38.8,219.4,11],[-195.6,219.6,11],[75.4,220.0,11],[-177.8,221.3,5],[56.6,223.2,10],[-141.8,226.2,11],[-64.9,226.6,5],[185.2,229.7,5],[-117.5,229.8,11],[-88.4,230.3,5],[128.6,231.9,10],[158.7,232.3,9],[-161.8,232.7,10],[112.4,232.9,5],[24.4,233.3,5],[84.4,233.7,11],[-6.8,234.7,9],[44.6,235.1,5],[-132.0,239.5,5],[-31.7,240.7,5],[-176.0,241.3,10],[-74.8,241.9,9],[-52.4,242.0,11],[-196.9,244.9,10],[172.6,245.0,5],[-104.7,246.2,11],[-16.5,248.7,5],[117.2,248.7,10],[51.2,250.1,11],[85.3,250.3,5],[149.3,250.9,5],[4.4,251.9,9],[-163.8,253.1,11],[68.9,254.8,11],[-142.8,255.6,9],[36.0,258.9,11],[195.5,259.5,5],[103.0,261.6,10],[-75.3,262.0,5],[168.0,262.0,5],[-50.0,262.1,10],[-98.6,262.5,11],[-121.5,262.6,10],[-195.0,265.0,5],[130.6,265.2,10],[16.4,265.9,5],[-23.5,266.1,10],[-173.6,266.9,5],[152.3,267.0,5]]).filter(t=>!(window.SEA&&window.SEA.t(t[0],t[1])>-7))/* 12/30 바닷가(모래·갯벌) 위 나무 뺌 */.filter(t=>{const M=window.__MAP;if(!M)return true;for(const [a,b] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]){const i=Math.round((t[0]+a-M.X0)/M.D),j=Math.round((t[1]+b-M.Z0)/M.D);if(i>=0&&j>=0&&i<M.NX&&j<M.NZ&&M.WM[j*M.NX+i])return false}return true}).map(t=>[G1(t[0]),G1(t[1]),...t.slice(2)]).filter((t,i,a)=>a.findIndex(u=>u[0]===t[0]&&u[1]===t[1])===i);/* 12/6 강이 넓어져 물에 잠긴 나무는 뺌. 12/21 1×1 칸 한가운데로 */
  window.T3D_ON=!/tree2d/.test(location.hash+location.search);/* 12/21: Tripo 3D 나무가 기본. 주소 끝 #tree2d 면 예전 잎 카드 나무 */const TL=new THREE.TextureLoader();const tx=u=>{const t=TL.load(u);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
  let sd=11;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
  const LC=h=>new THREE.Color(h).convertSRGBToLinear();
@@ -1986,7 +1990,7 @@ M.BLD.forEach(([nm,x,z,w,dd,scP,oP])=>{const f=HOUSES[nm];if(!f)return;if(oP){x-
   const PB=window.__PB;const brick=(x,z)=>{if(!PB)return false;const I=Math.floor(((x-X0)/D+.5)/2),J=Math.floor(((z-Z0)/D+.5)/2);return I>=0&&J>=0&&I<PB.BX&&J<PB.BZ&&PB.PB[J*PB.BX+I]};
   const PCg=window.__PC;const SOL=(window.SOLID||[]);let VOCC=null;const VW=NX*D,VH=NZ*D;
   /* 꽃·군락 자리 (1m 칸): 나중에 들어오므로 들어오면 만들고 잔디를 다시 깖 */const vegOcc=()=>{const P=window.__vegXZ;if(!P||!P.length)return false;const O=new Uint8Array(VW*VH);for(let n=0;n<P.length;n+=3){const x=P[n],z=P[n+1],r=P[n+2]+.25;for(let j=Math.floor(z-r-Z0);j<=Math.ceil(z+r-Z0);j++)for(let i=Math.floor(x-r-X0);i<=Math.ceil(x+r-X0);i++){if(i<0||j<0||i>=VW||j>=VH)continue;if(Math.hypot(i+.5+X0-x,j+.5+Z0-z)<r)O[j*VW+i]=1}}VOCC=O;return true};
-  const okG=(x,z)=>{const k=cellK(x,z);if(k<0||WM[k]||M.LK[k])return false;if(window.SEA&&z<window.SEA.g(x)+1.5)return false;const lv=L[k];
+  const okG=(x,z)=>{const k=cellK(x,z);if(k<0||WM[k]||M.LK[k])return false;if(window.SEA&&z<window.SEA.g(x)+12&&window.SEA.sand(x,z))return false;const lv=L[k];
    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const kk=cellK(x+a*1.1,z+b*1.1);if(kk<0||WM[kk]||M.LK[kk]||L[kk]!==lv)return false;const k2=cellK(x+a*.45,z+b*.45);if(PCg&&k2>=0&&PCg[k2])return false}
    if(PCg&&PCg[k])return false;if(brick(x,z)||brick(x+.45,z)||brick(x-.45,z)||brick(x,z+.45)||brick(x,z-.45))return false;/* 길 바로 옆까지 채움 (예전엔 1m 넘게 비었음) */if(air(x,z))return false;
    if(M.BLD.some(([n,bx,bz,w,d])=>(Math.abs(x-bx)<w/2+1&&Math.abs(z-bz)<d/2+1)||(Math.abs(x-bx)<w/2+3&&z>bz-d/2-8.5&&z<bz-d/2+1.5)))return false;/* 건물 앞 데크~앞마당 둘레만 비움, 뒤쪽은 그대로 채움 (v224) */
@@ -6245,7 +6249,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
   const NOI=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
    float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}`;
   /* 모래·갯벌 판: s = 0(풀 끝) · 1(갯벌 시작) · 2(물가) · 2.6(물속) */
-  {const xs=[];for(let x=MX0;x<=MX1+.01;x+=2)xs.push(x);const SR=[];for(let k=0;k<=56;k++)SR.push(-.12+k*(2.72/56));
+  {const xs=[];for(let x=MX0;x<=MX1+.01;x+=2)xs.push(x);const SR=[];for(let k=0;k<=72;k++)SR.push(-.45+k*(3.85/72));/* 풀 쪽 9m ~ 물속까지 */
    const zAt=(x,t)=>{const g=SE.g(x),f=SE.f(x),w=SE.w(x);return t<=1?g+(f-g)*t:t<=2?f+(w-f)*(t-1):w+(w-f)*(t-2)};
    const P=[],A=[],I=[];for(let j=0;j<SR.length;j++)for(const x of xs){P.push(x,BY+.03,zAt(x,SR[j]));A.push(SR[j])}
    const W=xs.length;for(let j=0;j<SR.length-1;j++)for(let i=0;i<W-1;i++){const a=j*W+i,b=a+1,c=a+W,d=c+1;I.push(a,b,c,b,d,c)}/* 윗면이 하늘을 보게 */
@@ -6256,12 +6260,16 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;varying float vS;varying vec3 vBW;\n'+NOI)
      .replace('#include <color_fragment>',`#include <color_fragment>
       vec2 p=vBW.xz;float s=vS+(vn2(p*.15)-.5)*.32+(vn2(p*.9)-.5)*.06;
-      if(vS<.02&&s<(vn2(p*1.3)-.5)*.12)discard;/* 풀과 만나는 곳은 들쭉날쭉 */
-      vec3 SA=vec3(.66,.29,.02),SB=vec3(.80,.40,.05),WS=vec3(.46,.27,.06),FL=vec3(.20,.15,.10),FL2=vec3(.14,.11,.08),PU=vec3(.20,.52,.62);
+      {float gx=-382.+3.*sin(p.x*.05)+2.*sin(p.x*.13+1.);float tt=gx-p.y+3.5*sin(p.x*.07+p.y*.05)+2.*sin(p.x*.19-p.y*.11)+1.2*sin(p.x*.43+p.y*.31);
+       float q=sin(p.x*.31+p.y*.17)*sin(p.x*.13-p.y*.29)+.5*sin(p.x*.71+p.y*.53);bool sd=tt>0.?!(q>.55+tt*.12):(tt>-6.&&q<-.95+tt*.12);
+       float ed=(vn2(p*1.4)-.5)*.5;if(!sd&&!(tt>0.&&q<.55+tt*.12+ed*.3)&&!(tt<=0.&&q<-.95+tt*.12+ed*.2))discard;/* 풀밭 ↔ 모래: 들쭉날쭉 + 모래 위 풀 덤불, 풀밭 속 모래 얼룩 */
+       s=max(s,-1.);if(tt<3.)s=min(s,.2);}
+      vec3 SA=vec3(.66,.29,.02),SB=vec3(.80,.40,.05),WS=vec3(.46,.27,.06),FL=vec3(.20,.15,.10),FL2=vec3(.14,.11,.08),PU=vec3(.08,.36,.50);
       vec3 col=mix(SA,SB,vn2(p*.55)*.8)*(.93+.14*vn2(p*3.1));
       col=mix(col,WS,smoothstep(.72,1.,s));
       float fl=smoothstep(.98,1.22,s);col=mix(col,mix(FL,FL2,vn2(p*.35))*(.92+.16*(sin(p.y*2.4+vn2(p*.25)*7.)*.5+.5)),fl);/* 갯벌: 물결 자국 */
-      float pd=smoothstep(.60,.66,vn2(p*.11+3.))*smoothstep(1.08,1.35,s);col=mix(col,PU,pd*.75);/* 물웅덩이 */
+      float pn=vn2(p*.16+3.)*.75+vn2(p*.6)*.25;float pd=smoothstep(.66,.70,pn)*smoothstep(1.1,1.35,s);col*=1.-.25*smoothstep(.6,.66,pn)*smoothstep(1.1,1.35,s);col=mix(col,PU*(.8+.3*vn2(p*.9)),pd*.85);/* 물웅덩이: 작게, 둘레는 젖어 짙게 */
+      col=mix(col,vec3(.40,.28,.12),smoothstep(2.02,2.25,s));/* 물속 바닥: 젖은 모래 */
       diffuseColor.rgb=col;`)
      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {vec2 c=p*4.;vec2 ci=floor(c);float hh=h21(ci);float dd=length(fract(c)-.5);float tw=step(.93,hh)*smoothstep(.3,.05,dd)*(.35+.65*pow(max(0.,sin(uT*2.6+hh*80.)),2.));
@@ -6280,18 +6288,33 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aD;varying float vD;varying vec3 vSW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvD=aD;vSW=(modelMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uT;varying float vD;varying vec3 vSW;\n'+NOI)
      .replace('#include <color_fragment>',`#include <color_fragment>
-      vec2 p=vSW.xz;float sw=2.4*sin(uT*.5+p.x*.013)+1.1*sin(uT*.83+p.x*.041+1.3);/* 물가가 밀려왔다 빠짐 */
-      float e=vD+sw+(vn2(p*.09)-.5)*2.2;if(e<0.)discard;
-      vec3 SH=vec3(.10,.58,.62),MI=vec3(.04,.42,.78),DP=vec3(.015,.22,.58);/* 섬처럼 맑은 하늘색: 물가 청록 → 하늘색 → 먼 바다 */
-      vec3 col=mix(SH,MI,smoothstep(1.5,22.,e));col=mix(col,DP,smoothstep(28.,160.,e));
-      float cs=vn2(p*.35+vec2(uT*.25,uT*.1))*vn2(p*.5-vec2(uT*.18,0.));col+=vec3(.08,.14,.14)*smoothstep(.35,.6,cs)*(1.-smoothstep(3.,16.,e));/* 얕은 물 일렁 빛 */
-      float fo=1.-smoothstep(.0,1.1,e);fo=max(fo,(1.-smoothstep(1.1,2.2,e))*smoothstep(.6,.75,vn2(p*.7+uT*.2))*.5);/* 흰 거품 */
-      float wl=smoothstep(.95,1.,sin(e*.33-uT*1.15+vn2(p*.05)*5.))*(1.-smoothstep(12.,45.,e))*step(.35,vn2(p*.08+vec2(0.,uT*.05)));/* 밀려오는 물결 줄 */
-      diffuseColor.rgb=mix(col,vec3(1.),max(fo,wl*.45));diffuseColor.a=max(mix(.45,.92,smoothstep(0.,10.,e)),fo*.9);
-      float GL=0.;{vec2 c=p*1.4+vec2(uT*.35,uT*.12);vec2 ci=floor(c);float hh=h21(ci);GL=step(.975,hh)*smoothstep(.3,.05,length(fract(c)-.5))*pow(max(0.,sin(uT*3.+hh*70.)),6.);}`)
+      vec2 p=vSW.xz;float t=uT;
+      float sw=1.8*sin(t*.5+p.x*.013)+.8*sin(t*.83+p.x*.041+1.3);/* 물가가 밀려왔다 빠짐 */
+      float e=vD+sw+(vn2(p*.09)-.5)*2.;if(e<0.)discard;
+      /* 물결 높이: 바다(남)에서 물가(북, +z)로 밀려오는 긴 너울 + 비스듬한 물결 + 잔물결 */
+      #define WH(q) (sin((q).y*.5-t*1.5+sin((q).x*.06)*1.6)*.55+sin((q).y*.21+(q).x*.13-t*.85)*.35+(vn2((q)*.55+vec2(t*.25,t*.45))-.5)*.7+(vn2((q)*1.9-vec2(t*.2,-t*.7))-.5)*.28)
+      float h0=WH(p),hx=WH(p+vec2(.3,0.)),hz=WH(p+vec2(0.,.3));
+      vec3 Nw=normalize(vec3((h0-hx)*1.3,1.,(h0-hz)*1.3));vec3 Vw=normalize(cameraPosition-vSW);
+      float fr=pow(1.-max(dot(Nw,Vw),0.),3.);vec3 Ls=normalize(vec3(-.35,.75,-.55));float sp=pow(max(dot(reflect(-Ls,Nw),Vw),0.),70.);
+      vec3 SH=vec3(.03,.40,.40),MI=vec3(.015,.28,.62),DP=vec3(.006,.13,.42),SKY=vec3(.42,.70,.95);
+      vec3 col=mix(SH,MI,smoothstep(.3,7.,e+(vn2(p*.12)-.5)*2.5));col=mix(col,DP,smoothstep(9.,60.,e+(vn2(p*.03)-.5)*12.));/* 물가에서 금방 깊어짐 */
+      col*=.78+.45*clamp(h0*.5+.5,0.,1.);/* 물결 마루는 밝게, 골은 짙게 */
+      col=mix(col,SKY,fr*.22);
+      /* 얕은 물 빛 그물 */
+      float cs=0.;{vec2 q=p*.55+vec2(t*.12,t*.08)+vec2(vn2(p*.4+t*.1),vn2(p*.4-t*.1))*.9;vec2 ii=floor(q),ff=fract(q);float d1=8.,d2=8.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec2 o=.5+.42*sin(t*.9+6.283*vec2(h21(ii+g),h21(ii+g+7.)));float dd=length(g+o-ff);if(dd<d1){d2=d1;d1=dd;}else if(dd<d2)d2=dd;}cs=1.-smoothstep(0.,.05,d2-d1);}
+      col+=vec3(.07,.11,.09)*cs*smoothstep(.3,1.5,e)*(1.-smoothstep(2.,5.,e));
+      /* 거품: 물가 선 + 부서지는 물결 줄 + 레이스 거품 */
+      float lace=vn2(p*1.1+vec2(t*.12,t*.45))*.6+vn2(p*2.8-vec2(0.,t*.8))*.4;
+      float edge=1.-smoothstep(0.,.9,e);
+      float ph=e*.42+t*1.25+(vn2(p*.07)-.5)*3.;float crest=smoothstep(.82,.98,sin(ph))*smoothstep(.5,2.5,e)*(1.-smoothstep(5.,24.,e))*smoothstep(.35,.6,lace);
+      float surf=(1.-smoothstep(.6,3.,e))*smoothstep(.64,.78,lace)*.75;
+      float wc=smoothstep(.7,1.,h0)*smoothstep(.66,.82,lace)*(1.-smoothstep(30.,90.,e))*.35;/* 먼 바다 흰 물결 */
+      float fo=max(edge,max(crest*.9,max(surf*.75,wc)));
+      diffuseColor.rgb=mix(col,vec3(.96,.99,1.),fo);diffuseColor.a=max(mix(.55,.97,smoothstep(0.,5.,e)),fo*.92);
+      float GL=0.;{vec2 c=p*1.3+vec2(t*.3,t*.1);vec2 ci=floor(c);float hh=h21(ci);GL=step(.97,hh)*smoothstep(.3,.05,length(fract(c)-.5))*pow(max(0.,sin(t*3.+hh*70.)),6.);}`)
      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      totalEmissiveRadiance+=vec3(1.)*(fo*.18+wl*.08)+vec3(1.,.98,.9)*GL*1.5*(1.-smoothstep(150.,400.,e));`)};
-   m.customProgramCacheKey=()=>'sea1';
+      totalEmissiveRadiance+=vec3(1.,.97,.9)*(sp*1.6+GL*1.2*(1.-smoothstep(150.,400.,e)))+vec3(1.)*fo*.1;`)};
+   m.customProgramCacheKey=()=>'sea2';
    const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.renderOrder=1;S.add(me);window.__SEA=me}
  }
  /* ==== 🏔 맵 바깥 (v255) — 안쪽 지형·건물·길·활주로는 그대로, 바깥만 넓힘 ====
@@ -6790,7 +6813,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    const airZ=(x,z)=>{const o=MI(x,z);return o[1]<-14&&o[0]>-140&&o[0]<160};
    const treesN=(x,z)=>{let n=0;const l=H.get(Math.floor(x/HC)+','+Math.floor(z/HC));for(const t of (window.__TREES||[]))if(Math.abs(t[0]-x)<12&&Math.abs(t[1]-z)<12)n++;return n};
    MK={D,NX,NZ,X0,Z0,ci,SD,PD,BL,term,hit,airP,airZ,treesN};return MK};
-  const flat=(x,z,r)=>{const gl=groundLv(x,z);for(const [a,b] of [[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,-r*.7]])if(groundLv(x+a,z+b)!==gl)return null;const h=canGo(x,z);if(h===null||Math.abs(h-gl*TS)>.05)return null;return gl*TS};
+  const flat=(x,z,r)=>{if(window.SEA&&z<window.SEA.g(x)+12&&(window.SEA.sand(x,z)||window.SEA.t(x,z)>4))return null;/* 모래·갯벌엔 풀·꽃 안 심음 */const gl=groundLv(x,z);for(const [a,b] of [[r,0],[-r,0],[0,r],[0,-r],[r*.7,r*.7],[-r*.7,-r*.7]])if(groundLv(x+a,z+b)!==gl)return null;const h=canGo(x,z);if(h===null||Math.abs(h-gl*TS)>.05)return null;return gl*TS};
   /* 지역: null(안 됨)·air·term·pathside·shore·village·hill·plain */
   const zone=(x,z)=>{const k=MK.ci(x,z);if(k<0||M.WM[k])return null;if(window.__PC&&window.__PC[k])return null;{const PB=window.__PB;if(PB){const bk=(x,z)=>{const I=Math.floor(((x-X0)/D+.5)/2),J=Math.floor(((z-Z0)/D+.5)/2);return I>=0&&J>=0&&I<PB.BX&&J<PB.BZ&&PB.PB[J*PB.BX+I]};/* 벽돌길 위·가장자리 1.3m 안엔 풀·꽃 안 놓음 (v260) */for(const [a,b] of [[0,0],[1.3,0],[-1.3,0],[0,1.3],[0,-1.3],[.95,.95],[-.95,.95],[.95,-.95],[-.95,-.95]])if(bk(x+a,z+b))return null}}
    if(MK.airP(x,z))return null;if(MK.airZ(x,z)){const T=MK.term;if(T&&Math.abs(x-T.x)<T.w/2+14&&Math.abs(z-T.z)<T.d/2+14)return 'term';return 'air'}
