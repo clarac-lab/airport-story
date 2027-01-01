@@ -1,0 +1,67 @@
+제작대 아이콘 만들기 — 챗지피티용 (2027-01-01)
+
+[쓰는 법]
+1. 챗지피티에 style_reference_pan_icon.png 를 먼저 올려요. (조리대 위에 뜨는 팬 아이콘)
+2. 아래 [공통 문장]과 [1장] 목록을 같이 붙여넣고 그려 달라고 해요.
+3. 같은 대화에서 [2장] → [3장] → [4장] 순서로 목록만 바꿔 붙여넣어요. (같은 대화라야 모양이 똑같이 나와요)
+4. 나온 그림 4장을 주시면 칸마다 잘라서 제작대마다 붙일게요.
+   - 칸 순서 = 목록 번호 순서 (왼쪽 위 → 오른쪽 → 다음 줄)
+   - 배경이 투명이 아니어도 괜찮아요. 제가 지울게요.
+
+──────────────────────────────
+[공통 문장] (매번 붙여넣기)
+
+Use the attached icon as the exact style reference. Make a set of game icons in exactly the same style: the same glossy, translucent lavender glass bubble pin with a soft inner glow and a light rim, the same small yellow triangle pointer at the bottom, the same tiny golden spark accents, the same soft 3D clay look and lighting. Inside each bubble, draw one simple, chunky, puffy WHITE 3D pictogram (like the white pan and spatula in the reference) with very light lavender shading. Only the pictogram changes between icons; the bubble, pointer, size and camera angle stay identical.
+Layout: a 3 by 3 grid on a plain transparent background (or plain white if transparent is impossible), one icon centered in each cell, generous empty space between icons, every icon the same size. No text, no letters, no numbers, no labels, no frames or borders around cells.
+Icons, in grid order (left to right, top to bottom):
+
+──────────────────────────────
+[1장] (9개)
+1. hammer resting on an anvil (blacksmith)
+2. coffee cup with rising steam (coffee machine)
+3. blender jar next to a glass of juice (blender / juicer)
+4. in-flight meal tray box with a tiny airplane on the lid (in-flight meal packing)
+5. wheat stalk next to a small flour sack (grain mill)
+6. cheese wedge next to a milk bottle (dairy processor)
+7. small wooden barrel with metal bands (aging barrels)
+8. bundles of herbs hanging from a string (drying rack)
+9. hand saw on a wooden plank (woodworking bench)
+
+[2장] (9개)
+1. chisel tapping a stone block (stoneworking bench)
+2. hammer and wrench crossed (crafting bench)
+3. fishing hook with a little worm (bait bench)
+4. microscope (research station)
+5. fuel droplet with a small leaf (sustainable aviation fuel refiner)
+6. little radio with antenna and signal waves (radio assembly bench)
+7. bucket of soil with a sprout (compost bin)
+8. paint palette with a brush (dye and paint bench)
+9. small sorting bin with a screw and a bolt (FOD sorting box)
+
+[3장] (9개)
+1. jam jar with a strawberry (jam maker)
+2. cluster of three mushrooms (mushroom grower)
+3. a few seeds with a tiny sprout (seed extractor)
+4. feed sack with grains spilling (animal feed mixer)
+5. ball of yarn with a spindle (loom)
+6. sewing needle and thread spool (sewing machine)
+7. small quadcopter drone (drone workbench)
+8. toy model airplane on a stand (model airplane bench)
+9. medicine bottle with a capsule pill (medicine bench)
+
+[4장] (6개 — 이번엔 3 by 2 grid 라고 바꿔서)
+※ [공통 문장]의 "3 by 3 grid"를 "3 by 2 grid"로 고쳐서 붙여넣기
+1. little fish with seaweed (aquarium decoration bench)
+2. potted herb with leaves (herb grower)
+3. telescope with a small star (observatory)
+4. butterfly with a small net (insect catching station)
+5. clay vase (pottery kiln)
+6. satellite with solar panels (satellite payload bench)
+
+──────────────────────────────
+[참고] 어느 칸이 어느 제작대인지
+1장: 대장간 · 커피머신 · 믹서기·착즙기 · 기내식 포장대 · 제분기 · 유가공기 · 숙성통 · 건조대 · 목공대
+2장: 석공대 · 제작대 · 미끼 제작대 · 연구대 · 항공유 정제기 · 무선기 조립대 · 퇴비통 · 물감 염색대 · FOD 분류함
+3장: 잼 제조기 · 버섯 재배기 · 씨앗 추출기 · 사료 제조기 · 방직기 · 재봉틀 · 드론 작업대 · 모형 비행기 제작대 · 약 제조대
+4장: 수족관 장식대 · 약초 재배기 · 관측대 · 곤충 채집장 · 도자기 가마 · 위성 탑재체 조립대
+(불 피우는 기기 5개 — 돌 화덕 · 조리대 · 제련로 · 훈연실 · 로스터기 — 는 지금 팬 아이콘 그대로)
