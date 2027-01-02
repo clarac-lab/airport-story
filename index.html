@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v318';
+var BUILD='newmap-v319';
 /* 12/30 활주로 남쪽 바닷가 (새 좌표): 풀 끝 g(x) → 금빛 모래 → 젖은 모래·갯벌 f(x) → 바다 물가 w(x). 화면 아래(남쪽, -z)가 바다 */
  window.SEA={g:x=>-382+3*Math.sin(x*.05)+2*Math.sin(x*.13+1),f:x=>-402+2.5*Math.sin(x*.04+2)+1.5*Math.sin(x*.17),w:x=>-419+3*Math.sin(x*.03+.5)+1.2*Math.sin(x*.11+3),y:.14};/* 12/30 v313: 활주로 근처는 풀밭, 예비 활주로에서 40m쯤 지나 모래 시작 */
  /* 풀↔모래 경계 (셰이더와 같은 식): t = 풀 끝에서 모래 쪽으로 몇 m + 들쭉날쭉. 경계 근처엔 모래 위 풀 덤불·풀밭 속 모래 얼룩 */
@@ -5152,15 +5152,16 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
      · 가까이(11m) 가면 하얀 아이콘 → 누르면 제작 창
      · 만드는 중엔 하얀 그림에 아래에서 위로 그 제작대 색이 서서히 차오름(34m 안에서 보임) → 다 되면 꽉 찬 색으로 톡 튀고 하얗게 돌아옴 */
   const STC={'01_blacksmith_open':'#ff9a5a','01_coffee_machine':'#c98a5a','02_blender_juicer':'#ff9fc0','03_inflight_meal_packing':'#ffbf66','01_grain_mill':'#ffd166','02_dairy_processor':'#ffdd70','03_aging_barrels':'#d69a5c','04_drying_rack':'#8fd07a','02_woodworking_open':'#e0a468','03_stoneworking_open':'#a3b4cc','04_crafting_bench_open':'#ffb266','bait_bench':'#ff9ab0','05_research_station_open':'#86ccff','M20':'#74d6a2','M21':'#96b4ff','M22':'#a3c774','M23':'#ff8ccc','M24':'#9cb2c8','M25':'#ff7c98','M26':'#e29c7c','M27':'#98dc74','M28':'#e6bf74','M29':'#ffaad4','M30':'#c49cff','M31':'#86ccff','M32':'#86c2ff','M33':'#ff9aac','M34':'#74d4e6','M35':'#88d684','M36':'#aa9cff','M37':'#ffc466','M38':'#e6a474','M39':'#a2b4ff'};
-  {const st=document.createElement('style');st.textContent='.csl.sti{width:44px;height:44px;isolation:isolate}.csl.sti img{inset:0;width:44px;height:44px}.csl.sti .fl{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(to top,var(--c) var(--p),transparent calc(var(--p) + 7%));-webkit-mask-size:100% 100%;mask-size:100% 100%;pointer-events:none}.csl.sti.wk{animation:cbob 1.6s ease-in-out infinite}.csl.sti.dn{animation:stipop .9s ease-out}@keyframes stipop{0%{transform:translate(-50%,-100%) scale(1)}30%{transform:translate(-50%,-100%) scale(1.35)}100%{transform:translate(-50%,-100%) scale(1)}}';document.head.appendChild(st)}
+  {const st=document.createElement('style');st.textContent='.csl.sti{width:44px;height:44px;isolation:isolate}.csl.sti img{inset:0;width:44px;height:44px}.csl.sti .fl{position:absolute;inset:0;mix-blend-mode:multiply;background:linear-gradient(to top,var(--c) var(--p),transparent calc(var(--p) + 7%));-webkit-mask-size:100% 100%;mask-size:100% 100%;pointer-events:none}.csl.sti .cl{position:absolute;inset:0;width:44px;height:44px;clip-path:inset(calc(100% - var(--p)) 0 0 0);pointer-events:none}.csl.sti.wk{animation:cbob 1.6s ease-in-out infinite}.csl.sti.dn{animation:stipop .9s ease-out}@keyframes stipop{0%{transform:translate(-50%,-100%) scale(1)}30%{transform:translate(-50%,-100%) scale(1.35)}100%{transform:translate(-50%,-100%) scale(1)}}';document.head.appendChild(st)}
   const stiV=new THREE.Vector3();
   const stiStep=(m,r,far,busy)=>{let el=m._si;if(!STC[m.k]||!m.top)return;const now=performance.now();
    if(m._sb&&!busy)m._sd=now;m._sb=busy;const dn=m._sd&&now-m._sd<900;
    const show=!PIX.el&&cur!==m&&!DW.on&&(busy?far<34:(dn?far<34:far<14));
    if(!show){if(el)el.style.display='none';return}
-   if(!el){el=m._si=document.createElement('div');el.className='csl sti';const u=`b/ui/st/${m.k}.webp`;const mu=`b/ui/st/${m.k}_m.webp`;el.innerHTML=`<img src="${u}"><div class="fl" style="-webkit-mask-image:url(${mu});mask-image:url(${mu})"></div>`;/* 색은 하얀 그림에만 (방울은 그대로) */el.style.setProperty('--c',STC[m.k]);document.body.appendChild(el);['pointerdown','touchstart','mousedown'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));el.addEventListener('click',e=>{e.stopPropagation();open(m)})}
+   if(!el){el=m._si=document.createElement('div');el.className='csl sti';const u=`b/ui/st/${m.k}.webp`;const mu=`b/ui/st/${m.k}_m.webp`;el.innerHTML=`<img src="${u}"><div class="fl" style="-webkit-mask-image:url(${mu});mask-image:url(${mu})"></div><img class="cl" src="b/ui/st/${m.k}_c.webp">`;/* 색색 그림(_c, 챗GPT)이 있으면 그걸 아래에서부터 드러냄, 없으면 한 가지 색으로 물들임 */
+    {const ci=el.querySelector('.cl');ci.onload=()=>{el.classList.add('hc');el.querySelector('.fl').style.display='none'};ci.onerror=()=>ci.remove()}el.style.setProperty('--c',STC[m.k]);document.body.appendChild(el);['pointerdown','touchstart','mousedown'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));el.addEventListener('click',e=>{e.stopPropagation();open(m)})}
    const p=busy?Math.max(0,Math.min(1,1-m.work/Math.max(.01,m.wt||m.work))):dn?1:0;el.style.setProperty('--p',(p*100).toFixed(1)+'%');
-   const cls='csl sti'+(busy?' wk':dn?' dn':'');if(el.className!==cls)el.className=cls;
+   const cls='csl sti'+(el.classList.contains('hc')?' hc':'')+(busy?' wk':dn?' dn':'');if(el.className!==cls)el.className=cls;
    stiV.set(m.top.x,ICY(m),m.top.z).project(cam);if(stiV.z>1){el.style.display='none';return}el.style.display='block';el.style.left=(r.left+(stiV.x+1)/2*r.width)+'px';el.style.top=(r.top+(1-stiV.y)/2*r.height)+'px'};
   const mtmStep=()=>{const r=R.domElement.getBoundingClientRect();for(const m of L){if(m.qs){cslStep(m,r,Math.hypot(P.x-m.ctr.x,P.z-m.ctr.z));if(m._tm)m._tm.style.display='none';continue}const q=m.q,busy=m.work>0||q;let el=m._tm;if(!busy||PIX.el||cur===m||Math.hypot(P.x-m.ctr.x,P.z-m.ctr.z)>40){if(el)el.style.display='none';continue}
    if(!el){el=m._tm=document.createElement('div');el.className='mtm';document.body.appendChild(el)}
