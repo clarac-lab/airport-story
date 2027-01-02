@@ -151,7 +151,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#6ec3f4;font-family:sy
 })();
 </script>
 <script id="gen">
-var BUILD='newmap-v319';
+var BUILD='newmap-v320';
 /* 12/30 활주로 남쪽 바닷가 (새 좌표): 풀 끝 g(x) → 금빛 모래 → 젖은 모래·갯벌 f(x) → 바다 물가 w(x). 화면 아래(남쪽, -z)가 바다 */
  window.SEA={g:x=>-382+3*Math.sin(x*.05)+2*Math.sin(x*.13+1),f:x=>-402+2.5*Math.sin(x*.04+2)+1.5*Math.sin(x*.17),w:x=>-419+3*Math.sin(x*.03+.5)+1.2*Math.sin(x*.11+3),y:.14};/* 12/30 v313: 활주로 근처는 풀밭, 예비 활주로에서 40m쯤 지나 모래 시작 */
  /* 풀↔모래 경계 (셰이더와 같은 식): t = 풀 끝에서 모래 쪽으로 몇 m + 들쭉날쭉. 경계 근처엔 모래 위 풀 덤불·풀밭 속 모래 얼룩 */
@@ -5135,14 +5135,20 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
  const mtmV=new THREE.Vector3();
  const CKI={pan:'b/ui/ck_pan.webp',clock:'b/ui/ck_clock.webp',fire:'b/ui/ck_fire.webp',done:'b/ui/ck_done.webp'};Object.values(CKI).forEach(u=>{const im=new Image();im.src=u});
   const cslV=new THREE.Vector3();
-  /* 1/2 머리 위 아이콘은 기계 키와 상관없이 모두 같은 높이·같은 크기(44px) */let ICH=0;const ICY=m=>{if(m._icy!=null)return m._icy;if(!ICH){for(const q of L)if(q.top)ICH=Math.max(ICH,q.top.y-nGy(q.ctr.x,q.ctr.z));ICH=Math.min(4.6,Math.max(2.8,ICH))+.2}return m._icy=nGy(m.ctr.x,m.ctr.z)+ICH};/* 제일 키 큰 기계 머리 위 높이에 모두 맞춤 */
+  /* 1/2 머리 위 아이콘은 기계 키와 상관없이 모두 같은 높이·같은 크기(44px) *//* 1/2 불 쓰는 기기 5개도 자기 그림 아이콘이 있으면(b/ui/st/키.webp) 팬·시계 대신: 쉬면 하얀 그림, 굽는 동안 그림에 색이 아래에서부터 참. 그림 없으면 예전 팬·시계 */
+  const GSC={'cozy_stone_oven':'#ff9a5a','01_cooking_station':'#ffb266','02_smelter':'#ff7a4a','05_smokehouse':'#c9905c','03_coffee_roaster':'#a8683c'},GST={};
+  for(const k in GSC){const im=new Image();im.onload=()=>{GST[k]=1};im.src=`b/ui/st/${k}.webp`}
+  const icoHTML=k=>{const u=`b/ui/st/${k}.webp`,mu=`b/ui/st/${k}_m.webp`;return `<img src="${u}"><div class="fl" style="-webkit-mask-image:url(${mu});mask-image:url(${mu})"></div><img class="cl" src="b/ui/st/${k}_c.webp">`};
+  const icoHook=el=>{const ci=el.querySelector('.cl');if(!ci)return;ci.onload=()=>{el.classList.add('hc');const f=el.querySelector('.fl');if(f)f.style.display='none'};ci.onerror=()=>ci.remove()};
+  let ICH=0;const ICY=m=>{if(m._icy!=null)return m._icy;if(!ICH){for(const q of L)if(q.top)ICH=Math.max(ICH,q.top.y-nGy(q.ctr.x,q.ctr.z));ICH=Math.min(4.6,Math.max(2.8,ICH))+.2}return m._icy=nGy(m.ctr.x,m.ctr.z)+ICH};/* 제일 키 큰 기계 머리 위 높이에 모두 맞춤 */
   const cslStep=(m,r,far)=>{m._cs=m._cs||[];const hide=PIX.el||cur===m||far>40||DW.on;
    for(let i=0;i<m.qs.length;i++){const q=m.qs[i];let el=m._cs[i];
-    let kind=!q?(far<11&&fireOK(m)!==null?'pan':null):q.st==='cook'?(q.fw?'fw':'clock'):'done';if(hide)kind=null;
+    let kind=!q?(far<14&&fireOK(m)!==null?'pan':null):q.st==='cook'?(q.fw?'fw':'clock'):'done';if(hide)kind=null;const own=GST[m.k];if(own&&kind==='pan')kind='ipan';if(own&&kind==='clock')kind='iclk';
     if(!kind){if(el)el.style.display='none';continue}
     if(!el){el=m._cs[i]=document.createElement('div');el.className='csl';document.body.appendChild(el);['pointerdown','touchstart','mousedown'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
-     el.addEventListener('click',e=>{e.stopPropagation();const k=el.dataset.k;if(k==='done')take(m,i);else if(k==='fw')adj(m,i);else if(k==='pan'){m.sl=i;open(m)}})}
-    if(el.dataset.k!==kind){el.dataset.k=kind;el.className='csl '+kind;el.innerHTML=kind==='pan'?`<img src="${CKI.pan}">`:kind==='done'?`<div class="bk"></div><img src="${CKI.done}"><span class="st"></span>`:`<div class="bk"></div><div class="rg"></div><img src="${kind==='fw'?CKI.fire:CKI.clock}">`}
+     el.addEventListener('click',e=>{e.stopPropagation();const k=el.dataset.k;if(k==='done')take(m,i);else if(k==='fw')adj(m,i);else if(k==='pan'||k==='ipan'||k==='iclk'){m.sl=i;open(m)}})}
+    if(el.dataset.k!==kind){el.dataset.k=kind;if(kind==='ipan'||kind==='iclk'){el.className='csl sti'+(kind==='iclk'?' wk':'');el.innerHTML=icoHTML(m.k);el.style.setProperty('--c',GSC[m.k]);icoHook(el)}else{el.className='csl '+kind;el.innerHTML=kind==='pan'?`<img src="${CKI.pan}">`:kind==='done'?`<div class="bk"></div><img src="${CKI.done}"><span class="st"></span>`:`<div class="bk"></div><div class="rg"></div><img src="${kind==='fw'?CKI.fire:CKI.clock}">`}}
+    if(kind==='ipan'||kind==='iclk')el.style.setProperty('--p',kind==='iclk'?(Math.min(1,q.t/q.T)*100).toFixed(1)+'%':'0%');
     if(kind==='clock')el.style.setProperty('--p',(Math.min(1,q.t/q.T)*360).toFixed(1)+'deg');
     if(kind==='done'){const s2=el.querySelector('.st'),tx='★'.repeat(qStar(q));if(s2&&s2.textContent!==tx)s2.textContent=tx}
     const w=m.slp[i];cslV.set(w.x,ICY(m),w.z).project(cam);if(cslV.z>1){el.style.display='none';continue}
@@ -5158,8 +5164,7 @@ const CRAFT=(()=>{const mob=/Android|iPhone|iPad|Mobile/i.test(navigator.userAge
    if(m._sb&&!busy)m._sd=now;m._sb=busy;const dn=m._sd&&now-m._sd<900;
    const show=!PIX.el&&cur!==m&&!DW.on&&(busy?far<34:(dn?far<34:far<14));
    if(!show){if(el)el.style.display='none';return}
-   if(!el){el=m._si=document.createElement('div');el.className='csl sti';const u=`b/ui/st/${m.k}.webp`;const mu=`b/ui/st/${m.k}_m.webp`;el.innerHTML=`<img src="${u}"><div class="fl" style="-webkit-mask-image:url(${mu});mask-image:url(${mu})"></div><img class="cl" src="b/ui/st/${m.k}_c.webp">`;/* 색색 그림(_c, 챗GPT)이 있으면 그걸 아래에서부터 드러냄, 없으면 한 가지 색으로 물들임 */
-    {const ci=el.querySelector('.cl');ci.onload=()=>{el.classList.add('hc');el.querySelector('.fl').style.display='none'};ci.onerror=()=>ci.remove()}el.style.setProperty('--c',STC[m.k]);document.body.appendChild(el);['pointerdown','touchstart','mousedown'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));el.addEventListener('click',e=>{e.stopPropagation();open(m)})}
+   if(!el){el=m._si=document.createElement('div');el.className='csl sti';const u=`b/ui/st/${m.k}.webp`;el.innerHTML=icoHTML(m.k);icoHook(el);/* 색색 그림(_c, 챗GPT)이 있으면 그걸 아래에서부터 드러냄, 없으면 한 가지 색으로 물들임 */el.style.setProperty('--c',STC[m.k]);document.body.appendChild(el);['pointerdown','touchstart','mousedown'].forEach(t=>el.addEventListener(t,e=>e.stopPropagation(),{passive:true}));el.addEventListener('click',e=>{e.stopPropagation();open(m)})}
    const p=busy?Math.max(0,Math.min(1,1-m.work/Math.max(.01,m.wt||m.work))):dn?1:0;el.style.setProperty('--p',(p*100).toFixed(1)+'%');
    const cls='csl sti'+(el.classList.contains('hc')?' hc':'')+(busy?' wk':dn?' dn':'');if(el.className!==cls)el.className=cls;
    stiV.set(m.top.x,ICY(m),m.top.z).project(cam);if(stiV.z>1){el.style.display='none';return}el.style.display='block';el.style.left=(r.left+(stiV.x+1)/2*r.width)+'px';el.style.top=(r.top+(1-stiV.y)/2*r.height)+'px'};
